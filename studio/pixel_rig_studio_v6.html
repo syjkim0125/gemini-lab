@@ -295,6 +295,21 @@
         <input type="range" id="rngExplode" min="0" max="60" value="0" />
       </div>
     </div>
+    <div class="card" data-only="rig">
+      <div class="card-title"><span>👗 옷장</span></div>
+      <div class="row"><label for="selHat">모자</label><select id="selHat"></select></div>
+      <div id="hatFit" hidden>
+        <div class="row"><label for="rngHatSize">크기</label><input type="range" id="rngHatSize" data-fit="size" min="0.5" max="1.8" step="0.01" value="1" /></div>
+        <div class="row"><label for="rngHatY">위아래</label><input type="range" id="rngHatY" data-fit="y" min="-0.6" max="0.6" step="0.01" value="0" /></div>
+        <div class="row"><label for="rngHatX">앞뒤</label><input type="range" id="rngHatX" data-fit="x" min="-0.6" max="0.6" step="0.01" value="0" /></div>
+        <div class="row"><label for="rngHatTilt">기울기</label><input type="range" id="rngHatTilt" data-fit="tilt" min="-45" max="45" step="1" value="0" /></div>
+      </div>
+      <button id="btnHatFile">🖼️ 모자 PNG 넣기 (투명 배경)</button>
+      <input type="file" id="hatFile" accept="image/png,image/webp" style="display:none" />
+      <div class="row"><label for="selTop">상의</label><select id="selTop"></select></div>
+      <div class="row"><label for="selBottom">하의</label><select id="selBottom"></select></div>
+      <div id="lookLog" class="status-log" hidden></div>
+    </div>
   </aside>
 
   <section class="stage-wrap" id="stageWrap">
@@ -376,6 +391,7 @@
 </main>
 
 <script src="./rig/engine.js"></script>
+<script src="./rig/wardrobe.js"></script>
 <script src="./assets/rigs/index.js"></script>
 <script>
 (() => {
@@ -466,7 +482,8 @@
   const bigCanvas = document.createElement('canvas'), bigCtx = bigCanvas.getContext('2d', { willReadFrequently: true });
   const rigs = {
     cur: null, name: '', source: null, motion: 'idle', t: 0, playing: true, speed: 1,
-    fadeFrom: null, fade: 1, hidden: new Set(), palette: {}, near: {}, drag: null, screen: null
+    fadeFrom: null, fade: 1, hidden: new Set(), palette: {}, near: {}, drag: null, screen: null,
+    look: { hat: null, hatFit: { ...Wardrobe.FIT }, top: null, bottom: null }
   };
 
   function rigMessage(text, isError) {
@@ -483,19 +500,93 @@
     Object.assign(rigs, { cur: rig, original: bundle.rig, name: bundle.rig.name, source, fadeFrom: null, fade: 1, palette: {}, near: {}, drag: null, t: 0 });
     rigs.hidden.clear();
     el('selMood').value = rig.mood;
+    rigs.look = { hat: rigs.look.hat, hatFit: { ...Wardrobe.FIT, ...bundle.rig.hat }, top: null, bottom: null }; // a hat stays on, clothes are per character
+    listClothes();
+    dress();
     const d = bundle.rig, plan = { biped: '두 발', quadruped: '네 발', floating: '떠다님' }[d.plan] || d.plan;
     const limbs = [`다리 ${rig.legs.length}`, `팔 ${rig.arms.length}`, rig.wings.length && `날개 ${rig.wings.length}`, rig.chains.length && `흔들리는 부위 ${rig.chains.length}`].filter(Boolean).join(' · ');
     rigMessage([d.title, `체형: ${plan} · ${limbs}`, ...Object.entries(d.notes || {}).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)].join('\n'));
-    el('partCount').textContent = `파츠 ${d.parts.length} · 뼈 ${d.bones.length}`;
+    document.querySelectorAll('#rigList button').forEach(b => b.classList.toggle('active', b.dataset.rig === d.name));
+  }
+
+  function listParts() {
+    const ids = [...new Set(rigs.cur.meshes.map(m => m.id))];
+    el('partCount').textContent = `파츠 ${ids.length} · 뼈 ${rigs.cur.bones.length}`;
     el('partList').innerHTML = '';
-    for (const p of d.parts) {
+    for (const id of ids) {
       const b = document.createElement('button');
-      b.textContent = p.id;
-      b.className = 'active';
-      b.onclick = () => { b.classList.toggle('active'); rigs.hidden[b.classList.contains('active') ? 'delete' : 'add'](p.id); rigs.palette = {}; rigs.near = {}; };
+      b.textContent = id === 'hat' ? '모자' : id;
+      b.className = rigs.hidden.has(id) ? '' : 'active';
+      b.onclick = () => { b.classList.toggle('active'); rigs.hidden[b.classList.contains('active') ? 'delete' : 'add'](id); rigs.palette = {}; rigs.near = {}; };
       el('partList').appendChild(b);
     }
-    document.querySelectorAll('#rigList button').forEach(b => b.classList.toggle('active', b.dataset.rig === d.name));
+  }
+
+  // ---- wardrobe (studio/rig/wardrobe.js)
+  const hats = new Map(); // id -> item, made when first worn
+  const donors = new Map(); // character name -> rig whose clothes can be borrowed
+
+  function lookMessage(text) { el('lookLog').textContent = text; el('lookLog').hidden = !text; el('lookLog').style.color = 'var(--warn)'; }
+
+  /** Put the chosen look on the current rig. Joints are edited on the plain body. */
+  function dress() {
+    if (!rigs.cur) return;
+    Wardrobe.dress(rigs.cur, state.editJoints ? {} : rigs.look);
+    rigs.palette = {}; rigs.near = {};
+    el('hatFit').hidden = !rigs.look.hat;
+    document.querySelectorAll('[data-fit]').forEach(r => { r.value = rigs.look.hatFit[r.dataset.fit]; });
+    listParts();
+  }
+
+  function listClothes() {
+    const d = rigs.cur.data, others = [...(window.RIG_LIST || []), ...Object.values(window.RIGS || {}).map(b => b.rig)]
+      .filter((r, i, all) => r.name !== d.name && (!r.plan || r.plan === d.plan) && all.findIndex(o => o.name === r.name) === i);
+    for (const id of ['selTop', 'selBottom']) {
+      el(id).innerHTML = '';
+      el(id).add(new Option(others.length ? '원래 옷' : '원래 옷 (캐릭터가 더 있으면 바꿀 수 있음)', ''));
+      for (const r of others) el(id).add(new Option(r.title, r.name));
+      el(id).disabled = !others.length;
+    }
+  }
+
+  async function wear(slot, name) {
+    lookMessage('');
+    const rig = rigs.cur, select = el(slot === 'top' ? 'selTop' : 'selBottom');
+    if (!rig) return;
+    try {
+      if (name && !donors.has(name)) {
+        if (!(window.RIGS && window.RIGS[name])) await loadScript(`./assets/rigs/${name}.js`);
+        const b = window.RIGS[name];
+        donors.set(name, new Rig(structuredClone(b.rig), await loadImage(b.atlas)));
+      }
+      if (rigs.cur !== rig || select.value !== name) return; // something else was picked meanwhile
+      const donor = name ? donors.get(name) : null;
+      if (donor && !Wardrobe.fits(rig, donor)) throw new Error('뼈대가 달라 입힐 수 없습니다.');
+      rigs.look[slot] = donor;
+    } catch (err) { select.value = ''; rigs.look[slot] = null; lookMessage(`옷을 갈아입히지 못했습니다: ${err.message}`); }
+    dress();
+  }
+
+  async function wearHat(id) {
+    lookMessage('');
+    if (id && !hats.has(id)) {
+      const def = Wardrobe.HATS.find(h => h.id === id);
+      hats.set(id, Wardrobe.makeHat(def, await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(def.art)}`)));
+    }
+    if (el('selHat').value !== id) return;
+    rigs.look.hat = id ? hats.get(id) : null;
+    dress();
+  }
+
+  async function handleHatFile(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const id = `file:${file.name}`;
+      hats.set(id, Wardrobe.makeHat({ id, title: file.name }, await loadImage(url)));
+      if (![...el('selHat').options].some(o => o.value === id)) el('selHat').add(new Option(file.name, id));
+      el('selHat').value = id;
+      await wearHat(id);
+    } catch (err) { lookMessage(`"${file.name}"을 쓰지 못했습니다: ${err.message}`); } finally { URL.revokeObjectURL(url); }
   }
 
   async function openRepoRig(name) {
@@ -552,8 +643,12 @@
 
   /** The box every motion stays inside, in rig pixels. */
   function rigView(rig) {
-    return [-0.32 * rig.height, -0.08 * rig.height, rig.width + 0.64 * rig.height, 1.14 * rig.height];
+    const top = hatTop(rig);
+    return [-0.32 * rig.height, top - 0.08 * rig.height, rig.width + 0.64 * rig.height, 1.14 * rig.height - top];
   }
+
+  /** How far a hat rises above the drawing (0 or less). */
+  function hatTop(rig) { return Math.min(0, ...rig.meshes.filter(m => m.id === 'hat').map(m => m.part.rect[1])); }
 
   function visible(meshes) { return meshes.filter(m => !rigs.hidden.has(m.id)); }
 
@@ -648,12 +743,12 @@
     if (moving) { rigs.t += dt * pace; rigs.fade = Math.min(1, rigs.fade + dt / 0.22); }
 
     const compare = state.compareOriginal && rigs.source, area = compare ? sw / 2 : sw, cx = sw - area / 2;
-    const box = rigView(rig), pixel = state.targetRes > 0;
-    let k = Math.min(area * 0.98 / (rig.width * 1.25), (sh - 96) / rig.height); // stage pixels per rig pixel
+    const box = rigView(rig), pixel = state.targetRes > 0, top = hatTop(rig), tall = rig.height - top;
+    let k = Math.min(area * 0.98 / (rig.width * 1.25), (sh - 96) / tall); // stage pixels per rig pixel
     if (pixel) k = Math.max(1, Math.floor(k * rig.height / state.targetRes)) * state.targetRes / rig.height;
     const P = state.editJoints ? rig.params('stand', 0) : rigParams();
     const meshes = visible(rig.pose(P, state.editJoints ? 0 : state.explode / 100));
-    const w = box[2] * k, h = box[3] * k, x = cx - w / 2, y = (sh - rig.height * k) / 2 + 12 + box[1] * k;
+    const w = box[2] * k, h = box[3] * k, x = cx - w / 2, y = (sh - tall * k) / 2 + 12 + (box[1] - top) * k;
     rigs.screen = { x: x - box[0] * k, y: y - box[1] * k, k, cx };
 
     if (moving && !compare) { // feet on the ground stay still relative to the floor
@@ -733,6 +828,7 @@
     for (const p of rigs.drag) { p[0] = Math.round(px); p[1] = Math.round(py); }
     const next = new Rig(rigs.cur.data, rigs.cur.atlas);
     next.setMood(rigs.cur.mood);
+    Wardrobe.dress(next);
     rigs.cur = next;
     painter.use(next);
   });
@@ -776,9 +872,11 @@
   function exportRigJson() {
     if (!rigs.cur) return rigMessage('먼저 캐릭터를 골라 주세요.', true);
     const d = rigs.cur.data, was = rigs.original, moved = (p, q) => p[0] !== q[0] || p[1] !== q[1]; // only what was moved, so later edits of character.json still count
-    const bones = d.bones.filter((b, i) => moved(b.a, was.bones[i].a) || moved(b.b, was.bones[i].b)), legs = (d.legs || []).filter((l, i) => moved(l.heel, was.legs[i].heel));
-    if (!bones.length && !legs.length) return rigMessage('옮긴 관절이 없습니다. 관절 편집을 켜고 흰 점을 끌어 옮긴 뒤 저장하세요.', true);
-    downloadJson('joints.json', { name: d.name, joints: Object.fromEntries(bones.map(b => [b.id, { a: b.a, b: b.b }])), heels: Object.fromEntries(legs.map(l => [l.id, l.heel])) });
+    const bones = d.bones.filter((b, i) => moved(b.a, was.bones[i].a) || moved(b.b, was.bones[i].b)), plain = rigs.cur.plain.legs;
+    const legs = (d.legs || []).filter((l, i) => moved(plain[i].heel, was.legs[i].heel));
+    const fit = rigs.look.hat && Object.entries(rigs.look.hatFit).some(([k, v]) => v !== { ...Wardrobe.FIT, ...was.hat }[k]) ? rigs.look.hatFit : null;
+    if (!bones.length && !legs.length && !fit) return rigMessage('옮긴 관절이 없습니다. 관절 편집을 켜고 흰 점을 끌어 옮기거나, 모자 위치를 맞춘 뒤 저장하세요.', true);
+    downloadJson('joints.json', { name: d.name, joints: Object.fromEntries(bones.map(b => [b.id, { a: b.a, b: b.b }])), heels: Object.fromEntries(legs.map(l => [l.id, plain[d.legs.indexOf(l)].heel])), ...(fit && { hat: fit }) });
   }
 
   /** Turn the rig into a sprite sheet and open it in the other mode: right-facing rows drawn, left-facing rows mirrored. */
@@ -1098,7 +1196,7 @@
   toggle('btnSelOut', 'selOut');
   toggle('btnShowMesh', 'showMesh');
   toggle('btnShowBones', 'showBones');
-  toggle('btnEditJoints', 'editJoints', () => { rigs.fade = 1; stageCanvas.style.cursor = state.editJoints ? 'crosshair' : ''; });
+  toggle('btnEditJoints', 'editJoints', () => { rigs.fade = 1; dress(); stageCanvas.style.cursor = state.editJoints ? 'crosshair' : ''; });
   el('btnFlipDir').onclick = () => { state.flipX = !state.flipX; syncFlip(); };
   el('selRes').onchange = (e) => { state.targetRes = parseInt(e.target.value, 10); };
   el('selFps').onchange = (e) => { state.stepFps = parseInt(e.target.value, 10); };
@@ -1107,6 +1205,14 @@
   el('rngSpring').oninput = (e) => { state.spring = parseInt(e.target.value, 10) / 100; };
   el('rngBounce').oninput = (e) => { state.bounce = parseInt(e.target.value, 10) / 100; };
   el('rngRigSpeed').oninput = (e) => { rigs.speed = parseInt(e.target.value, 10) / 100; el('rigSpeedLabel').textContent = `${e.target.value}%`; };
+  el('selHat').add(new Option('없음', ''));
+  for (const h of Wardrobe.HATS) el('selHat').add(new Option(h.title, h.id));
+  el('selHat').onchange = (e) => wearHat(e.target.value);
+  document.querySelectorAll('[data-fit]').forEach(r => { r.oninput = () => { rigs.look.hatFit[r.dataset.fit] = parseFloat(r.value); dress(); }; });
+  el('btnHatFile').onclick = () => el('hatFile').click();
+  el('hatFile').onchange = (e) => { if (e.target.files[0]) handleHatFile(e.target.files[0]); e.target.value = ''; };
+  el('selTop').onchange = (e) => wear('top', e.target.value);
+  el('selBottom').onchange = (e) => wear('bottom', e.target.value);
   for (const [id, m] of Object.entries(MOODS)) el('selMood').add(new Option(m.label, id));
   el('selMood').onchange = (e) => {
     if (!rigs.cur) return;

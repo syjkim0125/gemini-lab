@@ -31,6 +31,7 @@ Look at the image and write `character.json`. Decide, in this order:
 5. **Where the eye goes**: face first, then hands and what they hold, then the chest. Those parts must match the art most closely;
    accept small differences in legs and back hair before a changed face.
 6. **Mood** (optional) `"mood": "happy" | "sad" | "angry"`: the gait and posture that fit the personality. Sleepy or tired → `sad`. Default `calm`.
+   A hat that sits badly in the studio (옷장) is fixed with `"hat": {"size": 1, "x": 0, "y": 0, "tilt": 0}` or by exporting `joints.json` with the hat on.
 7. **Key color** `bg`: green `#00FF00`, or magenta `#FF00FF` when the character is green or teal. Never a color the character wears.
 
 ```json

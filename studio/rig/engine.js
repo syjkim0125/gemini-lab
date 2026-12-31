@@ -57,6 +57,8 @@
     nod: { label: '😴 꾸벅 졸기', hint: '고개 떨굼 · 눈 감김', loop: 4 }
   };
 
+  const PIXELS = new WeakMap(); // image -> its pixels, read once
+
   class Rig {
     constructor(data, atlas) {
       this.data = data;
@@ -312,35 +314,40 @@
 
     // ---------------------------------------------------------------- mesh
 
-    buildMesh(part) {
+    /** A grid mesh over one drawing. `image` is the picture it is cut from (the rig's own atlas unless it is borrowed clothing or a hat). */
+    buildMesh(part, image = this.atlas, step = 0) {
       const [x, y, w, h] = part.rect, [u, v] = part.uv;
       const bones = part.bones.map(id => { if (!this.bone[id]) throw new Error(`part ${part.id}: no bone "${id}"`); return this.bone[id]; });
-      const step = Math.max(10, Math.min(28, Math.max(w, h) / 14));
+      step = step || Math.max(10, Math.min(28, Math.max(w, h) / 14));
       const nx = Math.max(1, Math.round(w / step)), ny = Math.max(1, Math.round(h / step));
       const verts = [], uvs = [], tris = [], skin = [];
       for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
         const px = x + w * i / nx, py = y + h * j / ny;
         verts.push(px, py);
-        uvs.push((u + w * i / nx) / this.data.atlas[0], (v + h * j / ny) / this.data.atlas[1]);
+        uvs.push((u + w * i / nx) / image.width, (v + h * j / ny) / image.height);
         skin.push(this.weigh(bones, px, py));
       }
-      const alpha = this.alphaOf(part);
+      const alpha = this.alphaOf(part, image);
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
         if (alpha && !alpha(i / nx, j / ny, (i + 1) / nx, (j + 1) / ny)) continue;
         const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
         tris.push(a, b, c, b, d, c);
       }
       const n = part.id;
-      return { id: n, part, bones, verts: new Float32Array(verts), uvs: new Float32Array(uvs), tris: new Uint16Array(tris), skin, pos: new Float32Array(verts.length), nx, ny };
+      return { id: n, part, image, bones, verts: new Float32Array(verts), uvs: new Float32Array(uvs), tris: new Uint16Array(tris), skin, pos: new Float32Array(verts.length), nx, ny };
     }
 
-    alphaOf(part) {
-      if (!this._alpha) {
-        const c = document.createElement('canvas'); c.width = this.atlas.width; c.height = this.atlas.height;
-        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(this.atlas, 0, 0);
-        this._alpha = g.getImageData(0, 0, c.width, c.height);
+    static pixels(image) {
+      if (!PIXELS.has(image)) {
+        const c = document.createElement('canvas'); c.width = image.width; c.height = image.height;
+        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(image, 0, 0);
+        PIXELS.set(image, g.getImageData(0, 0, c.width, c.height));
       }
-      const D = this._alpha, [u, v] = part.uv, [, , w, h] = part.rect;
+      return PIXELS.get(image);
+    }
+
+    alphaOf(part, image) {
+      const D = Rig.pixels(image), [u, v] = part.uv, [, , w, h] = part.rect;
       return (x0, y0, x1, y1) => {
         for (let y = Math.floor(v + y0 * h); y < Math.min(D.height, Math.ceil(v + y1 * h)); y += 2)
           for (let x = Math.floor(u + x0 * w); x < Math.min(D.width, Math.ceil(u + x1 * w)); x += 2)
@@ -464,6 +471,7 @@
       gl.linkProgram(pr);
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('셰이더 오류: ' + gl.getProgramInfoLog(pr));
       this.loc = { p: gl.getAttribLocation(pr, 'p'), t: gl.getAttribLocation(pr, 't'), v: gl.getUniformLocation(pr, 'v'), d: gl.getUniformLocation(pr, 'd') };
+      this.textures = new Map();
       this.buf = { p: gl.createBuffer(), t: gl.createBuffer(), i: gl.createBuffer() };
     }
 
@@ -471,11 +479,18 @@
       if (this.rig === rig) return;
       const gl = this.gl;
       this.rig = rig;
-      if (this.tex) gl.deleteTexture(this.tex);
-      this.tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+      for (const [image, tex] of this.textures) if (image !== rig.atlas) { gl.deleteTexture(tex); this.textures.delete(image); }
+    }
+
+    /** Bind the picture a part is cut from, uploading it the first time. */
+    bind(image) {
+      const gl = this.gl, had = this.textures.get(image);
+      if (had) return gl.bindTexture(gl.TEXTURE_2D, had);
+      const tex = gl.createTexture();
+      this.textures.set(image, tex);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rig.atlas);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
       for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     }
 
@@ -490,6 +505,7 @@
       gl.uniform4f(this.loc.v, 2 / view[2], -2 / view[3], -1 - 2 * view[0] / view[2], 1 + 2 * view[1] / view[3]);
       for (const m of meshes) {
         if (m.hidden || !m.tris.length) continue;
+        this.bind(m.image);
         gl.uniform1f(this.loc.d, m.part.shade ?? 1);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buf.p); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.DYNAMIC_DRAW);
         gl.enableVertexAttribArray(this.loc.p); gl.vertexAttribPointer(this.loc.p, 2, gl.FLOAT, false, 0, 0);

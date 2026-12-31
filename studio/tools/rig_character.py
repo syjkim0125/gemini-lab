@@ -421,9 +421,10 @@ def build(folder):
         base = base[y0:y1, x0:x1].copy()
     H, W = base.shape[:2]
     bones, legs, arms, chains, wings = skeleton(spec)
+    hat = spec.get("hat")  # where a hat sits: {size, x, y, tilt}
     if (folder / "joints.json").exists():  # joints moved by hand in the studio (관절 편집 → 관절 위치 JSON)
         edit = json.loads((folder / "joints.json").read_text(encoding="utf-8"))
-        moved = edit["joints"]
+        moved, hat = edit.get("joints", {}), edit.get("hat", hat)
         if edit.get("name") != spec["name"]:
             die(f"joints.json belongs to {edit.get('name')}, not {spec['name']}")
         print(f"joints.json overrides: {', '.join([*moved, *('heel_' + k for k in edit.get('heels', {}))]) or 'nothing'}")
@@ -540,7 +541,7 @@ def build(folder):
             del parts[-1]["from_y"]
     ys = np.nonzero(body.any(1))[0]
     head = next(b for b in bones if b["id"] == "head")
-    rig = {"version": 1, "name": spec["name"], "title": spec.get("title", spec["name"]), "plan": spec.get("plan", "biped"), "mood": spec.get("mood", "calm"), "size": [W, H],
+    rig = {"version": 1, "name": spec["name"], "title": spec.get("title", spec["name"]), "plan": spec.get("plan", "biped"), "mood": spec.get("mood", "calm"), "hat": hat, "size": [W, H],
            "ground": int(ys.max()), "face": spec.get("face", [int(head["b"][0] - 0.16 * H), int(head["b"][1]), int(0.32 * H)]),
            "notes": spec.get("analysis", {}), "bones": bones, "legs": legs, "arms": arms, "chains": chains, "wings": wings,
            "parts": parts, "atlas": [int(atlas.shape[1]), int(atlas.shape[0])]}
@@ -552,7 +553,11 @@ def build(folder):
     bundle = {"rig": rig, "atlas": data_url(Image.fromarray(atlas)), "source": data_url(src) if src else None}
     out = ASSETS / f"{spec['name']}.js"
     out.write_text(f"(window.RIGS = window.RIGS || {{}})[{json.dumps(spec['name'])}] = {json.dumps(bundle, ensure_ascii=False)};\n", encoding="utf-8")
-    index = [{"name": f.stem, "title": json.loads(f.read_text(encoding="utf-8").split("] = ", 1)[1].rstrip(";\n"))["rig"]["title"]} for f in sorted(ASSETS.glob("*.js")) if f.stem != "index"]
+    index = []
+    for f in sorted(ASSETS.glob("*.js")):
+        if f.stem != "index":
+            r = json.loads(f.read_text(encoding="utf-8").split("] = ", 1)[1].rstrip(";\n"))["rig"]
+            index.append({"name": f.stem, "title": r["title"], "plan": r["plan"]})
     (ASSETS / "index.js").write_text(f"window.RIG_LIST = {json.dumps(index, ensure_ascii=False)};\n", encoding="utf-8")
 
     review(folder, spec, base, stack, diff, layers, bones)

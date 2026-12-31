@@ -19,6 +19,7 @@ gemini-lab/
 └── studio/
     ├── pixel_rig_studio_v6.html                       # Pixel Rig Studio v6 (브라우저에서 바로 실행)
     ├── rig/engine.js                                  # 뼈대·메시·보행 엔진
+    ├── rig/wardrobe.js                                # 모자·의상 입히기
     ├── characters/                                    # 캐릭터별 분석(character.json)과 그리기 요청문 (원화는 올리지 않음)
     ├── assets/
     │   ├── rigs/                                      # 스튜디오가 읽는 리그 번들 (원화가 들어 있어 올리지 않음)
