@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PIXEL RIG STUDIO v5 — Seamless Mesh & Multi-View Turnaround</title>
+<title>PIXEL RIG STUDIO v5.1 — Authentic Iris & High-Res Seamless Mesh</title>
 <style>
   :root {
     --bg: #0d1017;
@@ -28,14 +28,15 @@
     overflow: hidden;
   }
   header {
-    height: 52px;
+    min-height: 52px;
     background: var(--panel);
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 16px;
+    padding: 6px 16px;
     gap: 10px;
+    flex-wrap: wrap;
   }
   .brand {
     display: flex;
@@ -43,7 +44,6 @@
     gap: 10px;
     font-weight: 800;
     font-size: 14px;
-    letter-spacing: 0.3px;
   }
   .badge {
     background: linear-gradient(135deg, var(--accent), var(--accent2));
@@ -72,7 +72,7 @@
   }
   button:hover, select:hover { border-color: var(--accent2); }
   button.active {
-    background: rgba(124, 106, 255, 0.22);
+    background: rgba(124, 106, 255, 0.24);
     border-color: var(--accent);
     color: #fff;
   }
@@ -132,40 +132,12 @@
   }
   .dropzone p { font-size: 12px; line-height: 1.45; color: var(--muted); }
   .dropzone strong { color: #fff; display: block; margin-bottom: 4px; font-size: 13px; }
-  .view-list {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .view-chip {
-    flex: 1;
-    min-width: 110px;
-    text-align: center;
-    padding: 7px 8px;
-    font-size: 11px;
-    border-radius: 7px;
-  }
-  .anim-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .anim-btn {
-    text-align: left;
-    padding: 8px 9px;
-    font-size: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
+  .view-list { display: flex; gap: 6px; flex-wrap: wrap; }
+  .view-chip { flex: 1; min-width: 110px; text-align: center; padding: 7px 8px; font-size: 11px; }
+  .anim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .anim-btn { text-align: left; padding: 8px 9px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
   .anim-btn small { font-size: 10px; color: var(--muted); font-weight: 500; }
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 12px;
-  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
   .row label { color: var(--muted); font-size: 11.5px; }
   input[type="range"] { width: 130px; accent-color: var(--accent); }
   .stage-wrap {
@@ -175,15 +147,13 @@
     align-items: center;
     justify-content: center;
     background:
-      radial-gradient(circle at 50% 38%, rgba(124,106,255,0.12), transparent 60%),
-      repeating-conic-gradient(#121722 0% 25%, #0f131d 0% 50%) 50% / 28px 28px;
+      radial-gradient(circle at 50% 38%, rgba(124,106,255,0.10), transparent 62%),
+      repeating-conic-gradient(#141926 0% 25%, #101420 0% 50%) 50% / 28px 28px;
     overflow: hidden;
   }
   #stageCanvas {
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
     max-width: 96%;
-    max-height: 86%;
+    max-height: 88%;
     border-radius: 12px;
   }
   .hud-top {
@@ -197,7 +167,7 @@
     gap: 8px;
   }
   .pill {
-    background: rgba(15, 19, 29, 0.85);
+    background: rgba(15, 19, 29, 0.86);
     border: 1px solid var(--border);
     padding: 5px 10px;
     border-radius: 8px;
@@ -221,37 +191,25 @@
   }
   .pip-box span { font-size: 10px; color: var(--muted); }
   #pipCanvas {
-    image-rendering: pixelated;
     border-radius: 6px;
-    background: #0d1017;
+    background: #141926;
     border: 1px solid #28324a;
   }
   .status-log {
     font-size: 11px;
-    line-height: 1.45;
+    line-height: 1.48;
     color: #cbd5e1;
     background: #0f131d;
     border: 1px solid var(--border);
     border-radius: 7px;
     padding: 8px;
-    max-height: 145px;
+    max-height: 165px;
     overflow-y: auto;
   }
   .tag-ok { color: var(--ok); font-weight: 700; }
   .tag-warn { color: var(--warn); font-weight: 700; }
-  .ecg-bar {
-    height: 8px;
-    border-radius: 99px;
-    background: #0d1017;
-    overflow: hidden;
-    border: 1px solid var(--border);
-  }
-  .ecg-fill {
-    height: 100%;
-    width: 32%;
-    background: linear-gradient(90deg, #10b981, #f59e0b, #f43f5e);
-    transition: width 0.12s;
-  }
+  .ecg-bar { height: 8px; border-radius: 99px; background: #0d1017; overflow: hidden; border: 1px solid var(--border); }
+  .ecg-fill { height: 100%; width: 22%; background: linear-gradient(90deg, #10b981, #f59e0b, #f43f5e); transition: width 0.12s; }
 </style>
 </head>
 <body>
@@ -259,81 +217,79 @@
 <header>
   <div class="brand">
     <span>🦴 PIXEL RIG STUDIO</span>
-    <span class="badge">v5 · 무절단 연속 메시 & 멀티뷰</span>
+    <span class="badge">v5.1 · 원화 홍채 보존 & 384px 연속 메시</span>
   </div>
   <div class="toolbar">
+    <button id="btnCompare" title="좌측에 무변형 원본 원화, 우측에 리깅 결과를 나란히 비교">🔍 원본 비교: OFF</button>
+    <button id="btnEyeTrack" class="active" title="원화 홍채 픽셀 조각만 미세 이동 (끄면 원화 얼굴 100% 고정)">👁️ 동공 모션: ON</button>
     <button id="btnAutoView" class="active" title="측면 걷기/도주 시 3/4 측면 뷰로 자동 전환">🔄 멀티뷰 자동전환: ON</button>
     <button id="btnFlipDir" title="좌/우 방향 반전">↔ 방향: 우(▶)</button>
-    <button id="btnSelOut" class="active" title="관절 내부 검은 선 제거 + 0.36x 휴시프팅 외곽 색선">🎨 색선(Sel-Out): ON</button>
-    <button id="btnEyeMask" class="active" title="Track A 흰자 영역 클리핑 마스크">👁️ 눈동자 마스크: ON</button>
+    <button id="btnSelOut" title="이미 선화가 있는 일러스트는 OFF 권장, 저해상도 도트에서만 ON">🎨 외곽 색선: OFF</button>
     <button id="btnShowMesh" title="연속 가중치 삼각 메시 와이어프레임 확인">🕸️ 메시 보기: OFF</button>
     <button id="btnShowSeam" title="DP 선화 분할선 및 뼈대 피벗 확인">🦴 본/분할선: OFF</button>
-    <select id="selRes" title="목표 픽셀 스냅 해상도">
-      <option value="96">픽셀 해상도: 96px (표준 도트)</option>
-      <option value="128" selected>픽셀 해상도: 128px (고밀도 SD)</option>
-      <option value="192">픽셀 해상도: 192px (원화급 2.5D)</option>
-      <option value="64">픽셀 해상도: 64px (레트로)</option>
+    <select id="selRes" title="렌더링 해상도 모드">
+      <option value="384" selected>✨ 원화 고화질 2.5D (384px)</option>
+      <option value="192">💎 HD 도트 (192px)</option>
+      <option value="128">🟩 표준 도트 (128px)</option>
+      <option value="96">👾 레트로 도트 (96px)</option>
     </select>
-    <select id="selFps" title="Dead Cells 스타일 스텝 보간 프레임레이트">
-      <option value="12" selected>스텝 보간: 12 FPS (도트 권장)</option>
-      <option value="8">스텝 보간: 8 FPS (클래식)</option>
-      <option value="60">연속 보간: 60 FPS (2.5D 스무스)</option>
+    <select id="selFps" title="프레임 보간 속도">
+      <option value="60" selected>부드러운 60 FPS (2.5D 권장)</option>
+      <option value="12">스텝 보간 12 FPS (도트 권장)</option>
+      <option value="8">스텝 보간 8 FPS (클래식)</option>
     </select>
   </div>
 </header>
 
 <main>
-  <!-- Left Panel: Turnaround Sheet Parser & Inspector -->
   <aside class="sidebar">
     <div class="card">
       <div class="card-title">
         <span>1. 멀티포즈 원화 시트 입력</span>
-        <span style="font-size:10px;color:var(--ok)">자동 분리</span>
+        <span style="font-size:10px;color:var(--ok)">CCA 홍채 보호</span>
       </div>
       <div id="dropzone" class="dropzone">
         <strong>🖼️ 원화 PNG / JPG 드래그 앤 드롭</strong>
-        <p>정면 + 3/4 측면이 한 장에 있는 시트도<br/>자동 분리·바닥그림자 제거·선화 추적합니다</p>
+        <p>졸린 암모나이트 박물관장 등 멀티포즈 시트를<br/>원화 눈·선화 훼손 없이 즉시 분리·리깅합니다</p>
         <input type="file" id="fileInput" accept="image/*" style="display:none" />
       </div>
-      <button id="btnLoadDemo">🐚 내장 데모(루리 정면+3/4 듀얼뷰) 복원</button>
+      <button id="btnReloadAsset">🐚 studio/assets 원화 시트 다시 불러오기</button>
     </div>
 
     <div class="card">
       <div class="card-title">
         <span>2. 감지된 캐릭터 뷰 (Turnaround)</span>
-        <span id="viewCountBadge" style="font-size:11px;color:var(--muted)">2 Views</span>
+        <span id="viewCountBadge" style="font-size:11px;color:var(--muted)">-</span>
       </div>
       <div id="viewList" class="view-list"></div>
       <div class="row">
         <label>치마/하체 분할선 미세 보정</label>
-        <input type="range" id="rngSkirtOffset" min="-10" max="10" value="0" />
+        <input type="range" id="rngSkirtOffset" min="-14" max="14" value="0" />
       </div>
       <div class="row">
         <label>파츠 분해 확인 (Explode)</label>
-        <input type="range" id="rngExplode" min="0" max="36" value="0" />
+        <input type="range" id="rngExplode" min="0" max="40" value="0" />
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>3. 파이프라인 진단 로그</span></div>
+      <div class="card-title"><span>3. 파이프라인 검수 로그</span></div>
       <div id="statusLog" class="status-log"></div>
     </div>
   </aside>
 
-  <!-- Center Stage -->
   <section class="stage-wrap" id="stageWrap">
     <div class="hud-top">
-      <div class="pill" id="hudViewInfo">현재 활성 뷰: <b>View 1 · 정면(FRONT)</b></div>
-      <div class="pill" id="hudAnimInfo">모션: <b>기본 호흡 (Idle)</b> · 머리카락 분리 0% 연속 메시</div>
+      <div class="pill" id="hudViewInfo">현재 활성 뷰: <b>로딩 중...</b></div>
+      <div class="pill" id="hudAnimInfo">모션: <b>기본 호흡 (Idle)</b> · 원화 홍채 패치 보존</div>
     </div>
-    <canvas id="stageCanvas" width="560" height="580"></canvas>
+    <canvas id="stageCanvas" width="760" height="600"></canvas>
     <div class="pip-box">
-      <span>Track A 실시간 표정·동공 컷인</span>
-      <canvas id="pipCanvas" width="136" height="136"></canvas>
+      <span>얼굴 클로즈업 검수 (1:1 원화 대조)</span>
+      <canvas id="pipCanvas" width="148" height="148"></canvas>
     </div>
   </section>
 
-  <!-- Right Panel: View-Aware Animations & B+C+A Game Mechanics Test -->
   <aside class="sidebar right">
     <div class="card">
       <div class="card-title"><span>4. 뷰 인지 애니메이션 프리셋</span></div>
@@ -356,11 +312,11 @@
         </button>
         <button class="anim-btn" data-anim="lie_tell">
           <span>😳 거짓말 텔 (A+C)</span>
-          <small>시선회피 · 어깨움츠림 · 동공수축</small>
+          <small>미세 시선회피 · 어깨움츠림</small>
         </button>
         <button class="anim-btn" data-anim="sleepy_nod">
           <span>😴 꾸벅 졸기</span>
-          <small>반눈 감김 · 고개 끄덕임</small>
+          <small>고개 끄덕임 · 눈 깜빡임</small>
         </button>
       </div>
     </div>
@@ -373,7 +329,7 @@
       <div class="ecg-bar"><div id="ecgFill" class="ecg-fill"></div></div>
       <div class="row">
         <label>💓 심박 스트레스 (C안)</label>
-        <input type="range" id="rngStress" min="0" max="100" value="22" />
+        <input type="range" id="rngStress" min="0" max="100" value="18" />
       </div>
       <div class="row">
         <label>🎐 곱슬머리 스프링 탄성</label>
@@ -384,31 +340,30 @@
         <input type="range" id="rngPillow" min="0" max="200" value="100" />
       </div>
       <div class="row">
-        <label>😑 졸린 눈꺼풀 높이</label>
-        <input type="range" id="rngEyelid" min="0" max="100" value="32" />
+        <label>😑 추가 눈꺼풀 덮기</label>
+        <input type="range" id="rngEyelid" min="0" max="100" value="0" />
       </div>
     </div>
 
     <div class="card">
       <div class="card-title"><span>6. 에셋 내보내기 (Export)</span></div>
       <button class="primary" id="btnExportSheet">🎞️ 현재 모션 8프레임 스프라이트 시트 PNG</button>
-      <button id="btnExportJson">📄 멀티뷰 리깅 & 웨이트 메타데이터 JSON</button>
+      <button id="btnExportJson">📄 멀티뷰 리깅 메타데이터 JSON</button>
     </div>
   </aside>
 </main>
 
 <script>
 (() => {
-  const BASE_H = 192;
+  const BASE_H = 384; // 2x internal fidelity over v5.0 so fine eyelashes, mouth & flower sticker stay sharp
   const stageCanvas = document.getElementById('stageCanvas');
   const stageCtx = stageCanvas.getContext('2d');
   const pipCanvas = document.getElementById('pipCanvas');
   const pipCtx = pipCanvas.getContext('2d');
 
-  // Offscreen high-res deformation buffer (BASE_H scale) & target pixel-snap buffer
   const hiBuf = document.createElement('canvas');
-  hiBuf.width = 240;
-  hiBuf.height = 240;
+  hiBuf.width = 440;
+  hiBuf.height = 440;
   const hiCtx = hiBuf.getContext('2d');
 
   const lowBuf = document.createElement('canvas');
@@ -417,28 +372,28 @@
   const outCtx = outBuf.getContext('2d');
 
   const state = {
-    views: [],          // Parsed views from sheet: [{ name, viewType, baseW, baseH, skirtY, upperCanvas, legNearCanvas, legFarCanvas, eyes, eyeMaskCanvas }]
-    selectedViewIdx: 0, // Manually chosen view
-    activeViewIdx: 0,   // View currently rendered (auto-routed or manual)
+    views: [],
+    selectedViewIdx: 0,
+    activeViewIdx: 0,
+    compareOriginal: false,
+    eyeTrackOn: true,
     autoSwitchView: true,
     flipX: false,
-    selOut: true,
-    eyeMaskOn: true,
+    selOut: false, // OFF by default so existing lineart does not get muddy double outlines
     showMesh: false,
     showSeam: false,
-    targetRes: 128,
-    stepFps: 12,
+    targetRes: 384,
+    stepFps: 60,
     anim: 'idle',
     skirtOffset: 0,
     explode: 0,
-    stress: 22,
+    stress: 18,
     springGain: 1.0,
     pillowGain: 1.0,
-    eyelidBase: 0.32,
+    eyelidBase: 0.0, // 0 by default to keep the artist's original sleepy half-closed eyelids intact
     mouseX: 0.5,
-    mouseY: 0.38,
+    mouseY: 0.36,
     mouseInside: false,
-    // 2nd-order spring states for smooth secondary motion without hair detachment
     hairVelX: 0,
     hairPosX: 0,
     pillowVelY: 0,
@@ -448,13 +403,14 @@
     isBlinking: false
   };
 
+  let imgElRef = null;
+
   function logStatus(html) {
-    const el = document.getElementById('statusLog');
-    el.innerHTML = html;
+    document.getElementById('statusLog').innerHTML = html;
   }
 
   // =========================================================================
-  // STAGE 1: MULTI-VIEW SHEET PARSER + FLOOR SHADOW STRIPPER
+  // STAGE 1: MULTI-VIEW SHEET PARSER + CREAM PILLOW/SOCK HOLE PROTECTION
   // =========================================================================
   function parseImageSheet(imgEl, customSkirtOffset = 0) {
     const w = imgEl.naturalWidth || imgEl.width;
@@ -467,11 +423,9 @@
     const imgData = sCtx.getImageData(0, 0, w, h);
     const d = imgData.data;
 
-    // Check if image already has transparent background
-    let cornerAlphaSum = d[3] + d[(w - 1) * 4 + 3] + d[((h - 1) * w) * 4 + 3] + d[((h - 1) * w + (w - 1)) * 4 + 3];
+    const cornerAlphaSum = d[3] + d[(w - 1) * 4 + 3] + d[((h - 1) * w) * 4 + 3] + d[((h - 1) * w + (w - 1)) * 4 + 3];
     const hasAlpha = cornerAlphaSum < 128;
 
-    // Estimate corner background RGB
     const sampleCorner = (cx, cy) => {
       const idx = (Math.min(h - 1, Math.max(0, cy)) * w + Math.min(w - 1, Math.max(0, cx))) * 4;
       return [d[idx], d[idx + 1], d[idx + 2]];
@@ -486,20 +440,17 @@
     const alpha = new Uint8Array(w * h);
     const distArr = new Float32Array(w * h);
     for (let i = 0; i < w * h; i++) {
-      const dr = d[i * 4] - bg[0];
-      const dg = d[i * 4 + 1] - bg[1];
-      const db = d[i * 4 + 2] - bg[2];
-      distArr[i] = Math.hypot(dr, dg, db);
-      alpha[i] = d[i * 4 + 3] > 128 ? 255 : 0;
+      distArr[i] = Math.hypot(d[i * 4] - bg[0], d[i * 4 + 1] - bg[1], d[i * 4 + 2] - bg[2]);
+      alpha[i] = d[i * 4 + 3] > 32 ? d[i * 4 + 3] : 0;
     }
 
     if (!hasAlpha) {
-      // 1a. Exterior 4-border Flood-Fill (preserves cream cardigan & bone pillow!)
+      // 1a. Exterior 4-border Flood-Fill
       const visited = new Uint8Array(w * h);
       const q = new Int32Array(w * h);
       let qh = 0, qt = 0;
       const pushIfBg = (idx) => {
-        if (!visited[idx] && distArr[idx] < 22.5) {
+        if (!visited[idx] && distArr[idx] < 22.0) {
           visited[idx] = 1;
           q[qt++] = idx;
         }
@@ -515,58 +466,46 @@
         if (cy > 0) pushIfBg(cur - w);
         if (cy < h - 1) pushIfBg(cur + w);
       }
-      for (let i = 0; i < w * h; i++) {
-        if (visited[i]) alpha[i] = 0;
-      }
+      for (let i = 0; i < w * h; i++) if (visited[i]) alpha[i] = 0;
 
-      // 1b. Enclosed tight-background holes (e.g., gap between legs above touching slippers!)
+      // 1b. SAFE Enclosed Background Holes: verify flat paper mean (<4.2) & low std (<3.2)
+      // Protects cream bone-pillow highlights & cream knee-socks from getting holes punched!
       const seenHole = new Uint8Array(w * h);
       const compBuf = [];
       for (let i = 0; i < w * h; i++) {
-        if (alpha[i] > 0 && !seenHole[i] && distArr[i] < 6.2) {
+        if (alpha[i] > 0 && !seenHole[i] && distArr[i] < 11.0) {
           compBuf.length = 0;
-          let hh = 0;
+          let hh = 0, sumD = 0, sumD2 = 0;
           compBuf.push(i);
           seenHole[i] = 1;
           while (hh < compBuf.length) {
             const c = compBuf[hh++];
+            const cd = distArr[c];
+            sumD += cd;
+            sumD2 += cd * cd;
             const cx = c % w, cy = (c / w) | 0;
-            const nbs = [];
-            if (cx > 0) nbs.push(c - 1);
-            if (cx < w - 1) nbs.push(c + 1);
-            if (cy > 0) nbs.push(c - w);
-            if (cy < h - 1) nbs.push(c + w);
-            for (const nb of nbs) {
-              if (alpha[nb] > 0 && !seenHole[nb] && distArr[nb] < 6.8) {
-                seenHole[nb] = 1;
-                compBuf.push(nb);
-              }
-            }
+            if (cx > 0 && alpha[c - 1] > 0 && !seenHole[c - 1] && distArr[c - 1] < 11.0) { seenHole[c - 1] = 1; compBuf.push(c - 1); }
+            if (cx < w - 1 && alpha[c + 1] > 0 && !seenHole[c + 1] && distArr[c + 1] < 11.0) { seenHole[c + 1] = 1; compBuf.push(c + 1); }
+            if (cy > 0 && alpha[c - w] > 0 && !seenHole[c - w] && distArr[c - w] < 11.0) { seenHole[c - w] = 1; compBuf.push(c - w); }
+            if (cy < h - 1 && alpha[c + w] > 0 && !seenHole[c + w] && distArr[c + w] < 11.0) { seenHole[c + w] = 1; compBuf.push(c + w); }
           }
-          if (compBuf.length > Math.max(18, (w * h) * 0.000015)) {
-            for (const idx of compBuf) {
-              alpha[idx] = 0;
-              const cx = idx % w, cy = (idx / w) | 0;
-              for (let dy = -1; dy <= 1; dy++) {
-                for (let dx = -1; dx <= 1; dx++) {
-                  const nx = cx + dx, ny = cy + dy;
-                  if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
-                    const ni = ny * w + nx;
-                    if (distArr[ni] < 13.5) alpha[ni] = 0;
-                  }
-                }
-              }
+          const n = compBuf.length;
+          if (n >= 25) {
+            const meanD = sumD / n;
+            const stdD = Math.sqrt(Math.max(0, sumD2 / n - meanD * meanD));
+            if (meanD < 4.2 && stdD < 3.2) {
+              for (const idx of compBuf) alpha[idx] = 0;
             }
           }
         }
       }
 
-      // 1c. 1px bright paper fringe cleanup along outer alpha contour
+      // 1c. Gentle outer paper halo strip (1px boundary where dist < 28)
       const alphaCopy = new Uint8Array(alpha);
       for (let y = 1; y < h - 1; y++) {
         for (let x = 1; x < w - 1; x++) {
           const idx = y * w + x;
-          if (alphaCopy[idx] > 0 && distArr[idx] < 32.0) {
+          if (alphaCopy[idx] > 0 && distArr[idx] < 28.0) {
             if (!alphaCopy[idx - 1] || !alphaCopy[idx + 1] || !alphaCopy[idx - w] || !alphaCopy[idx + w]) {
               alpha[idx] = 0;
             }
@@ -575,15 +514,15 @@
       }
     }
 
-    // 1d. Vertical Projection Histogram Valley Split (Multi-Pose Sheet Separation)
+    // 1d. Vertical Projection Histogram Valley Split
     const colCounts = new Int32Array(w);
     for (let x = 0; x < w; x++) {
       let cnt = 0;
-      for (let y = 0; y < h; y++) if (alpha[y * w + x] > 0) cnt++;
+      for (let y = 0; y < h; y++) if (alpha[y * w + x] > 128) cnt++;
       colCounts[x] = cnt;
     }
     const minColThr = Math.max(2, Math.floor(h * 0.005));
-    const minSegW = Math.max(16, Math.floor(w * 0.05));
+    const minSegW = Math.max(20, Math.floor(w * 0.05));
     const segs = [];
     let inSeg = false, segStart = 0;
     for (let x = 0; x < w; x++) {
@@ -601,356 +540,460 @@
     const parsedViews = [];
     const logs = [];
     segs.forEach(([sx0, sx1], idx) => {
-      // Tight Y bounds
       let sy0 = h, sy1 = 0;
       for (let y = 0; y < h; y++) {
         for (let x = sx0; x < sx1; x++) {
-          if (alpha[y * w + x] > 0) {
+          if (alpha[y * w + x] > 128) {
             if (y < sy0) sy0 = y;
             if (y > sy1) sy1 = y;
           }
         }
       }
-      if (sy1 <= sy0 + 16) return;
+      if (sy1 <= sy0 + 24) return;
       sy1 = Math.min(h, sy1 + 1);
 
       const viewPack = buildSeamlessViewRig(d, alpha, w, sx0, sx1, sy0, sy1, idx, customSkirtOffset);
       parsedViews.push(viewPack);
-      logs.push(`<span class="tag-ok">✔ View ${idx + 1}</span> [${viewPack.label}] (${sx1 - sx0}×${sy1 - sy0}px → ${viewPack.baseW}×${BASE_H}) · 치마선 Y=${viewPack.skirtY}px · 눈 ${viewPack.eyes.length}개 추출`);
+      const eyeDesc = viewPack.eyes.length
+        ? viewPack.eyes.map(e => `${e.w}×${e.h}px`).join(', ')
+        : '원화 고정(무수정)';
+      logs.push(`<span class="tag-ok">✔ View ${idx + 1}</span> [${viewPack.label}] (${ viewPack.baseW }×${BASE_H}) · 원화 홍채 패치: <b>${eyeDesc}</b>`);
     });
 
     logStatus(
-      `<div><b>시트 크기:</b> ${w}×${h}px · <b>감지 개체:</b> ${parsedViews.length}개</div>` +
+      `<div><b>입력 시트:</b> ${w}×${h}px · <b>분리 개체:</b> ${parsedViews.length}개</div>` +
       logs.map(l => `<div>${l}</div>`).join('') +
-      `<div style="margin-top:4px;color:#93c5fd">※ 상반신 전체 무절단 연속 메시 + 다익스트라 선화 다리 분할 + 쌍둥이 뒷다리 아모달 복원 적용됨</div>`
+      `<div style="margin-top:4px;color:#93c5fd">※ 가짜 벡터 눈 제거 완료: 원화 홍채 비트맵 조각만 추출해 정지 시 원화와 1:1 일치합니다.</div>`
     );
 
     return parsedViews;
   }
 
   // =========================================================================
-  // STAGE 2 & 3: FLOOR SHADOW STRIP + DP INK-LINE SEAMS + TWIN-LIMB AMODAL
+  // STAGE 2: CCA AUTHENTIC IRIS PATCH EXTRACTOR + DP SEAMS (BASE_H = 384)
   // =========================================================================
   function buildSeamlessViewRig(fullRgba, fullAlpha, fullW, x0, x1, y0, y1, viewIdx, customSkirtOffset) {
     const cw = x1 - x0;
     const chRaw = y1 - y0;
 
-    // Scale crop directly to working high-res height (~384px) so DP seam carving runs in <15ms in JS!
-    const workH = Math.min(420, Math.max(192, chRaw));
-    const scaleWork = workH / chRaw;
-    const workW = Math.max(40, Math.round(cw * scaleWork));
-
-    // Rasterize clean masked crop into workW x workH canvas
-    const tmpFull = document.createElement('canvas');
-    tmpFull.width = cw;
-    tmpFull.height = chRaw;
-    const tfCtx = tmpFull.getContext('2d');
-    const cropImg = tfCtx.createImageData(cw, chRaw);
+    // Strip floor contact shadow at source crop level first
+    const cropCanvas = document.createElement('canvas');
+    cropCanvas.width = cw;
+    cropCanvas.height = chRaw;
+    const cCtx = cropCanvas.getContext('2d');
+    const cropImg = cCtx.createImageData(cw, chRaw);
     for (let y = 0; y < chRaw; y++) {
       for (let x = 0; x < cw; x++) {
-        const srcI = ((y0 + y) * fullW + (x0 + x)) * 4;
-        const dstI = (y * cw + x) * 4;
-        const a = fullAlpha[(y0 + y) * fullW + (x0 + x)];
-        cropImg.data[dstI] = fullRgba[srcI];
-        cropImg.data[dstI + 1] = fullRgba[srcI + 1];
-        cropImg.data[dstI + 2] = fullRgba[srcI + 2];
-        cropImg.data[dstI + 3] = a;
+        const si = ((y0 + y) * fullW + (x0 + x)) * 4;
+        const di = (y * cw + x) * 4;
+        cropImg.data[di] = fullRgba[si];
+        cropImg.data[di + 1] = fullRgba[si + 1];
+        cropImg.data[di + 2] = fullRgba[si + 2];
+        cropImg.data[di + 3] = fullAlpha[(y0 + y) * fullW + (x0 + x)];
       }
     }
-    tfCtx.putImageData(cropImg, 0, 0);
 
-    const wkC = document.createElement('canvas');
-    wkC.width = workW;
-    wkC.height = workH;
-    const wkCtx = wkC.getContext('2d');
-    wkCtx.imageSmoothingEnabled = true;
-    wkCtx.imageSmoothingQuality = 'high';
-    wkCtx.drawImage(tmpFull, 0, 0, workW, workH);
-    const wkData = wkCtx.getImageData(0, 0, workW, workH);
-    const wd = wkData.data;
-
-    const wAlpha = new Uint8Array(workW * workH);
-    const wGray = new Float32Array(workW * workH);
-    for (let i = 0; i < workW * workH; i++) {
-      wAlpha[i] = wd[i * 4 + 3] >= 110 ? 255 : 0;
-      wGray[i] = 0.299 * wd[i * 4] + 0.587 * wd[i * 4 + 1] + 0.114 * wd[i * 4 + 2];
-    }
-
-    // 2a. Strip Floor Drop Shadow in bottom 5% (prevents floor shadow slab lifting with shoes!)
-    const legWidths = [];
-    for (let y = Math.floor(workH * 0.88); y < Math.floor(workH * 0.952); y++) {
-      let lx = workW, rx = -1;
-      for (let x = 0; x < workW; x++) {
-        if (wAlpha[y * workW + x]) { if (x < lx) lx = x; if (x > rx) rx = x; }
+    // Measure median leg/shoe span in Y=[88%..95%] to trim soft pinkish floor shadow
+    const legSpans = [];
+    for (let y = Math.floor(chRaw * 0.88); y < Math.floor(chRaw * 0.952); y++) {
+      let lx = cw, rx = -1;
+      for (let x = 0; x < cw; x++) {
+        if (cropImg.data[(y * cw + x) * 4 + 3] > 128) { if (x < lx) lx = x; if (x > rx) rx = x; }
       }
-      if (rx > lx) legWidths.push(rx - lx);
+      if (rx > lx) legSpans.push(rx - lx);
     }
-    legWidths.sort((a, b) => a - b);
-    const refFootW = legWidths.length ? legWidths[(legWidths.length / 2) | 0] : workW * 0.5;
+    legSpans.sort((a, b) => a - b);
+    const refFootW = legSpans.length ? legSpans[(legSpans.length / 2) | 0] : cw * 0.5;
 
-    for (let y = Math.floor(workH * 0.952); y < workH; y++) {
-      let lx = workW, rx = -1;
-      for (let x = 0; x < workW; x++) {
-        if (wAlpha[y * workW + x]) { if (x < lx) lx = x; if (x > rx) rx = x; }
+    for (let y = Math.floor(chRaw * 0.952); y < chRaw; y++) {
+      let lx = cw, rx = -1;
+      for (let x = 0; x < cw; x++) {
+        if (cropImg.data[(y * cw + x) * 4 + 3] > 128) { if (x < lx) lx = x; if (x > rx) rx = x; }
       }
       if (rx <= lx) continue;
-      const rowW = rx - lx;
+      const rw = rx - lx;
       for (let x = lx; x <= rx; x++) {
-        const idx = y * workW + x;
+        const di = (y * cw + x) * 4;
+        if (!cropImg.data[di + 3]) continue;
+        const yellowness = cropImg.data[di + 1] - cropImg.data[di + 2];
+        if ((rw > refFootW * 1.12 || y > Math.floor(chRaw * 0.978)) && yellowness < 31) {
+          cropImg.data[di + 3] = 0;
+        }
+      }
+    }
+
+    // Recompute tight bottom row after shadow strip
+    let trimH = chRaw;
+    while (trimH > chRaw * 0.82) {
+      let hasFg = false;
+      for (let x = 0; x < cw; x++) if (cropImg.data[((trimH - 1) * cw + x) * 4 + 3] > 128) { hasFg = true; break; }
+      if (hasFg) break;
+      trimH--;
+    }
+    cCtx.putImageData(cropImg, 0, 0);
+
+    // Scale directly ONCE to BASE_H = 384 (eliminates blurry double resampling!)
+    const scale = BASE_H / trimH;
+    const baseW = Math.max(48, Math.round(cw * scale));
+    const baseCanvas = document.createElement('canvas');
+    baseCanvas.width = baseW;
+    baseCanvas.height = BASE_H;
+    const bCtx = baseCanvas.getContext('2d');
+    bCtx.imageSmoothingEnabled = true;
+    bCtx.imageSmoothingQuality = 'high';
+    bCtx.drawImage(cropCanvas, 0, 0, cw, trimH, 0, 0, baseW, BASE_H);
+
+    const bData = bCtx.getImageData(0, 0, baseW, BASE_H);
+    const wd = bData.data;
+    const wAlpha = new Uint8Array(baseW * BASE_H);
+    const wGray = new Float32Array(baseW * BASE_H);
+    for (let i = 0; i < baseW * BASE_H; i++) {
+      // Preserve clean silhouette without semi-transparent background halo
+      const a = wd[i * 4 + 3] >= 96 ? wd[i * 4 + 3] : 0;
+      wd[i * 4 + 3] = a;
+      wAlpha[i] = a >= 96 ? 255 : 0;
+      wGray[i] = 0.299 * wd[i * 4] + 0.587 * wd[i * 4 + 1] + 0.114 * wd[i * 4 + 2];
+    }
+    bCtx.putImageData(bData, 0, 0);
+
+    // =======================================================================
+    // CONNECTED-COMPONENT (CCA) AUTHENTIC IRIS EXTRACTOR (HARD SIZE GUARDRAIL)
+    // =======================================================================
+    const ey0 = Math.floor(BASE_H * 0.148);
+    const ey1 = Math.floor(BASE_H * 0.238);
+    const bandH = ey1 - ey0;
+
+    // Candidate iris pixels: cool/violet/blue/green/teal chroma that NEVER matches warm skin, cream hair, or brown ink
+    const candIris = new Uint8Array(baseW * bandH);
+    for (let r = 0; r < bandH; r++) {
+      const y = ey0 + r;
+      for (let x = 2; x < baseW - 2; x++) {
+        const idx = y * baseW + x;
         if (!wAlpha[idx]) continue;
-        const g = wd[idx * 4 + 1], b = wd[idx * 4 + 2];
-        const yellowness = g - b;
-        if ((rowW > refFootW * 1.12 || y > Math.floor(workH * 0.978)) && yellowness < 31) {
-          wAlpha[idx] = 0;
+        const R = wd[idx * 4], G = wd[idx * 4 + 1], B = wd[idx * 4 + 2];
+        const isCoolIris = ((B - G >= 3) || (G - R >= 5)) && B > 78 && G < 206;
+        if (isCoolIris) candIris[r * baseW + x] = 1;
+      }
+    }
+
+    // 8-Connected Component Labeling on candIris
+    const seenCC = new Uint8Array(baseW * bandH);
+    const validComps = [];
+    const minW = BASE_H * 0.011, maxW = BASE_H * 0.068; // At 384px: 4.2px .. 26.1px (Ruri is 9px!)
+    const minH = BASE_H * 0.008, maxH = BASE_H * 0.048; // At 384px: 3.1px .. 18.4px (Ruri is 5px!)
+
+    for (let r = 0; r < bandH; r++) {
+      for (let x = 0; x < baseW; x++) {
+        const start = r * baseW + x;
+        if (!candIris[start] || seenCC[start]) continue;
+        const pixels = [];
+        let qh = 0;
+        pixels.push(start);
+        seenCC[start] = 1;
+        let minX = x, maxX = x, minR = r, maxR = r;
+        while (qh < pixels.length) {
+          const cur = pixels[qh++];
+          const cx = cur % baseW, cr = (cur / baseW) | 0;
+          if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+          if (cr < minR) minR = cr; if (cr > maxR) maxR = cr;
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!dr && !dx) continue;
+              const nx = cx + dx, nr = cr + dr;
+              if (nx >= 0 && nx < baseW && nr >= 0 && nr < bandH) {
+                const ni = nr * baseW + nx;
+                if (candIris[ni] && !seenCC[ni]) {
+                  seenCC[ni] = 1;
+                  pixels.push(ni);
+                }
+              }
+            }
+          }
+        }
+        const compW = maxX - minX + 1;
+        const compH = maxR - minR + 1;
+        if (pixels.length >= 10 && compW >= minW && compW <= maxW && compH >= minH && compH <= maxH) {
+          // Verify warm face skin exists immediately below this iris (2..10px below)
+          const absY1 = ey0 + maxR;
+          let skinHits = 0;
+          for (let sy = Math.min(BASE_H - 1, absY1 + 2); sy <= Math.min(BASE_H - 1, absY1 + 10); sy++) {
+            for (let sx = minX; sx <= maxX; sx++) {
+              const si = (sy * baseW + sx) * 4;
+              if (wd[si] > 215 && (wd[si] - wd[si + 1]) > 14 && (wd[si + 1] - wd[si + 2]) > 8) skinHits++;
+            }
+          }
+          if (skinHits >= 3) {
+            validComps.push({
+              x: minX,
+              y: ey0 + minR,
+              w: compW,
+              h: compH,
+              cx: (minX + maxX + 1) * 0.5,
+              cy: ey0 + (minR + maxR + 1) * 0.5,
+              pixels: pixels.map(p => ((ey0 + ((p / baseW) | 0)) * baseW + (p % baseW)))
+            });
+          }
         }
       }
     }
 
-    // Re-trim bottom empty rows after shadow strip so feet rest cleanly on ground!
-    let trueBottom = workH - 1;
-    while (trueBottom > workH * 0.8 && !wAlpha.slice(trueBottom * workW, (trueBottom + 1) * workW).some(v => v > 0)) {
-      trueBottom--;
-    }
-    const effH = trueBottom + 1;
-
-    // 2b. Detect Eyes & Classify View Orientation (FRONT vs THREE_QUARTER_R vs THREE_QUARTER_L)
-    const eyeY0 = Math.floor(effH * 0.155);
-    const eyeY1 = Math.floor(effH * 0.225);
-    // Measure head horizontal bounds in eye band
-    let headX0 = workW, headX1 = 0;
-    for (let y = eyeY0; y < eyeY1; y++) {
-      for (let x = 0; x < workW; x++) {
-        if (wAlpha[y * workW + x]) {
-          if (x < headX0) headX0 = x;
-          if (x > headX1) headX1 = x;
+    // Select best symmetric stereo eye pair (if 2+ candidates)
+    validComps.sort((a, b) => a.cx - b.cx);
+    let chosenEyes = [];
+    if (validComps.length >= 2) {
+      let bestPair = null, bestScore = 1e9;
+      for (let i = 0; i < validComps.length; i++) {
+        for (let j = i + 1; j < validComps.length; j++) {
+          const eL = validComps[i], eR = validComps[j];
+          const dy = Math.abs(eL.cy - eR.cy);
+          const dx = eR.cx - eL.cx;
+          if (dy <= BASE_H * 0.026 && dx >= BASE_H * 0.042 && dx <= BASE_H * 0.24) {
+            const score = dy * 4 - (eL.pixels.length + eR.pixels.length);
+            if (score < bestScore) { bestScore = score; bestPair = [eL, eR]; }
+          }
         }
       }
+      if (bestPair) chosenEyes = bestPair;
+    }
+
+    // Classify View Orientation (FRONT vs THREE_QUARTER_R vs THREE_QUARTER_L)
+    let headX0 = baseW, headX1 = 0;
+    for (let y = ey0; y < ey1; y++) {
+      for (let x = 0; x < baseW; x++) if (wAlpha[y * baseW + x]) { if (x < headX0) headX0 = x; if (x > headX1) headX1 = x; }
     }
     const headMidX = (headX0 + headX1) * 0.5;
-
-    // Find non-skin accent/dark iris clusters inside face region
-    const irisPts = [];
-    for (let y = eyeY0; y < eyeY1; y++) {
-      for (let x = Math.floor(headX0 + (headX1 - headX0) * 0.16); x < Math.ceil(headX1 - (headX1 - headX0) * 0.12); x++) {
-        const idx = y * workW + x;
-        if (!wAlpha[idx]) continue;
-        const r = wd[idx * 4], g = wd[idx * 4 + 1], b = wd[idx * 4 + 2];
-        const purpleOrCool = (b - g >= 6 && b > 95 && g < 190);
-        const vividEye = (Math.max(r, g, b) - Math.min(r, g, b) > 28 && g < 165 && !(r > g + 22 && g > b + 18));
-        if (purpleOrCool || vividEye) {
-          irisPts.push({ x, y, r, g, b });
-        }
-      }
-    }
-
-    // Also measure foot mass skew in bottom 8% to confirm 3/4 orientation
     let footSumX = 0, footCnt = 0, bodySumX = 0, bodyCnt = 0;
-    for (let y = Math.floor(effH * 0.40); y < Math.floor(effH * 0.68); y++) {
-      for (let x = 0; x < workW; x++) if (wAlpha[y * workW + x]) { bodySumX += x; bodyCnt++; }
+    for (let y = Math.floor(BASE_H * 0.40); y < Math.floor(BASE_H * 0.68); y++) {
+      for (let x = 0; x < baseW; x++) if (wAlpha[y * baseW + x]) { bodySumX += x; bodyCnt++; }
     }
-    for (let y = Math.floor(effH * 0.91); y < effH; y++) {
-      for (let x = 0; x < workW; x++) if (wAlpha[y * workW + x]) { footSumX += x; footCnt++; }
+    for (let y = Math.floor(BASE_H * 0.91); y < BASE_H; y++) {
+      for (let x = 0; x < baseW; x++) if (wAlpha[y * baseW + x]) { footSumX += x; footCnt++; }
     }
-    const bodyCx = bodyCnt ? bodySumX / bodyCnt : workW * 0.5;
-    const footCx = footCnt ? footSumX / footCnt : workW * 0.5;
-    const footSkew = (footCx - bodyCx) / workW;
-
-    // Split iris points into Left & Right eye clusters via 1D 2-means
-    let eyesWork = [];
-    if (irisPts.length >= 12) {
-      let c1 = headMidX - (headX1 - headX0) * 0.14;
-      let c2 = headMidX + (headX1 - headX0) * 0.16;
-      for (let it = 0; it < 8; it++) {
-        let s1 = 0, n1 = 0, s2 = 0, n2 = 0;
-        for (const p of irisPts) {
-          if (Math.abs(p.x - c1) <= Math.abs(p.x - c2)) { s1 += p.x; n1++; }
-          else { s2 += p.x; n2++; }
-        }
-        if (n1 > 0) c1 = s1 / n1;
-        if (n2 > 0) c2 = s2 / n2;
-      }
-      const grpL = irisPts.filter(p => Math.abs(p.x - c1) <= Math.abs(p.x - c2));
-      const grpR = irisPts.filter(p => Math.abs(p.x - c1) > Math.abs(p.x - c2));
-      for (const [side, grp] of [['L', grpL], ['R', grpR]]) {
-        if (grp.length < 5) continue;
-        let minX = workW, maxX = 0, minY = effH, maxY = 0, sr = 0, sg = 0, sb = 0;
-        for (const p of grp) {
-          if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
-          if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
-          sr += p.r; sg += p.g; sb += p.b;
-        }
-        eyesWork.push({
-          side,
-          cx: (minX + maxX) * 0.5,
-          cy: (minY + maxY) * 0.5,
-          rx: Math.max(2.2, (maxX - minX + 1) * 0.5),
-          ry: Math.max(1.8, (maxY - minY + 1) * 0.52),
-          x0: minX, x1: maxX, y0: minY, y1: maxY,
-          rgb: [Math.round(sr / grp.length), Math.round(sg / grp.length), Math.round(sb / grp.length)]
-        });
-      }
-    }
+    const footSkew = ((footCnt ? footSumX / footCnt : baseW * 0.5) - (bodyCnt ? bodySumX / bodyCnt : baseW * 0.5)) / baseW;
 
     let viewType = 'FRONT';
-    if (eyesWork.length === 2) {
-      const eyeMid = (eyesWork[0].cx + eyesWork[1].cx) * 0.5;
-      const eyeFaceShift = (eyeMid - headMidX) / Math.max(1, headX1 - headX0);
-      const widthRatio = eyesWork[1].rx / Math.max(1, eyesWork[0].rx);
-      if (eyeFaceShift > 0.045 || widthRatio < 0.76 || footSkew > 0.025) viewType = 'THREE_QUARTER_R';
-      else if (eyeFaceShift < -0.045 || widthRatio > 1.32 || footSkew < -0.025) viewType = 'THREE_QUARTER_L';
+    if (chosenEyes.length === 2) {
+      const eyeMid = (chosenEyes[0].cx + chosenEyes[1].cx) * 0.5;
+      const eyeShift = (eyeMid - headMidX) / Math.max(1, headX1 - headX0);
+      const wRatio = chosenEyes[1].w / Math.max(1, chosenEyes[0].w);
+      if (eyeShift > 0.045 || wRatio < 0.78 || footSkew > 0.025) viewType = 'THREE_QUARTER_R';
+      else if (eyeShift < -0.045 || wRatio > 1.28 || footSkew < -0.025) viewType = 'THREE_QUARTER_L';
     } else if (Math.abs(footSkew) > 0.028) {
       viewType = footSkew > 0 ? 'THREE_QUARTER_R' : 'THREE_QUARTER_L';
     }
 
-    // 2c. Build Track A Eye Aperture Mask & Inpaint Sclera on Upper Body
-    const eyeMaskArr = new Uint8Array(workW * effH);
+    // Build Authentic Iris Patch Canvases + Exact Sclera Socket Mask (ZERO upper eyelash or bangs erasure!)
     const upperRgbData = new Uint8ClampedArray(wd);
-    for (const ey of eyesWork) {
-      const ax0 = Math.max(0, ey.x0 - 4);
-      const ax1 = Math.min(workW - 1, ey.x1 + 4);
-      const ay0 = Math.max(0, ey.y0 - 1);
-      const ay1 = Math.min(effH - 1, ey.y1 + 2);
-      for (let y = ay0; y <= ay1; y++) {
-        for (let x = ax0; x <= ax1; x++) {
-          const idx = y * workW + x;
-          if (!wAlpha[idx]) continue;
-          const r = wd[idx * 4], g = wd[idx * 4 + 1], b = wd[idx * 4 + 2];
-          const isIris = ((b - g >= 5 && b > 92 && g < 195) || (Math.hypot(x - ey.cx, y - ey.cy) <= ey.rx * 0.92));
-          const isSclera = (r > 210 && g > 200 && b > 195 && (r - b) < 28);
-          if (isIris || isSclera) {
-            eyeMaskArr[idx] = 255;
-            upperRgbData[idx * 4] = 246;
-            upperRgbData[idx * 4 + 1] = 240;
-            upperRgbData[idx * 4 + 2] = 242;
+    const eyeMaskImg = new ImageData(baseW, BASE_H);
+    const extractedEyes = [];
+
+    for (const comp of chosenEyes) {
+      const irisSet = new Set(comp.pixels);
+      // Sample adjacent warm-white sclera right next to the iris (R > 236, G > 224, B > 212, R - G <= 20)
+      const padX0 = Math.max(0, comp.x - 4), padX1 = Math.min(baseW - 1, comp.x + comp.w + 3);
+      const padY0 = Math.max(0, comp.y - 1), padY1 = Math.min(BASE_H - 1, comp.y + comp.h + 1);
+      const scleraSamples = [];
+      const socketPixels = new Set(comp.pixels);
+
+      for (let y = padY0; y <= padY1; y++) {
+        for (let x = padX0; x <= padX1; x++) {
+          const idx = y * baseW + x;
+          if (irisSet.has(idx) || !wAlpha[idx]) continue;
+          const R = wd[idx * 4], G = wd[idx * 4 + 1], B = wd[idx * 4 + 2];
+          const isEyeWhite = (R > 234 && G > 220 && B > 208 && (R - G) <= 21 && (R - B) <= 34);
+          if (isEyeWhite) {
+            // Check 4-neighbor adjacency to iris or existing socket
+            if (irisSet.has(idx - 1) || irisSet.has(idx + 1) || socketPixels.has(idx - 1) || socketPixels.has(idx + 1)) {
+              socketPixels.add(idx);
+              scleraSamples.push([R, G, B]);
+            }
           }
         }
       }
+
+      // Also include 1px soft iris rim transition pixels (neither dark lash G<95 nor skin R-G>25)
+      for (const idx of comp.pixels) {
+        for (const nb of [idx - 1, idx + 1, idx - baseW, idx + baseW]) {
+          if (nb >= 0 && nb < baseW * BASE_H && !socketPixels.has(nb) && wAlpha[nb]) {
+            const R = wd[nb * 4], G = wd[nb * 4 + 1], B = wd[nb * 4 + 2];
+            const isDarkLash = (G < 95 && B < 90);
+            const isPeachSkin = (R > 225 && (R - G) > 25);
+            if (!isDarkLash && !isPeachSkin) socketPixels.add(nb);
+          }
+        }
+      }
+
+      let sR = 249, sG = 237, sB = 228;
+      if (scleraSamples.length > 0) {
+        sR = Math.round(scleraSamples.reduce((a, c) => a + c[0], 0) / scleraSamples.length);
+        sG = Math.round(scleraSamples.reduce((a, c) => a + c[1], 0) / scleraSamples.length);
+        sB = Math.round(scleraSamples.reduce((a, c) => a + c[2], 0) / scleraSamples.length);
+      }
+
+      // Crop ACTUAL hand-drawn iris bitmap patch from original artwork!
+      const px0 = Math.max(0, comp.x - 1);
+      const py0 = Math.max(0, comp.y - 1);
+      const pw = Math.min(baseW - px0, comp.w + 2);
+      const ph = Math.min(BASE_H - py0, comp.h + 2);
+      const patchCanv = document.createElement('canvas');
+      patchCanv.width = pw;
+      patchCanv.height = ph;
+      const pCtx = patchCanv.getContext('2d');
+      const pImg = pCtx.createImageData(pw, ph);
+
+      for (let py = 0; py < ph; py++) {
+        for (let px = 0; px < pw; px++) {
+          const gIdx = (py0 + py) * baseW + (px0 + px);
+          if (irisSet.has(gIdx) || (socketPixels.has(gIdx) && !((wd[gIdx * 4] > 238) && (wd[gIdx * 4] - wd[gIdx * 4 + 1] <= 19)))) {
+            const di = (py * pw + px) * 4;
+            pImg.data[di] = wd[gIdx * 4];
+            pImg.data[di + 1] = wd[gIdx * 4 + 1];
+            pImg.data[di + 2] = wd[gIdx * 4 + 2];
+            pImg.data[di + 3] = 255;
+            // Fill ONLY the lifted iris pixels on upperRgbData with clean eye-white!
+            upperRgbData[gIdx * 4] = sR;
+            upperRgbData[gIdx * 4 + 1] = sG;
+            upperRgbData[gIdx * 4 + 2] = sB;
+          }
+        }
+      }
+      pCtx.putImageData(pImg, 0, 0);
+
+      for (const sIdx of socketPixels) {
+        eyeMaskImg.data[sIdx * 4] = 255;
+        eyeMaskImg.data[sIdx * 4 + 1] = 255;
+        eyeMaskImg.data[sIdx * 4 + 2] = 255;
+        eyeMaskImg.data[sIdx * 4 + 3] = 255;
+      }
+
+      extractedEyes.push({
+        x: px0,
+        y: py0,
+        w: pw,
+        h: ph,
+        cx: comp.cx,
+        cy: comp.cy,
+        patchCanvas: patchCanv
+      });
     }
 
-    // 2d. DP Minimum-Energy Horizontal Skirt/Pelvis Seam (Y in 67%..76%)
-    const skY0 = Math.max(10, Math.floor(effH * 0.68) + customSkirtOffset);
-    const skY1 = Math.min(effH - 15, Math.floor(effH * 0.765) + customSkirtOffset);
+    // =======================================================================
+    // DP MINIMUM-ENERGY SKIRT HEM SEAM & INTERNAL LEG DIVIDER SEAM
+    // =======================================================================
+    const skY0 = Math.max(20, Math.floor(BASE_H * 0.68) + customSkirtOffset);
+    const skY1 = Math.min(BASE_H - 24, Math.floor(BASE_H * 0.765) + customSkirtOffset);
     const skH = skY1 - skY0;
-    const skEnergy = new Float32Array(skH * workW);
+    const skEnergy = new Float32Array(skH * baseW);
     for (let r = 0; r < skH; r++) {
       const y = skY0 + r;
-      for (let x = 0; x < workW; x++) {
-        const idx = y * workW + x;
+      for (let x = 0; x < baseW; x++) {
+        const idx = y * baseW + x;
         if (!wAlpha[idx]) {
-          skEnergy[r * workW + x] = 120 + Math.abs(r - skH * 0.5) * 0.4;
+          skEnergy[r * baseW + x] = 120 + Math.abs(r - skH * 0.5) * 0.4;
           continue;
         }
-        const gy = Math.abs(wGray[Math.min(effH - 1, y + 1) * workW + x] - wGray[Math.max(0, y - 1) * workW + x]);
-        // Color transition bonus: dark/cool skirt above -> warm skin/sock below
-        const upI = Math.max(0, y - 3) * workW + x;
-        const dnI = Math.min(effH - 1, y + 3) * workW + x;
+        const gy = Math.abs(wGray[Math.min(BASE_H - 1, y + 1) * baseW + x] - wGray[Math.max(0, y - 1) * baseW + x]);
+        const upI = Math.max(0, y - 3) * baseW + x;
+        const dnI = Math.min(BASE_H - 1, y + 3) * baseW + x;
         const coolUp = Math.max(0, wd[upI * 4 + 2] - wd[upI * 4 + 1]) * 2.2 + Math.max(0, 165 - wd[upI * 4 + 1]) * 0.4;
         const warmDn = Math.max(0, wd[dnI * 4] - wd[dnI * 4 + 2]) * 0.8;
-        const bonus = Math.max(0, coolUp + warmDn * 0.35);
-        skEnergy[r * workW + x] = wGray[idx] - 0.75 * gy - bonus;
+        skEnergy[r * baseW + x] = wGray[idx] - 0.75 * gy - Math.max(0, coolUp + warmDn * 0.35);
       }
     }
-    const skDp = new Float32Array(skH * workW);
-    const skBack = new Int32Array(skH * workW);
-    for (let r = 0; r < skH; r++) skDp[r * workW] = skEnergy[r * workW];
-    for (let x = 1; x < workW; x++) {
+    const skDp = new Float32Array(skH * baseW);
+    const skBack = new Int32Array(skH * baseW);
+    for (let r = 0; r < skH; r++) skDp[r * baseW] = skEnergy[r * baseW];
+    for (let x = 1; x < baseW; x++) {
       for (let r = 0; r < skH; r++) {
         let bestV = 1e9, bestR = r;
         for (let pr = Math.max(0, r - 2); pr <= Math.min(skH - 1, r + 2); pr++) {
-          const v = skDp[pr * workW + (x - 1)] + Math.abs(pr - r) * 7.5;
+          const v = skDp[pr * baseW + (x - 1)] + Math.abs(pr - r) * 7.5;
           if (v < bestV) { bestV = v; bestR = pr; }
         }
-        skDp[r * workW + x] = skEnergy[r * workW + x] + bestV;
-        skBack[r * workW + x] = bestR;
+        skDp[r * baseW + x] = skEnergy[r * baseW + x] + bestV;
+        skBack[r * baseW + x] = bestR;
       }
     }
-    const skirtSeam = new Int32Array(workW);
+    const skirtSeam = new Int32Array(baseW);
     let curR = 0;
-    for (let r = 1; r < skH; r++) if (skDp[r * workW + (workW - 1)] < skDp[curR * workW + (workW - 1)]) curR = r;
-    for (let x = workW - 1; x >= 0; x--) {
+    for (let r = 1; r < skH; r++) if (skDp[r * baseW + (baseW - 1)] < skDp[curR * baseW + (baseW - 1)]) curR = r;
+    for (let x = baseW - 1; x >= 0; x--) {
       skirtSeam[x] = skY0 + curR;
-      curR = skBack[curR * workW + x];
+      curR = skBack[curR * baseW + x];
     }
     const fgSkirtYs = [];
-    for (let x = 0; x < workW; x++) if (wAlpha[skirtSeam[x] * workW + x]) fgSkirtYs.push(skirtSeam[x]);
+    for (let x = 0; x < baseW; x++) if (wAlpha[skirtSeam[x] * baseW + x]) fgSkirtYs.push(skirtSeam[x]);
     fgSkirtYs.sort((a, b) => a - b);
-    const ySkirtMed = fgSkirtYs.length ? fgSkirtYs[(fgSkirtYs.length / 2) | 0] : Math.floor(effH * 0.725);
+    const ySkirtMed = fgSkirtYs.length ? fgSkirtYs[(fgSkirtYs.length / 2) | 0] : Math.floor(BASE_H * 0.725);
 
-    // 2e. Interior-Constrained DP Dark-Ink Leg Divider Seam (never slides onto outer leg contour!)
-    const legH = effH - ySkirtMed;
-    const legEnergy = new Float32Array(legH * workW);
-    const prefCenter = workW * (viewType === 'THREE_QUARTER_R' ? 0.48 : viewType === 'THREE_QUARTER_L' ? 0.52 : 0.50);
+    const legH = BASE_H - ySkirtMed;
+    const legEnergy = new Float32Array(legH * baseW);
+    const prefCenter = baseW * (viewType === 'THREE_QUARTER_R' ? 0.48 : viewType === 'THREE_QUARTER_L' ? 0.52 : 0.50);
 
     for (let r = 0; r < legH; r++) {
       const y = ySkirtMed + r;
-      let spanL = workW, spanR = -1;
-      for (let x = 0; x < workW; x++) {
-        if (wAlpha[y * workW + x]) { if (x < spanL) spanL = x; if (x > spanR) spanR = x; }
-      }
+      let spanL = baseW, spanR = -1;
+      for (let x = 0; x < baseW; x++) if (wAlpha[y * baseW + x]) { if (x < spanL) spanL = x; if (x > spanR) spanR = x; }
       if (spanR - spanL > 8) {
         const margin = Math.max(4, Math.floor((spanR - spanL) * 0.22));
-        for (let x = 0; x < workW; x++) {
+        for (let x = 0; x < baseW; x++) {
           if (x < spanL + margin || x > spanR - margin) {
-            legEnergy[r * workW + x] = 950 + Math.abs(x - prefCenter) * 3.0;
-          } else if (!wAlpha[y * workW + x]) {
-            // True background gap strictly between the two legs gets highest priority!
-            legEnergy[r * workW + x] = -260 + Math.abs(x - prefCenter) * 0.25;
+            legEnergy[r * baseW + x] = 950 + Math.abs(x - prefCenter) * 3.0;
+          } else if (!wAlpha[y * baseW + x]) {
+            legEnergy[r * baseW + x] = -260 + Math.abs(x - prefCenter) * 0.25;
           } else {
-            const gx = Math.abs(wGray[y * workW + Math.min(workW - 1, x + 1)] - wGray[y * workW + Math.max(0, x - 1)]);
-            const gy = Math.abs(wGray[Math.min(effH - 1, y + 1) * workW + x] - wGray[Math.max(0, y - 1) * workW + x]);
-            legEnergy[r * workW + x] = wGray[y * workW + x] - 0.8 * Math.hypot(gx, gy);
+            const gx = Math.abs(wGray[y * baseW + Math.min(baseW - 1, x + 1)] - wGray[y * baseW + Math.max(0, x - 1)]);
+            const gy = Math.abs(wGray[Math.min(BASE_H - 1, y + 1) * baseW + x] - wGray[Math.max(0, y - 1) * baseW + x]);
+            legEnergy[r * baseW + x] = wGray[y * baseW + x] - 0.8 * Math.hypot(gx, gy);
           }
         }
       } else {
-        for (let x = 0; x < workW; x++) legEnergy[r * workW + x] = 200 + Math.abs(x - prefCenter) * 2.0;
+        for (let x = 0; x < baseW; x++) legEnergy[r * baseW + x] = 200 + Math.abs(x - prefCenter) * 2.0;
       }
     }
 
-    const legDp = new Float32Array(legH * workW);
-    const legBack = new Int32Array(legH * workW);
-    for (let x = 0; x < workW; x++) legDp[x] = legEnergy[x];
+    const legDp = new Float32Array(legH * baseW);
+    const legBack = new Int32Array(legH * baseW);
+    for (let x = 0; x < baseW; x++) legDp[x] = legEnergy[x];
     for (let r = 1; r < legH; r++) {
-      for (let x = 0; x < workW; x++) {
+      for (let x = 0; x < baseW; x++) {
         let bestV = 1e9, bestX = x;
-        for (let px = Math.max(0, x - 3); px <= Math.min(workW - 1, x + 3); px++) {
-          const v = legDp[(r - 1) * workW + px] + Math.abs(px - x) * 6.0;
+        for (let px = Math.max(0, x - 3); px <= Math.min(baseW - 1, x + 3); px++) {
+          const v = legDp[(r - 1) * baseW + px] + Math.abs(px - x) * 6.0;
           if (v < bestV) { bestV = v; bestX = px; }
         }
-        legDp[r * workW + x] = legEnergy[r * workW + x] + bestV;
-        legBack[r * workW + x] = bestX;
+        legDp[r * baseW + x] = legEnergy[r * baseW + x] + bestV;
+        legBack[r * baseW + x] = bestX;
       }
     }
     const legSeam = new Int32Array(legH);
     let lastValidR = legH - 1;
-    while (lastValidR > 0 && !wAlpha.slice((ySkirtMed + lastValidR) * workW, (ySkirtMed + lastValidR + 1) * workW).some(v => v > 0)) {
+    while (lastValidR > 0 && !wAlpha.slice((ySkirtMed + lastValidR) * baseW, (ySkirtMed + lastValidR + 1) * baseW).some(v => v > 0)) {
       lastValidR--;
     }
     let curX = 0;
-    for (let x = 1; x < workW; x++) if (legDp[lastValidR * workW + x] < legDp[lastValidR * workW + curX]) curX = x;
+    for (let x = 1; x < baseW; x++) if (legDp[lastValidR * baseW + x] < legDp[lastValidR * baseW + curX]) curX = x;
     for (let r = legH - 1; r > lastValidR; r--) legSeam[r] = curX;
     for (let r = lastValidR; r >= 0; r--) {
       legSeam[r] = curX;
-      curX = legBack[r * workW + curX];
+      curX = legBack[r * baseW + curX];
     }
 
-    // 2f. Assemble Seamless Upper Body + Amodal Extended Twin Legs
-    const finalScale = BASE_H / effH;
-    const baseW = Math.max(24, Math.round(workW * finalScale));
+    const upperWork = new ImageData(baseW, BASE_H);
+    const legLWork = new ImageData(baseW, BASE_H);
+    const legRWork = new ImageData(baseW, BASE_H);
 
-    const upperWork = new ImageData(workW, effH);
-    const legLWork = new ImageData(workW, effH);
-    const legRWork = new ImageData(workW, effH);
-
-    for (let x = 0; x < workW; x++) {
+    for (let x = 0; x < baseW; x++) {
       const sy = skirtSeam[x];
-      for (let y = 0; y < effH; y++) {
-        const idx = y * workW + x;
+      for (let y = 0; y < BASE_H; y++) {
+        const idx = y * baseW + x;
         if (!wAlpha[idx]) continue;
+        const aVal = wd[idx * 4 + 3];
         if (y <= sy) {
           upperWork.data[idx * 4] = upperRgbData[idx * 4];
           upperWork.data[idx * 4 + 1] = upperRgbData[idx * 4 + 1];
           upperWork.data[idx * 4 + 2] = upperRgbData[idx * 4 + 2];
-          upperWork.data[idx * 4 + 3] = 255;
+          upperWork.data[idx * 4 + 3] = aVal;
         }
         if (y >= sy) {
           const sx = legSeam[Math.min(legH - 1, Math.max(0, y - ySkirtMed))];
@@ -958,130 +1001,87 @@
           target[idx * 4] = wd[idx * 4];
           target[idx * 4 + 1] = wd[idx * 4 + 1];
           target[idx * 4 + 2] = wd[idx * 4 + 2];
-          target[idx * 4 + 3] = 255;
+          target[idx * 4 + 3] = aVal;
         }
       }
     }
 
-    // Under-skirt amodal thigh extension (prevents thigh-skirt gap at +-26 deg stride!)
-    const extPx = Math.round(effH * 0.048);
+    const extPx = Math.round(BASE_H * 0.048);
     const extendThigh = (imgDat) => {
       const arr = imgDat.data;
-      for (let x = 0; x < workW; x++) {
+      for (let x = 0; x < baseW; x++) {
         let topY = -1;
-        for (let y = Math.max(0, ySkirtMed - 12); y < Math.min(effH, ySkirtMed + 26); y++) {
-          if (arr[(y * workW + x) * 4 + 3] > 0) { topY = y; break; }
+        for (let y = Math.max(0, ySkirtMed - 14); y < Math.min(BASE_H, ySkirtMed + 30); y++) {
+          if (arr[(y * baseW + x) * 4 + 3] > 128) { topY = y; break; }
         }
         if (topY > 0) {
-          const sampleY = Math.min(effH - 1, topY + 3);
-          const si = (sampleY * workW + x) * 4;
+          const sampleY = Math.min(BASE_H - 1, topY + 4);
+          const si = (sampleY * baseW + x) * 4;
           const sr = arr[si], sg = arr[si + 1], sb = arr[si + 2];
-          const yStart = Math.max(Math.floor(effH * 0.63), topY - extPx);
-          for (let y = yStart; y <= topY; y++) {
-            const di = (y * workW + x) * 4;
+          for (let y = Math.max(Math.floor(BASE_H * 0.63), topY - extPx); y <= topY; y++) {
+            const di = (y * baseW + x) * 4;
             arr[di] = sr; arr[di + 1] = sg; arr[di + 2] = sb; arr[di + 3] = 255;
           }
         }
       }
     };
 
-    // Determine Near (Foreground) vs Far (Background) leg & apply Twin-Limb Amodal Completion in 3/4 view
     let nearImg = legLWork, farImg = legRWork;
-    if (viewType === 'THREE_QUARTER_L') {
-      nearImg = legRWork;
-      farImg = legLWork;
-    }
-
+    if (viewType === 'THREE_QUARTER_L') { nearImg = legRWork; farImg = legLWork; }
     extendThigh(nearImg);
 
     if (viewType !== 'FRONT') {
-      // Measure horizontal offset between visible near thigh/calf and far thigh/calf
       const sign = viewType === 'THREE_QUARTER_R' ? 1 : -1;
-      const dxTwin = Math.round(workW * 0.132) * sign;
-      const dyTwin = -Math.round(effH * 0.006);
-      const cloneFar = new Uint8ClampedArray(workW * effH * 4);
-      for (let y = 0; y < effH; y++) {
+      const dxTwin = Math.round(baseW * 0.132) * sign;
+      const dyTwin = -Math.round(BASE_H * 0.006);
+      const cloneFar = new Uint8ClampedArray(baseW * BASE_H * 4);
+      for (let y = 0; y < BASE_H; y++) {
         const sy = y - dyTwin;
-        if (sy < 0 || sy >= effH) continue;
-        for (let x = 0; x < workW; x++) {
+        if (sy < 0 || sy >= BASE_H) continue;
+        for (let x = 0; x < baseW; x++) {
           const sx = x - dxTwin;
-          if (sx < 0 || sx >= workW) continue;
-          const si = (sy * workW + sx) * 4;
+          if (sx < 0 || sx >= baseW) continue;
+          const si = (sy * baseW + sx) * 4;
           if (nearImg.data[si + 3] > 0) {
-            const di = (y * workW + x) * 4;
-            cloneFar[di] = Math.round(nearImg.data[si] * 0.90);
-            cloneFar[di + 1] = Math.round(nearImg.data[si + 1] * 0.90);
-            cloneFar[di + 2] = Math.round(nearImg.data[si + 2] * 0.92);
-            cloneFar[di + 3] = 255;
+            const di = (y * baseW + x) * 4;
+            cloneFar[di] = Math.round(nearImg.data[si] * 0.91);
+            cloneFar[di + 1] = Math.round(nearImg.data[si + 1] * 0.91);
+            cloneFar[di + 2] = Math.round(nearImg.data[si + 2] * 0.93);
+            cloneFar[di + 3] = nearImg.data[si + 3];
           }
         }
       }
-      // Overlay authentic visible far-leg pixels over twin template
-      for (let i = 0; i < workW * effH; i++) {
+      for (let i = 0; i < baseW * BASE_H; i++) {
         if (farImg.data[i * 4 + 3] > 0) {
           cloneFar[i * 4] = farImg.data[i * 4];
           cloneFar[i * 4 + 1] = farImg.data[i * 4 + 1];
           cloneFar[i * 4 + 2] = farImg.data[i * 4 + 2];
-          cloneFar[i * 4 + 3] = 255;
+          cloneFar[i * 4 + 3] = farImg.data[i * 4 + 3];
         }
       }
       farImg.data.set(cloneFar);
     }
     extendThigh(farImg);
 
-    const toScaledCanvas = (imgDat) => {
-      const c1 = document.createElement('canvas');
-      c1.width = workW; c1.height = effH;
-      c1.getContext('2d').putImageData(imgDat, 0, 0);
-      const c2 = document.createElement('canvas');
-      c2.width = baseW; c2.height = BASE_H;
-      const ctx2 = c2.getContext('2d');
-      ctx2.imageSmoothingEnabled = true;
-      ctx2.imageSmoothingQuality = 'high';
-      ctx2.drawImage(c1, 0, 0, baseW, BASE_H);
-      // Crisp binary alpha cleanup
-      const id2 = ctx2.getImageData(0, 0, baseW, BASE_H);
-      for (let i = 0; i < baseW * BASE_H; i++) {
-        id2.data[i * 4 + 3] = id2.data[i * 4 + 3] >= 105 ? 255 : 0;
-      }
-      ctx2.putImageData(id2, 0, 0);
-      return c2;
+    const toCanv = (id) => {
+      const c = document.createElement('canvas');
+      c.width = baseW; c.height = BASE_H;
+      c.getContext('2d').putImageData(id, 0, 0);
+      return c;
     };
 
-    const emImg = new ImageData(workW, effH);
-    for (let i = 0; i < workW * effH; i++) {
-      if (eyeMaskArr[i]) {
-        emImg.data[i * 4] = 255;
-        emImg.data[i * 4 + 1] = 255;
-        emImg.data[i * 4 + 2] = 255;
-        emImg.data[i * 4 + 3] = 255;
-      }
-    }
-
-    // Find hip pivot X for Near and Far legs
     const findLegHipX = (legCanv) => {
       const ld = legCanv.getContext('2d').getImageData(0, 0, baseW, BASE_H).data;
-      const yProbe = Math.min(BASE_H - 2, Math.round(ySkirtMed * finalScale) + 3);
+      const yProbe = Math.min(BASE_H - 2, ySkirtMed + 5);
       let sx = 0, cnt = 0;
-      for (let x = 0; x < baseW; x++) {
-        if (ld[(yProbe * baseW + x) * 4 + 3] > 0) { sx += x; cnt++; }
-      }
+      for (let x = 0; x < baseW; x++) if (ld[(yProbe * baseW + x) * 4 + 3] > 128) { sx += x; cnt++; }
       return cnt ? sx / cnt : baseW * 0.5;
     };
 
-    const upperCanvas = toScaledCanvas(upperWork);
-    const legNearCanvas = toScaledCanvas(nearImg);
-    const legFarCanvas = toScaledCanvas(farImg);
-    const eyeMaskCanvas = toScaledCanvas(emImg);
-
-    const scaledEyes = eyesWork.map(e => ({
-      side: e.side,
-      cx: e.cx * finalScale,
-      cy: e.cy * finalScale,
-      rx: Math.max(1.8, e.rx * finalScale),
-      ry: Math.max(1.5, e.ry * finalScale),
-      rgb: e.rgb
-    }));
+    const upperCanvas = toCanv(upperWork);
+    const legNearCanvas = toCanv(nearImg);
+    const legFarCanvas = toCanv(farImg);
+    const eyeMaskCanvas = toCanv(eyeMaskImg);
 
     const labelMap = {
       FRONT: '정면 (FRONT)',
@@ -1095,22 +1095,20 @@
       label: labelMap[viewType],
       baseW,
       baseH: BASE_H,
-      skirtY: Math.round(ySkirtMed * finalScale),
+      skirtY: ySkirtMed,
       hipNearX: findLegHipX(legNearCanvas),
       hipFarX: findLegHipX(legFarCanvas),
+      origCleanCanvas: baseCanvas, // 100% untouched clean crop for Side-by-Side QA & Eye-Lock mode!
       upperCanvas,
       legNearCanvas,
       legFarCanvas,
       eyeMaskCanvas,
-      eyes: scaledEyes,
-      rawSource: imgElRef
+      eyes: extractedEyes
     };
   }
 
-  let imgElRef = null;
-
   // =========================================================================
-  // STAGE 4 & 5: SEAMLESS BBW TRIANGLE MESH + 2-BONE VOLUME-PRESERVING LEGS
+  // STAGE 3: SEAMLESS BBW TRIANGLE MESH + AUTHENTIC IRIS PATCH RENDERING
   // =========================================================================
   function smoothstep(e0, e1, x) {
     const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-5, e1 - e0)));
@@ -1120,14 +1118,11 @@
   function drawTexturedTriangle(ctx, img, u0, v0, u1, v1, u2, v2, x0, y0, x1, y1, x2, y2) {
     const det = u0 * (v1 - v2) - v0 * (u1 - u2) + (u1 * v2 - u2 * v1);
     if (Math.abs(det) < 1e-3) return;
-
-    // Expand clip triangle 0.48px from centroid to prevent subpixel hairline cracks between mesh cells
-    const cx = (x0 + x1 + x2) / 3;
-    const cy = (y0 + y1 + y2) / 3;
+    const cx = (x0 + x1 + x2) / 3, cy = (y0 + y1 + y2) / 3;
     const expand = (px, py) => {
       const dx = px - cx, dy = py - cy;
       const len = Math.hypot(dx, dy) || 1;
-      return [px + (dx / len) * 0.48, py + (dy / len) * 0.48];
+      return [px + (dx / len) * 0.55, py + (dy / len) * 0.55];
     };
     const [ex0, ey0] = expand(x0, y0);
     const [ex1, ey1] = expand(x1, y1);
@@ -1135,16 +1130,14 @@
 
     const a = (x0 * (v1 - v2) - v0 * (x1 - x2) + (x1 * v2 - x2 * v1)) / det;
     const b = (y0 * (v1 - v2) - v0 * (y1 - y2) + (y1 * v2 - y2 * v1)) / det;
-    const c = (u0 * (x1 - x2) - x0 * (u1 - u2) + (u1 * x2 - u2 * x1)) / det;
-    const d = (u0 * (y1 - y2) - y0 * (u1 - u2) + (u1 * y2 - u2 * y1)) / det;
+    const c = (u0 * (x1 - x2) - x0 * (u1 - x2) + (u1 * x2 - u2 * x1)) / det;
+    const d = (u0 * (y1 - y2) - y0 * (u1 - y2) + (u1 * y2 - u2 * y1)) / det;
     const e = (u0 * (v1 * x2 - v2 * x1) - v0 * (u1 * x2 - u2 * x1) + x0 * (u1 * v2 - u2 * v1)) / det;
     const f = (u0 * (v1 * y2 - v2 * y1) - v0 * (u1 * y2 - u2 * y1) + y0 * (u1 * v2 - u2 * v1)) / det;
 
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(ex0, ey0);
-    ctx.lineTo(ex1, ey1);
-    ctx.lineTo(ex2, ey2);
+    ctx.moveTo(ex0, ey0); ctx.lineTo(ex1, ey1); ctx.lineTo(ex2, ey2);
     ctx.closePath();
     ctx.clip();
     ctx.transform(a, b, c, d, e, f);
@@ -1152,14 +1145,16 @@
     ctx.restore();
   }
 
-  // Deform Seamless Upper Body (Head + Horns + Curly Hair + Cardigan + Pillow + Skirt) with 0 cuts!
   function renderUpperBodyMesh(ctx, view, pose, ox, oy, wireOut) {
     const cols = 14, rows = 20;
     const W = view.baseW;
-    const H = Math.min(BASE_H, view.skirtY + 6);
+    const H = Math.min(BASE_H, view.skirtY + 10);
     const neckX = W * (view.viewType === 'THREE_QUARTER_R' ? 0.54 : view.viewType === 'THREE_QUARTER_L' ? 0.46 : 0.50);
     const neckY = BASE_H * 0.285;
     const waistY = BASE_H * 0.54;
+
+    // If eyeTrackOn is OFF, deform directly from origCleanCanvas top so eyes are 100% unmodified source!
+    const upperSrc = state.eyeTrackOn ? view.upperCanvas : view.origCleanCanvas;
 
     const verts = [];
     for (let r = 0; r <= rows; r++) {
@@ -1168,82 +1163,49 @@
       const rowArr = [];
       for (let c = 0; c <= cols; c++) {
         const u = (c / cols) * W;
-        const xn = (u - neckX) / W; // centered around neck axis (-0.5..+0.5)
+        const xn = (u - neckX) / W;
 
-        // Smooth BBW-style partition weights:
-        // 1) Head core weight: 1.0 across skull/face/horns/crown, smoothly blending across neck (0.26..0.315)
         const headVertical = 1.0 - smoothstep(0.255, 0.318, yn);
         const outerCurlMask = smoothstep(0.22, 0.36, Math.abs(xn)) * smoothstep(0.19, 0.34, yn) * (1.0 - smoothstep(0.43, 0.50, yn));
         const wHead = Math.max(0, headVertical * (1.0 - 0.55 * outerCurlMask));
-
-        // 2) Secondary hanging curly hair spring weight (0 at crown/scalp -> zero detachment!)
         const wHairSpring = outerCurlMask + (1.0 - headVertical) * smoothstep(0.25, 0.38, Math.abs(xn)) * (1.0 - smoothstep(0.41, 0.48, yn)) * 0.75;
-
-        // 3) Ahoge top bounce
         const wAhoge = (1.0 - smoothstep(0.0, 0.085, yn)) * (1.0 - smoothstep(0.0, 0.20, Math.abs(xn)));
-
-        // 4) Shoulder shrug band (Y in 0.28..0.39)
         const wShrug = smoothstep(0.27, 0.32, yn) * (1.0 - smoothstep(0.36, 0.43, yn)) * smoothstep(0.06, 0.24, Math.abs(xn));
-
-        // 5) Bone pillow & hugging arms soft Gaussian lobe (Y in 0.38..0.55)
-        const dyPil = (yn - 0.455) / 0.085;
-        const dxPil = xn / 0.42;
+        const dyPil = (yn - 0.455) / 0.085, dxPil = xn / 0.42;
         const wPillow = Math.exp(-(dxPil * dxPil + dyPil * dyPil) * 1.65);
-
-        // 6) Skirt hem wave & flare (Y in 0.56..0.74)
         const wSkirt = smoothstep(0.55, 0.725, yn);
 
-        // Start from base coordinate
-        let px = u;
-        let py = v;
-
-        // Torso lean & breathing around waist
+        let px = u, py = v;
         const torsoCos = Math.cos(pose.torsoLean), torsoSin = Math.sin(pose.torsoLean);
         const tx = px - neckX, ty = py - waistY;
         px = neckX + tx * torsoCos - ty * torsoSin;
         py = waistY + tx * torsoSin + ty * torsoCos + pose.bodyBobY;
 
-        // Breathing chest subtle expansion
         const wBreath = smoothstep(0.28, 0.40, yn) * (1.0 - smoothstep(0.48, 0.60, yn));
         px += xn * W * pose.breathScale * wBreath;
-        py -= pose.breathScale * 4.0 * wBreath;
+        py -= pose.breathScale * 7.5 * wBreath;
 
-        // Apply Head rotation + translation around deformed neck pivot
         if (wHead > 0.001) {
-          const nTx = 0, nTy = neckY - waistY;
-          const defNeckX = neckX + nTx * torsoCos - nTy * torsoSin;
-          const defNeckY = waistY + nTx * torsoSin + nTy * torsoCos + pose.bodyBobY;
+          const nTy = neckY - waistY;
+          const defNeckX = neckX - nTy * torsoSin;
+          const defNeckY = waistY + nTy * torsoCos + pose.bodyBobY;
           const hx = px - defNeckX, hy = py - defNeckY;
           const hCos = Math.cos(pose.headTilt), hSin = Math.sin(pose.headTilt);
           const rx = defNeckX + hx * hCos - hy * hSin + pose.headShiftX;
-          const ry = defNeckY + hx * hSin + hy * hCos + pose.headBobY - state.explode * 0.45;
+          const ry = defNeckY + hx * hSin + hy * hCos + pose.headBobY - state.explode * 0.85;
           px = px * (1 - wHead) + rx * wHead;
           py = py * (1 - wHead) + ry * wHead;
         }
-
-        // Apply Curly Hair pendulum spring (seamless elastic follow-through!)
         if (wHairSpring > 0.001) {
           px += pose.hairSpringX * wHairSpring;
-          py += Math.abs(pose.hairSpringX) * 0.16 * wHairSpring + pose.hairSpringY * wHairSpring;
+          py += (Math.abs(pose.hairSpringX) * 0.16 + pose.hairSpringY) * wHairSpring;
         }
-
-        // Ahoge whip
-        if (wAhoge > 0.001) {
-          px += pose.hairSpringX * 0.85 * wAhoge;
-        }
-
-        // Micro-Tell shoulder shrug
-        if (wShrug > 0.001) {
-          py -= pose.shrugY * wShrug;
-        }
-
-        // Bone pillow & crossed hands bounce + nervous hug squeeze
+        if (wAhoge > 0.001) px += pose.hairSpringX * 0.85 * wAhoge;
+        if (wShrug > 0.001) py -= pose.shrugY * wShrug;
         if (wPillow > 0.001) {
           py += pose.pillowBobY * wPillow;
           px -= xn * W * pose.pillowSqueeze * wPillow;
         }
-
-        // Pleated skirt hem wave & stride flare
         if (wSkirt > 0.001) {
           const wave = Math.sin(xn * 7.0 + pose.phase * 2.0) * pose.skirtWaveAmp;
           px += (pose.skirtSwayX + xn * W * pose.skirtFlare) * wSkirt;
@@ -1255,82 +1217,77 @@
       verts.push(rowArr);
     }
 
+    // Clip to skirtY when borrowing origCleanCanvas so legs aren't doubled
+    ctx.save();
+    if (!state.eyeTrackOn) {
+      ctx.beginPath();
+      ctx.rect(0, 0, hiBuf.width, oy + view.skirtY + 6);
+      ctx.clip();
+    }
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const p00 = verts[r][c], p10 = verts[r][c + 1];
         const p01 = verts[r + 1][c], p11 = verts[r + 1][c + 1];
-        drawTexturedTriangle(ctx, view.upperCanvas, p00.u, p00.v, p10.u, p10.v, p11.u, p11.v, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
-        drawTexturedTriangle(ctx, view.upperCanvas, p00.u, p00.v, p11.u, p11.v, p01.u, p01.v, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
-        if (wireOut) {
-          wireOut.push([p00.x, p00.y, p10.x, p10.y, p11.x, p11.y]);
-        }
+        drawTexturedTriangle(ctx, upperSrc, p00.u, p00.v, p10.u, p10.v, p11.u, p11.v, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
+        drawTexturedTriangle(ctx, upperSrc, p00.u, p00.v, p11.u, p11.v, p01.u, p01.v, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
+        if (wireOut) wireOut.push([p00.x, p00.y, p10.x, p10.y, p11.x, p11.y]);
       }
     }
+    ctx.restore();
 
-    // Return exact deformed head transform so Track A eyes lock with 0 drift!
     const nTy = neckY - waistY;
-    const defNeckX = ox + neckX - nTy * Math.sin(pose.torsoLean);
-    const defNeckY = oy + waistY + nTy * Math.cos(pose.torsoLean) + pose.bodyBobY;
     return {
-      defNeckX,
-      defNeckY,
+      defNeckX: ox + neckX - nTy * Math.sin(pose.torsoLean),
+      defNeckY: oy + waistY + nTy * Math.cos(pose.torsoLean) + pose.bodyBobY,
       neckX,
       neckY,
       totalHeadAngle: pose.torsoLean + pose.headTilt,
       headShiftX: pose.headShiftX,
-      headShiftY: pose.headBobY - state.explode * 0.45
+      headShiftY: pose.headBobY - state.explode * 0.85
     };
   }
 
-  // Render 2-Bone (Hip -> Knee -> Ankle) Volume-Preserving Skinned Leg Mesh
   function renderLegMesh(ctx, legCanvas, view, hipX, legPose, ox, oy, explodeDir, wireOut) {
     const cols = 5, rows = 11;
     const W = view.baseW;
-    const yTop = Math.max(0, view.skirtY - 12);
+    const yTop = Math.max(0, view.skirtY - 22);
     const yBot = BASE_H;
-    const hipY = view.skirtY + 1;
+    const hipY = view.skirtY + 2;
     const thighLen = (yBot - hipY) * 0.37;
 
     const verts = [];
     for (let r = 0; r <= rows; r++) {
       const v = yTop + (r / rows) * (yBot - yTop);
-      // Blend weight from upper leg (0) to lower calf/slipper (1) across knee
-      const tKnee = smoothstep(hipY + thighLen - 6, hipY + thighLen + 7, v);
+      const tKnee = smoothstep(hipY + thighLen - 11, hipY + thighLen + 13, v);
       const a1 = legPose.hipAngle;
       const a2 = legPose.hipAngle + legPose.kneeAngle;
 
-      // LBS cos(theta/2) volume-loss compensation bulge at the knee joint
       const bendAbs = Math.abs(legPose.kneeAngle);
-      const kneeBell = Math.exp(-Math.pow((v - (hipY + thighLen)) / 7.0, 2));
+      const kneeBell = Math.exp(-Math.pow((v - (hipY + thighLen)) / 13.0, 2));
       const volComp = 1.0 + (1.0 / Math.max(0.72, Math.cos(bendAbs * 0.5)) - 1.0) * 0.85 * kneeBell;
 
-      // Bone centerline kinematics
       const kneeX = hipX - Math.sin(a1) * thighLen;
       const kneeY = hipY + Math.cos(a1) * thighLen * legPose.scaleY;
 
       const rowArr = [];
       for (let c = 0; c <= cols; c++) {
-        const u = Math.max(0, Math.min(W, hipX - 20 + (c / cols) * 40));
+        const u = Math.max(0, Math.min(W, hipX - 38 + (c / cols) * 76));
         const dxLocal = (u - hipX) * volComp * legPose.scale;
-
-        // Upper point transform
         const dy1 = (v - hipY) * legPose.scaleY;
         const xUp = hipX + dxLocal * Math.cos(a1) - dy1 * Math.sin(a1);
         const yUp = hipY + dxLocal * Math.sin(a1) + dy1 * Math.cos(a1);
 
-        // Lower point transform around knee
         const dy2 = (v - (hipY + thighLen)) * legPose.scaleY * legPose.scale;
         const xLo = kneeX + dxLocal * Math.cos(a2) - dy2 * Math.sin(a2);
         const yLo = kneeY + dxLocal * Math.sin(a2) + dy2 * Math.cos(a2);
 
-        const fx = ox + xUp * (1 - tKnee) + xLo * tKnee + legPose.shiftX + explodeDir * state.explode * 0.55;
-        const fy = oy + yUp * (1 - tKnee) + yLo * tKnee + legPose.liftY + state.explode * 0.55;
+        const fx = ox + xUp * (1 - tKnee) + xLo * tKnee + legPose.shiftX + explodeDir * state.explode * 1.0;
+        const fy = oy + yUp * (1 - tKnee) + yLo * tKnee + legPose.liftY + state.explode * 1.0;
         rowArr.push({ u, v, x: fx, y: fy });
       }
       verts.push(rowArr);
     }
 
-    // Optional depth dimming for back/receding leg
     let srcImg = legCanvas;
     if (legPose.brightness < 0.98) {
       const dimC = renderLegMesh._dimC || (renderLegMesh._dimC = document.createElement('canvas'));
@@ -1356,110 +1313,85 @@
     }
   }
 
-  // Track A: Live Clipped Pupils & Dynamic Eyelids locked to deformed head transform
-  function renderTrackAEyes(ctx, view, headXf, pose) {
-    if (!view.eyes || view.eyes.length === 0) return;
+  // Track A: Authentic Hand-Drawn Iris Patch Translation (Zero synthetic ovals!)
+  function renderTrackAAuthenticEyes(ctx, view, headXf, pose) {
+    if (!state.eyeTrackOn || !view.eyes || view.eyes.length === 0) return;
 
-    const eCanvas = renderTrackAEyes._c || (renderTrackAEyes._c = document.createElement('canvas'));
+    const eCanvas = renderTrackAAuthenticEyes._c || (renderTrackAAuthenticEyes._c = document.createElement('canvas'));
     eCanvas.width = hiBuf.width;
     eCanvas.height = hiBuf.height;
     const eCtx = eCanvas.getContext('2d');
     eCtx.clearRect(0, 0, eCanvas.width, eCanvas.height);
 
-    const mapHeadPt = (ux, uy) => {
-      const dx = ux - headXf.neckX;
-      const dy = uy - headXf.neckY;
-      const c = Math.cos(headXf.totalHeadAngle), s = Math.sin(headXf.totalHeadAngle);
-      return [
-        headXf.defNeckX + dx * c - dy * s + headXf.headShiftX,
-        headXf.defNeckY + dx * s + dy * c + headXf.headShiftY
-      ];
-    };
+    // Subtle, anatomically realistic gaze offset (+-2.2px at 384px scale)
+    const gx = pose.gazeX * 2.3;
+    const gy = pose.gazeY * 1.3;
+    const shrink = pose.pupilShrink;
 
-    // Draw movable purple irises + dark pupil + 1px white highlight
+    eCtx.save();
+    eCtx.translate(headXf.defNeckX + headXf.headShiftX, headXf.defNeckY + headXf.headShiftY);
+    eCtx.rotate(headXf.totalHeadAngle);
+
     for (const ey of view.eyes) {
-      const [ecx, ecy] = mapHeadPt(ey.cx, ey.cy);
-      const shrink = pose.pupilShrink;
-      const rx = ey.rx * shrink;
-      const ry = ey.ry * shrink;
-      const gx = Math.round(pose.gazeX * 2.6);
-      const gy = Math.round(pose.gazeY * 1.6);
-
+      const localCx = ey.cx - headXf.neckX;
+      const localCy = ey.cy - headXf.neckY;
       eCtx.save();
-      eCtx.translate(ecx + gx, ecy + gy);
-      eCtx.rotate(headXf.totalHeadAngle);
-
-      // Outer iris
-      eCtx.fillStyle = `rgb(${ey.rgb[0]}, ${ey.rgb[1]}, ${ey.rgb[2]})`;
-      eCtx.beginPath();
-      eCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-      eCtx.fill();
-
-      // Deep pupil core
-      eCtx.fillStyle = '#3b2848';
-      eCtx.beginPath();
-      eCtx.ellipse(0, 0, rx * 0.48, ry * 0.52, 0, 0, Math.PI * 2);
-      eCtx.fill();
-
-      // Crisp specular highlight
-      eCtx.fillStyle = '#ffffff';
-      eCtx.fillRect(-rx * 0.45, -ry * 0.55, Math.max(1.1, rx * 0.42), Math.max(1.1, ry * 0.42));
+      eCtx.translate(localCx + gx, localCy + gy);
+      eCtx.scale(shrink, shrink);
+      eCtx.drawImage(ey.patchCanvas, -(ey.cx - ey.x), -(ey.cy - ey.y));
       eCtx.restore();
-    }
 
-    // Draw sleepy / blinking upper eyelids inside socket
-    const lidDrop = Math.max(0, Math.min(1, pose.eyelidClose));
-    if (lidDrop > 0.04) {
-      for (const ey of view.eyes) {
-        const [ecx, ecy] = mapHeadPt(ey.cx, ey.cy);
-        eCtx.save();
-        eCtx.translate(ecx, ecy);
-        eCtx.rotate(headXf.totalHeadAngle);
-        const hCover = ey.ry * 2.4 * lidDrop;
-        eCtx.fillStyle = '#f8dcc6';
-        eCtx.fillRect(-ey.rx * 1.7, -ey.ry * 1.35, ey.rx * 3.4, hCover);
-        eCtx.fillStyle = '#5c4146';
-        eCtx.fillRect(-ey.rx * 1.65, -ey.ry * 1.35 + hCover - 0.9, ey.rx * 3.3, 1.0);
-        eCtx.restore();
+      // Blink / extra eyelid strictly clipped inside the true tiny eye socket!
+      if (pose.eyelidClose > 0.04) {
+        const hCover = (ey.h + 2) * Math.min(1, pose.eyelidClose);
+        const lx = ey.x - headXf.neckX - 2;
+        const ly = ey.y - headXf.neckY - 1;
+        eCtx.fillStyle = '#fae0c8';
+        eCtx.fillRect(lx, ly, ey.w + 4, hCover);
+        eCtx.fillStyle = '#6c4940';
+        eCtx.fillRect(lx, ly + hCover - 1.1, ey.w + 4, 1.1);
       }
     }
+    eCtx.restore();
 
-    // Apply Track A Sclera Clipping Mask (toggleable to inspect Live2D masking!)
-    if (state.eyeMaskOn) {
-      const mCanvas = renderTrackAEyes._m || (renderTrackAEyes._m = document.createElement('canvas'));
-      mCanvas.width = hiBuf.width;
-      mCanvas.height = hiBuf.height;
-      const mCtx = mCanvas.getContext('2d');
-      mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
-      mCtx.save();
-      mCtx.translate(headXf.defNeckX + headXf.headShiftX, headXf.defNeckY + headXf.headShiftY);
-      mCtx.rotate(headXf.totalHeadAngle);
-      mCtx.drawImage(view.eyeMaskCanvas, -headXf.neckX, -headXf.neckY);
-      mCtx.restore();
+    // Clip strictly to the authentic sclera+iris socket mask (never spills over eyelashes or bangs!)
+    const mCanvas = renderTrackAAuthenticEyes._m || (renderTrackAAuthenticEyes._m = document.createElement('canvas'));
+    mCanvas.width = hiBuf.width;
+    mCanvas.height = hiBuf.height;
+    const mCtx = mCanvas.getContext('2d');
+    mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+    mCtx.save();
+    mCtx.translate(headXf.defNeckX + headXf.headShiftX, headXf.defNeckY + headXf.headShiftY);
+    mCtx.rotate(headXf.totalHeadAngle);
+    mCtx.drawImage(view.eyeMaskCanvas, -headXf.neckX, -headXf.neckY);
+    mCtx.restore();
 
-      eCtx.globalCompositeOperation = 'destination-in';
-      eCtx.drawImage(mCanvas, 0, 0);
-      eCtx.globalCompositeOperation = 'source-over';
-    }
+    eCtx.globalCompositeOperation = 'destination-in';
+    eCtx.drawImage(mCanvas, 0, 0);
+    eCtx.globalCompositeOperation = 'source-over';
 
     ctx.drawImage(eCanvas, 0, 0);
 
-    // Nervous sweat drop on high heart-rate / Micro-Tell (Show, Don't Tell!)
-    if (pose.sweatAlpha > 0.05) {
-      const refEye = view.eyes[0];
-      const [sx, sy] = mapHeadPt(refEye.cx - 8, refEye.cy - 5 + (1 - pose.sweatAlpha) * 3);
+    // Subtle nervous sweat droplet on high stress / Lie Tell
+    if (pose.sweatAlpha > 0.06) {
+      const ey = view.eyes[0];
+      const dx = (ey.x - 10) - headXf.neckX;
+      const dy = (ey.y - 4 + (1 - pose.sweatAlpha) * 5) - headXf.neckY;
+      const c = Math.cos(headXf.totalHeadAngle), s = Math.sin(headXf.totalHeadAngle);
+      const sx = headXf.defNeckX + dx * c - dy * s + headXf.headShiftX;
+      const sy = headXf.defNeckY + dx * s + dy * c + headXf.headShiftY;
       ctx.save();
       ctx.globalAlpha = pose.sweatAlpha;
       ctx.fillStyle = '#7dd3fc';
       ctx.beginPath();
-      ctx.arc(sx, sy, 1.6, 0, Math.PI * 2);
+      ctx.arc(sx, sy, 2.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
   }
 
   // =========================================================================
-  // VIEW-AWARE KINEMATICS SOLVER (Solves "Facing Forward While Crab-Walking")
+  // VIEW-AWARE KINEMATICS (Scaled for BASE_H = 384)
   // =========================================================================
   function evaluatePose(tSec, dt, view) {
     const stressNorm = state.stress / 100;
@@ -1468,7 +1400,6 @@
     document.getElementById('bpmLabel').style.color = bpm > 115 ? 'var(--warn)' : 'var(--ok)';
     document.getElementById('ecgFill').style.width = `${Math.min(100, Math.round((bpm - 60) / 1.1))}%`;
 
-    // Stepped time for authentic pixel-art animation feel (Dead Cells principle)
     const quantT = state.stepFps >= 60 ? tSec : Math.floor(tSec * state.stepFps) / state.stepFps;
     const isFront = view.viewType === 'FRONT';
     const dirSign = view.viewType === 'THREE_QUARTER_L' ? -1 : 1;
@@ -1488,7 +1419,7 @@
       pillowSqueeze: 0,
       skirtSwayX: 0,
       skirtFlare: 0,
-      skirtWaveAmp: 0.4,
+      skirtWaveAmp: 0.7,
       gazeX: 0,
       gazeY: 0,
       pupilShrink: 1.0,
@@ -1499,7 +1430,6 @@
       legFar:  { hipAngle: 0, kneeAngle: 0, liftY: 0, shiftX: 0, scale: 1, scaleY: 1, brightness: 0.94 }
     };
 
-    // Mouse gaze tracking baseline
     if (state.mouseInside) {
       const mx = (state.mouseX - 0.5) * 2 * (state.flipX ? -1 : 1);
       const my = (state.mouseY - 0.36) * 2;
@@ -1510,182 +1440,158 @@
     if (state.anim === 'idle') {
       const w = quantT * 2.4;
       pose.phase = w;
-      pose.breathScale = Math.sin(w) * 0.014;
-      pose.bodyBobY = Math.sin(w) * 0.9;
-      pose.headTilt = Math.sin(w * 0.5) * 0.035;
-      pose.headBobY = Math.sin(w - 0.5) * 0.7;
-      pose.skirtWaveAmp = 0.35;
+      pose.breathScale = Math.sin(w) * 0.013;
+      pose.bodyBobY = Math.sin(w) * 1.7;
+      pose.headTilt = Math.sin(w * 0.5) * 0.032;
+      pose.headBobY = Math.sin(w - 0.5) * 1.3;
+      pose.skirtWaveAmp = 0.6;
     } else if (state.anim === 'walk_front') {
-      // TRUE 2.5D FRONT-PERSPECTIVE WALK: Zero sideways crab scissor!
-      // Uses vertical knee-lift foreshortening, camera-depth foot scale, and Z-brightness alternation
       const w = quantT * 6.8;
       pose.phase = w;
-      const s = Math.sin(w);
-      const c = Math.cos(w);
-      pose.bodyBobY = -Math.abs(c) * 2.4;
-      pose.headBobY = -Math.abs(Math.cos(w - 0.35)) * 1.3;
-      pose.headTilt = s * 0.035;
-      pose.torsoLean = 0.015 * s;
-      pose.headShiftX = s * 1.1;
-      pose.skirtSwayX = -s * 1.4;
-      pose.skirtFlare = 0.035 + Math.abs(s) * 0.03;
-      pose.skirtWaveAmp = 1.1;
+      const s = Math.sin(w), c = Math.cos(w);
+      pose.bodyBobY = -Math.abs(c) * 4.5;
+      pose.headBobY = -Math.abs(Math.cos(w - 0.35)) * 2.4;
+      pose.headTilt = s * 0.032;
+      pose.torsoLean = 0.014 * s;
+      pose.headShiftX = s * 2.0;
+      pose.skirtSwayX = -s * 2.6;
+      pose.skirtFlare = 0.032 + Math.abs(s) * 0.028;
+      pose.skirtWaveAmp = 2.0;
 
-      // Left vs Right leg alternating depth stride toward camera
-      const liftL = Math.max(0, s);
-      const liftR = Math.max(0, -s);
+      const liftL = Math.max(0, s), liftR = Math.max(0, -s);
       pose.nearFirst = s >= 0;
 
-      pose.legNear.hipAngle = s * 0.025; // < 1.5 deg! Never crab-walks sideways!
-      pose.legNear.liftY = -liftL * 5.2 + Math.max(0, -s) * 1.2;
-      pose.legNear.scaleY = 1.0 - liftL * 0.10;
-      pose.legNear.scale = 1.0 + s * 0.065;
+      pose.legNear.hipAngle = s * 0.022;
+      pose.legNear.liftY = -liftL * 10.0 + Math.max(0, -s) * 2.2;
+      pose.legNear.scaleY = 1.0 - liftL * 0.095;
+      pose.legNear.scale = 1.0 + s * 0.06;
       pose.legNear.brightness = s >= 0 ? 1.0 : 0.89;
 
-      pose.legFar.hipAngle = -s * 0.025;
-      pose.legFar.liftY = -liftR * 5.2 + Math.max(0, s) * 1.2;
-      pose.legFar.scaleY = 1.0 - liftR * 0.10;
-      pose.legFar.scale = 1.0 - s * 0.065;
+      pose.legFar.hipAngle = -s * 0.022;
+      pose.legFar.liftY = -liftR * 10.0 + Math.max(0, s) * 2.2;
+      pose.legFar.scaleY = 1.0 - liftR * 0.095;
+      pose.legFar.scale = 1.0 - s * 0.06;
       pose.legFar.brightness = s < 0 ? 1.0 : 0.89;
     } else if (state.anim === 'walk_side' || state.anim === 'run_panic') {
       const isRun = state.anim === 'run_panic';
-      const speed = isRun ? 12.5 : 7.2;
-      const w = quantT * speed;
+      const w = quantT * (isRun ? 12.2 : 7.2);
       pose.phase = w;
+      const s = Math.sin(w), c = Math.cos(w);
 
       if (isFront) {
-        // Fallback if user manually locked Front View while clicking Side Walk: still prevent sideways crab-walk!
-        const s = Math.sin(w);
-        pose.bodyBobY = -Math.abs(Math.cos(w)) * (isRun ? 4.2 : 2.5);
-        pose.headTilt = s * 0.05;
-        pose.legNear.liftY = -Math.max(0, s) * (isRun ? 7.5 : 5.0);
-        pose.legFar.liftY = -Math.max(0, -s) * (isRun ? 7.5 : 5.0);
-        pose.legNear.scale = 1.0 + s * 0.08;
-        pose.legFar.scale = 1.0 - s * 0.08;
+        pose.bodyBobY = -Math.abs(c) * (isRun ? 8.0 : 4.6);
+        pose.headTilt = s * 0.045;
+        pose.legNear.liftY = -Math.max(0, s) * (isRun ? 14.0 : 9.5);
+        pose.legFar.liftY = -Math.max(0, -s) * (isRun ? 14.0 : 9.5);
+        pose.legNear.scale = 1.0 + s * 0.075;
+        pose.legFar.scale = 1.0 - s * 0.075;
       } else {
-        // Authentic 3/4 Sagittal 2-Bone Walk / Run Cycle (Contact -> Down -> Passing -> Up)
-        const strideAmp = isRun ? 0.44 : 0.29;
-        const s = Math.sin(w);
-        const c = Math.cos(w);
-        pose.torsoLean = (isRun ? 0.13 : 0.045) * dirSign;
-        pose.bodyBobY = -Math.abs(c) * (isRun ? 4.0 : 2.3) + (isRun ? 1.2 : 0);
-        pose.headTilt = (isRun ? -0.06 : 0.03 * s) * dirSign;
-        pose.headShiftX = (isRun ? 2.2 : 0.8) * dirSign;
-        pose.skirtSwayX = -s * (isRun ? 2.6 : 1.5);
-        pose.skirtFlare = isRun ? 0.10 : 0.045;
-        pose.skirtWaveAmp = isRun ? 1.8 : 1.0;
+        const strideAmp = isRun ? 0.42 : 0.28;
+        pose.torsoLean = (isRun ? 0.12 : 0.042) * dirSign;
+        pose.bodyBobY = -Math.abs(c) * (isRun ? 7.6 : 4.4) + (isRun ? 2.2 : 0);
+        pose.headTilt = (isRun ? -0.055 : 0.028 * s) * dirSign;
+        pose.headShiftX = (isRun ? 4.2 : 1.5) * dirSign;
+        pose.skirtSwayX = -s * (isRun ? 4.8 : 2.8);
+        pose.skirtFlare = isRun ? 0.09 : 0.042;
+        pose.skirtWaveAmp = isRun ? 3.2 : 1.8;
 
-        // Sagittal leg swing + anatomical backward knee flexion during passing/recovery
-        const swingNear = -s * strideAmp * dirSign;
-        const swingFar = s * strideAmp * dirSign;
-        const kneeBendNear = Math.max(0, -c) * (isRun ? 0.58 : 0.36) * dirSign;
-        const kneeBendFar = Math.max(0, c) * (isRun ? 0.58 : 0.36) * dirSign;
+        pose.legNear.hipAngle = -s * strideAmp * dirSign;
+        pose.legNear.kneeAngle = Math.max(0, -c) * (isRun ? 0.55 : 0.34) * dirSign;
+        pose.legNear.liftY = -Math.max(0, -c) * (isRun ? 7.2 : 4.2);
+        pose.legNear.shiftX = s * (isRun ? 6.0 : 3.4) * dirSign;
 
-        pose.legNear.hipAngle = swingNear;
-        pose.legNear.kneeAngle = kneeBendNear;
-        pose.legNear.liftY = -Math.max(0, -c) * (isRun ? 3.8 : 2.2);
-        pose.legNear.shiftX = s * (isRun ? 3.2 : 1.8) * dirSign;
-
-        pose.legFar.hipAngle = swingFar;
-        pose.legFar.kneeAngle = kneeBendFar;
-        pose.legFar.liftY = -Math.max(0, c) * (isRun ? 3.8 : 2.2);
-        pose.legFar.shiftX = -s * (isRun ? 3.2 : 1.8) * dirSign;
+        pose.legFar.hipAngle = s * strideAmp * dirSign;
+        pose.legFar.kneeAngle = Math.max(0, c) * (isRun ? 0.55 : 0.34) * dirSign;
+        pose.legFar.liftY = -Math.max(0, c) * (isRun ? 7.2 : 4.2);
+        pose.legFar.shiftX = -s * (isRun ? 6.0 : 3.4) * dirSign;
         pose.legFar.brightness = 0.90;
 
         if (isRun) {
-          pose.shrugY = 2.6;
-          pose.pillowSqueeze = 0.06;
-          pose.eyelidClose = 0.05;
-          pose.pupilShrink = 0.82;
+          pose.shrugY = 4.8;
+          pose.pillowSqueeze = 0.055;
+          pose.pupilShrink = 0.88;
           pose.sweatAlpha = 0.9;
         }
       }
     } else if (state.anim === 'lie_tell') {
-      // Hybrid B+C+A Silent Micro-Tell: gaze aversion + pupil constriction + shoulder shrug + pillow clutch
       const w = quantT * 9.0;
       pose.phase = w;
-      const tremor = Math.sin(quantT * 28.0) * 0.35;
-      pose.shrugY = 3.2 + Math.sin(w * 0.5) * 0.5;
-      pose.pillowSqueeze = 0.075;
-      pose.headTilt = -0.055 + tremor * 0.01;
-      pose.headShiftX = -1.2 + tremor;
-      pose.gazeX = -0.92; // Sharp silent gaze aversion to corner of sclera mask!
-      pose.gazeY = 0.45;
-      pose.pupilShrink = 0.78;
-      pose.eyelidClose = 0.14;
+      const tremor = Math.sin(quantT * 28.0) * 0.6;
+      pose.shrugY = 6.0 + Math.sin(w * 0.5) * 1.0;
+      pose.pillowSqueeze = 0.072;
+      pose.headTilt = -0.05 + tremor * 0.006;
+      pose.headShiftX = -2.2 + tremor;
+      pose.gazeX = -0.95;
+      pose.gazeY = 0.42;
+      pose.pupilShrink = 0.86;
       pose.sweatAlpha = 0.95;
     } else if (state.anim === 'sleepy_nod') {
       const cycle = (quantT * 0.55) % 1.0;
-      // Slowly droops head down, then startles awake briefly!
       const droop = cycle < 0.78 ? Math.pow(cycle / 0.78, 1.4) : Math.max(0, 1 - (cycle - 0.78) / 0.08);
-      pose.headTilt = droop * 0.14;
-      pose.headBobY = droop * 3.8;
-      pose.torsoLean = droop * 0.04;
-      pose.eyelidClose = cycle < 0.78 ? Math.min(0.95, 0.42 + droop * 0.55) : 0.08;
-      pose.pillowBobY = droop * 1.8;
+      pose.headTilt = droop * 0.13;
+      pose.headBobY = droop * 7.2;
+      pose.torsoLean = droop * 0.038;
+      pose.eyelidClose = cycle < 0.78 ? Math.min(0.95, droop * 0.92) : 0.0;
+      pose.pillowBobY = droop * 3.4;
     }
 
-    // Add C-Plan Heart-Rate Stress overlay onto ANY animation when stress >= 65%
     if (stressNorm > 0.65) {
       const sFactor = (stressNorm - 0.65) / 0.35;
-      pose.shrugY += sFactor * 2.2;
-      pose.pillowSqueeze += sFactor * 0.045;
-      pose.pupilShrink *= (1.0 - sFactor * 0.16);
+      pose.shrugY += sFactor * 4.2;
+      pose.pillowSqueeze += sFactor * 0.042;
+      pose.pupilShrink *= (1.0 - sFactor * 0.12);
       pose.sweatAlpha = Math.max(pose.sweatAlpha, sFactor * 0.9);
       if (state.anim === 'idle') {
-        pose.gazeX = -0.78 * sFactor;
+        pose.gazeX = -0.82 * sFactor;
         pose.gazeY = 0.35 * sFactor;
       }
     }
 
-    // Periodic natural blink
     state.blinkTimer += dt;
-    if (!state.isBlinking && state.blinkTimer > 3.4) {
+    if (!state.isBlinking && state.blinkTimer > 3.6) {
       state.isBlinking = true;
       state.blinkTimer = 0;
     }
     if (state.isBlinking) {
-      pose.eyelidClose = 0.98;
-      if (state.blinkTimer > 0.13) {
+      pose.eyelidClose = 0.96;
+      if (state.blinkTimer > 0.12) {
         state.isBlinking = false;
         state.blinkTimer = 0;
       }
     }
 
-    // 2nd-order damped spring integration for Curly Hair & Bone Pillow
-    const targetImpulseX = -(pose.headShiftX - state.prevHeadX) * 8.0 - Math.sin(pose.phase) * (state.anim.includes('walk') || state.anim === 'run_panic' ? 2.6 : 0.9);
+    const targetImpulseX = -(pose.headShiftX - state.prevHeadX) * 7.5 - Math.sin(pose.phase) * (state.anim.includes('walk') || state.anim === 'run_panic' ? 5.0 : 1.7);
     state.prevHeadX = pose.headShiftX;
-    const kSpring = 110, damp = 11;
-    state.hairVelX += ((targetImpulseX - state.hairPosX) * kSpring - state.hairVelX * damp) * Math.min(0.033, dt);
+    state.hairVelX += ((targetImpulseX - state.hairPosX) * 110 - state.hairVelX * 11) * Math.min(0.033, dt);
     state.hairPosX += state.hairVelX * Math.min(0.033, dt);
-    pose.hairSpringX = Math.max(-7.5, Math.min(7.5, state.hairPosX * state.springGain));
+    pose.hairSpringX = Math.max(-14.0, Math.min(14.0, state.hairPosX * state.springGain));
     pose.hairSpringY = Math.abs(pose.hairSpringX) * 0.12;
 
     const targetPilY = -pose.bodyBobY * 0.85;
     state.pillowVelY += ((targetPilY - state.pillowPosY) * 130 - state.pillowVelY * 12) * Math.min(0.033, dt);
     state.pillowPosY += state.pillowVelY * Math.min(0.033, dt);
-    pose.pillowBobY += Math.max(-4.5, Math.min(4.5, state.pillowPosY * state.pillowGain));
+    pose.pillowBobY += Math.max(-8.5, Math.min(8.5, state.pillowPosY * state.pillowGain));
 
     return pose;
   }
 
   // =========================================================================
-  // REAL-TIME 0.36x HUE-SHIFTED SELECTIVE OUTLINE (SEL-OUT) PIXEL SHADER
+  // HIGH-QUALITY 2.5D / AREA-DOWNSAMPLE OUTPUT + OPTIONAL SEL-OUT
   // =========================================================================
-  function applySelOutAndSnap(targetH) {
+  function finalizeOutputBuffer(targetH) {
     const scale = targetH / BASE_H;
     const lw = Math.round(hiBuf.width * scale);
     const lh = Math.round(hiBuf.height * scale);
-    lowBuf.width = lw;
-    lowBuf.height = lh;
-    outBuf.width = lw;
-    outBuf.height = lh;
+    lowBuf.width = lw; lowBuf.height = lh;
+    outBuf.width = lw; outBuf.height = lh;
 
-    lowCtx.imageSmoothingEnabled = false;
+    // Area/high-quality smoothing on downsample avoids jagged non-integer Nearest-Neighbor line drops!
+    lowCtx.imageSmoothingEnabled = true;
+    lowCtx.imageSmoothingQuality = 'high';
     lowCtx.clearRect(0, 0, lw, lh);
     lowCtx.drawImage(hiBuf, 0, 0, lw, lh);
 
-    if (!state.selOut) {
+    if (!state.selOut && targetH >= 384) {
       outCtx.clearRect(0, 0, lw, lh);
       outCtx.drawImage(lowBuf, 0, 0);
       return;
@@ -1695,46 +1601,40 @@
     const sd = src.data;
     const dst = outCtx.createImageData(lw, lh);
     const dd = dst.data;
+    const alphaThr = targetH >= 192 ? 96 : 112;
 
-    // Binary alpha threshold + copy interior pixels
     for (let i = 0; i < lw * lh; i++) {
-      if (sd[i * 4 + 3] >= 112) {
+      if (sd[i * 4 + 3] >= alphaThr) {
         dd[i * 4] = sd[i * 4];
         dd[i * 4 + 1] = sd[i * 4 + 1];
         dd[i * 4 + 2] = sd[i * 4 + 2];
-        dd[i * 4 + 3] = 255;
+        dd[i * 4 + 3] = targetH >= 384 ? sd[i * 4 + 3] : 255;
       }
     }
 
-    // 1px Hue-Shifted Selective Outline (0.36x value + cool purple-umber shadow shift) on exterior alpha boundary
-    for (let y = 1; y < lh - 1; y++) {
-      for (let x = 1; x < lw - 1; x++) {
-        const i = y * lw + x;
-        if (dd[i * 4 + 3] > 0) continue;
-        const nbs = [i - 1, i + 1, i - lw, i + lw];
-        let sr = 0, sg = 0, sb = 0, cnt = 0;
-        for (const nb of nbs) {
-          if (sd[nb * 4 + 3] >= 112) {
-            sr += sd[nb * 4];
-            sg += sd[nb * 4 + 1];
-            sb += sd[nb * 4 + 2];
-            cnt++;
+    if (state.selOut) {
+      for (let y = 1; y < lh - 1; y++) {
+        for (let x = 1; x < lw - 1; x++) {
+          const i = y * lw + x;
+          if (dd[i * 4 + 3] > 0) continue;
+          let sr = 0, sg = 0, sb = 0, cnt = 0;
+          for (const nb of [i - 1, i + 1, i - lw, i + lw]) {
+            if (sd[nb * 4 + 3] >= alphaThr) {
+              sr += sd[nb * 4]; sg += sd[nb * 4 + 1]; sb += sd[nb * 4 + 2]; cnt++;
+            }
           }
-        }
-        if (cnt > 0) {
-          dd[i * 4] = Math.round((sr / cnt) * 0.40 + 14);
-          dd[i * 4 + 1] = Math.round((sg / cnt) * 0.34 + 8);
-          dd[i * 4 + 2] = Math.round((sb / cnt) * 0.42 + 18);
-          dd[i * 4 + 3] = 255;
+          if (cnt > 0) {
+            dd[i * 4] = Math.round((sr / cnt) * 0.44 + 16);
+            dd[i * 4 + 1] = Math.round((sg / cnt) * 0.36 + 10);
+            dd[i * 4 + 2] = Math.round((sb / cnt) * 0.38 + 12);
+            dd[i * 4 + 3] = 255;
+          }
         }
       }
     }
     outCtx.putImageData(dst, 0, 0);
   }
 
-  // =========================================================================
-  // RENDER FRAME LOOP & PIP CUT-IN
-  // =========================================================================
   function selectActiveView() {
     if (!state.views.length) return null;
     if (!state.autoSwitchView || state.views.length === 1) {
@@ -1758,10 +1658,9 @@
     hiCtx.clearRect(0, 0, hiBuf.width, hiBuf.height);
 
     const ox = Math.round((hiBuf.width - view.baseW) * 0.5);
-    const oy = 24;
+    const oy = 32;
     const wire = state.showMesh ? [] : null;
 
-    // 1. Render Legs behind Upper-Body Skirt Hem (Z-ordered by stride phase!)
     if (pose.nearFirst) {
       renderLegMesh(hiCtx, view.legFarCanvas, view, view.hipFarX, pose.legFar, ox, oy, 1, wire);
       renderLegMesh(hiCtx, view.legNearCanvas, view, view.hipNearX, pose.legNear, ox, oy, -1, wire);
@@ -1770,54 +1669,79 @@
       renderLegMesh(hiCtx, view.legFarCanvas, view, view.hipFarX, pose.legFar, ox, oy, 1, wire);
     }
 
-    // 2. Render Zero-Cut Continuous Upper-Body Weighted Mesh
     const headXf = renderUpperBodyMesh(hiCtx, view, pose, ox, oy, wire);
+    renderTrackAAuthenticEyes(hiCtx, view, headXf, pose);
+    finalizeOutputBuffer(state.targetRes);
 
-    // 3. Render Track A Live Clipped Pupils & Eyelids
-    renderTrackAEyes(hiCtx, view, headXf, pose);
-
-    // 4. Low-Res Pixel Snap + Sel-Out Shader
-    applySelOutAndSnap(state.targetRes);
-
-    // 5. Composite onto Stage with Ground Contact Shadow (re-projected cleanly on floor!)
     targetStageCtx.clearRect(0, 0, sw, sh);
-    const dispScale = Math.max(1, Math.floor((sh * 0.84) / outBuf.height));
-    const dw = outBuf.width * dispScale;
-    const dh = outBuf.height * dispScale;
-    const dx = Math.round((sw - dw) * 0.5);
+    const isCrisp25D = state.targetRes >= 384;
+    const fitScale = (sh * 0.88) / outBuf.height;
+    const dispScale = isCrisp25D ? fitScale : Math.max(1, Math.floor(fitScale));
+    const dw = Math.round(outBuf.width * dispScale);
+    const dh = Math.round(outBuf.height * dispScale);
+    const rigCenterX = state.compareOriginal && drawGuides ? Math.round(sw * 0.71) : Math.round(sw * 0.5);
+    const dx = Math.round(rigCenterX - dw * 0.5);
     const dy = Math.round((sh - dh) * 0.52);
 
-    // Dynamic ground shadow anchored on the floor (never glued to lifted shoes!)
+    // Optional Side-by-Side Original Reference View (Left Half)
+    if (state.compareOriginal && drawGuides) {
+      const refCenterX = Math.round(sw * 0.29);
+      const origScale = (BASE_H / hiBuf.height) * dh / BASE_H;
+      const ow = Math.round(view.baseW * origScale);
+      const oh = Math.round(BASE_H * origScale);
+      const orx = Math.round(refCenterX - ow * 0.5);
+      const ory = dy + Math.round((oy / hiBuf.height) * dh);
+
+      targetStageCtx.save();
+      targetStageCtx.imageSmoothingEnabled = true;
+      targetStageCtx.imageSmoothingQuality = 'high';
+      targetStageCtx.drawImage(view.origCleanCanvas, orx, ory, ow, oh);
+      targetStageCtx.fillStyle = 'rgba(15, 19, 29, 0.85)';
+      targetStageCtx.fillRect(refCenterX - 66, ory + oh + 10, 132, 22);
+      targetStageCtx.fillStyle = '#93c5fd';
+      targetStageCtx.font = 'bold 11px sans-serif';
+      targetStageCtx.textAlign = 'center';
+      targetStageCtx.fillText('원본 원화 (무변형 기준)', refCenterX, ory + oh + 25);
+
+      // Divider line
+      targetStageCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+      targetStageCtx.setLineDash([4, 4]);
+      targetStageCtx.beginPath();
+      targetStageCtx.moveTo(sw * 0.5, 48);
+      targetStageCtx.lineTo(sw * 0.5, sh - 24);
+      targetStageCtx.stroke();
+      targetStageCtx.restore();
+    }
+
+    // Floor contact shadow under rigged character
     const footGroundY = dy + Math.round(((oy + BASE_H) / hiBuf.height) * dh);
-    const shadowStretch = 1.0 + Math.abs(Math.sin(pose.phase)) * (state.anim.includes('walk') || state.anim === 'run_panic' ? 0.16 : 0.03);
+    const shadowStretch = 1.0 + Math.abs(Math.sin(pose.phase)) * (state.anim.includes('walk') || state.anim === 'run_panic' ? 0.15 : 0.03);
     targetStageCtx.save();
-    targetStageCtx.fillStyle = 'rgba(8, 10, 18, 0.55)';
+    targetStageCtx.fillStyle = 'rgba(8, 10, 18, 0.52)';
     targetStageCtx.beginPath();
-    targetStageCtx.ellipse(sw * 0.5, footGroundY + 4, (view.baseW * 0.40) * (dw / hiBuf.width) * shadowStretch, 9, 0, 0, Math.PI * 2);
+    targetStageCtx.ellipse(rigCenterX, footGroundY + 4, (view.baseW * 0.40) * (dw / hiBuf.width) * shadowStretch, 9, 0, 0, Math.PI * 2);
     targetStageCtx.fill();
     targetStageCtx.restore();
 
     targetStageCtx.save();
-    targetStageCtx.imageSmoothingEnabled = false;
+    targetStageCtx.imageSmoothingEnabled = isCrisp25D;
+    if (isCrisp25D) targetStageCtx.imageSmoothingQuality = 'high';
     if (state.flipX) {
-      targetStageCtx.translate(sw, 0);
+      targetStageCtx.translate(rigCenterX * 2, 0);
       targetStageCtx.scale(-1, 1);
     }
     targetStageCtx.drawImage(outBuf, dx, dy, dw, dh);
 
-    // Optional Mesh Wireframe & Bone/Seam Overlay
     const hiToStage = (hx, hy) => [dx + (hx / hiBuf.width) * dw, dy + (hy / hiBuf.height) * dh];
     if (wire && drawGuides) {
-      targetStageCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      targetStageCtx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
       targetStageCtx.lineWidth = 1;
       targetStageCtx.beginPath();
       for (const [x0, y0, x1, y1, x2, y2] of wire) {
         const [sx0, sy0] = hiToStage(x0, y0);
         const [sx1, sy1] = hiToStage(x1, y1);
         const [sx2, sy2] = hiToStage(x2, y2);
-        targetStageCtx.moveTo(sx0, sy0);
-        targetStageCtx.lineTo(sx1, sy1);
-        targetStageCtx.lineTo(sx2, sy2);
+        targetStageCtx.moveTo(sx0, sy0); targetStageCtx.lineTo(sx1, sy1); targetStageCtx.lineTo(sx2, sy2);
         targetStageCtx.closePath();
       }
       targetStageCtx.stroke();
@@ -1829,163 +1753,76 @@
       targetStageCtx.strokeStyle = '#f43f5e';
       targetStageCtx.lineWidth = 2;
       targetStageCtx.setLineDash([5, 4]);
-      targetStageCtx.beginPath();
-      targetStageCtx.moveTo(skL, skY);
-      targetStageCtx.lineTo(skR, skY);
-      targetStageCtx.stroke();
+      targetStageCtx.beginPath(); targetStageCtx.moveTo(skL, skY); targetStageCtx.lineTo(skR, skY); targetStageCtx.stroke();
       targetStageCtx.setLineDash([]);
-
-      for (const [px, py, col] of [
-        [headXf.defNeckX, headXf.defNeckY, '#38bdf8'],
-        [ox + view.hipNearX, oy + view.skirtY + 2, '#10b981'],
-        [ox + view.hipFarX, oy + view.skirtY + 2, '#f59e0b']
-      ]) {
-        const [jx, jy] = hiToStage(px, py);
-        targetStageCtx.fillStyle = col;
-        targetStageCtx.beginPath();
-        targetStageCtx.arc(jx, jy, 5, 0, Math.PI * 2);
-        targetStageCtx.fill();
-      }
     }
     targetStageCtx.restore();
 
-    // Update Track A Face Cut-in PIP
     if (drawGuides) {
       pipCtx.clearRect(0, 0, pipCanvas.width, pipCanvas.height);
-      pipCtx.imageSmoothingEnabled = false;
+      pipCtx.imageSmoothingEnabled = isCrisp25D;
       const cropScale = outBuf.height / hiBuf.height;
-      const fx = Math.max(0, (ox + view.baseW * 0.14) * cropScale);
-      const fy = Math.max(0, (oy + 4) * cropScale);
-      const fw = Math.min(outBuf.width - fx, view.baseW * 0.72 * cropScale);
-      const fh = Math.min(outBuf.height - fy, BASE_H * 0.34 * cropScale);
+      const fx = Math.max(0, (ox + view.baseW * 0.16) * cropScale);
+      const fy = Math.max(0, (oy + 10) * cropScale);
+      const fw = Math.min(outBuf.width - fx, view.baseW * 0.68 * cropScale);
+      const fh = Math.min(outBuf.height - fy, BASE_H * 0.31 * cropScale);
       pipCtx.drawImage(outBuf, fx, fy, fw, fh, 0, 0, pipCanvas.width, pipCanvas.height);
 
       document.getElementById('hudViewInfo').innerHTML =
-        `현재 활성 뷰: <b>View ${view.index + 1} · ${view.label}</b> ${state.autoSwitchView ? '(모션 연동)' : '(수동 고정)'}`;
+        `현재 활성 뷰: <b>View ${view.index + 1} · ${view.label}</b> (${state.targetRes}px)`;
     }
   }
 
-  // =========================================================================
-  // BUILT-IN DUAL-VIEW PROCEDURAL TURNAROUND SHEET (RURI FRONT + 3/4 SIDE)
-  // =========================================================================
-  function generateBuiltInDualViewSheet() {
+  // Fallback placeholder ONLY used if ./assets/sleepy_ammonite_curator_sheet.png is absent
+  function generateCleanPlaceholderSheet() {
     const c = document.createElement('canvas');
-    c.width = 760;
-    c.height = 512;
+    c.width = 760; c.height = 512;
     const g = c.getContext('2d');
-    g.fillStyle = '#fef5eb';
-    g.fillRect(0, 0, c.width, c.height);
-
-    const drawCurator = (cx, is34) => {
+    g.fillStyle = '#fef5eb'; g.fillRect(0, 0, c.width, c.height);
+    const drawUnit = (cx, is34) => {
       const sh = is34 ? 10 : 0;
-      // Floor contact shadow (to verify automatic shadow stripping!)
-      g.fillStyle = '#e7cfc0';
-      g.beginPath(); g.ellipse(cx + sh * 0.4, 492, 82, 9, 0, 0, Math.PI * 2); g.fill();
-
-      // Voluminous silver-cream curly back hair
-      g.fillStyle = '#ddd5c7';
-      g.strokeStyle = '#6c5c54';
-      g.lineWidth = 2.5;
-      for (const [dx, dy, rx, ry] of [
-        [-58, 155, 36, 54], [58, 155, 36, 54], [-72, 200, 30, 38], [70, 200, 28, 38],
-        [-45, 118, 48, 48], [45, 118, 48, 48], [0, 145, 72, 74]
-      ]) {
-        g.beginPath(); g.ellipse(cx + dx * (is34 ? 0.92 : 1), dy, rx, ry, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#ddd5c7'; g.strokeStyle = '#6c5c54'; g.lineWidth = 2.2;
+      for (const [dx, dy, rx, ry] of [[-54,155,34,52],[54,155,34,52],[0,145,68,70]]) {
+        g.beginPath(); g.ellipse(cx + dx, dy, rx, ry, 0, 0, Math.PI * 2); g.fill(); g.stroke();
       }
-
-      // Legs & ribbed socks + fluffy yellow slippers
-      const legOffsets = is34 ? [[-14, 0, '#f7d3ba'], [20, -3, '#ecc3a8']] : [[-24, 0, '#f7d3ba'], [24, 0, '#f7d3ba']];
-      legOffsets.forEach(([lx, ly, skinCol], idx) => {
+      const legs = is34 ? [[-14,0,'#f7d3ba'],[20,-3,'#ecc3a8']] : [[-23,0,'#f7d3ba'],[23,0,'#f7d3ba']];
+      legs.forEach(([lx, ly, sc], i) => {
         const x = cx + lx;
-        // Bare knee
-        g.fillStyle = skinCol; g.strokeStyle = '#6a5046';
-        g.beginPath(); g.roundRect(x - 15, 345 + ly, 30, 56, 8); g.fill(); g.stroke();
-        // Cream ribbed knee-sock
-        g.fillStyle = idx === 1 && is34 ? '#efe0d0' : '#fbf0e4';
-        g.beginPath(); g.roundRect(x - 16, 392 + ly, 32, 76, 8); g.fill(); g.stroke();
-        // Fluffy yellow slipper
-        g.fillStyle = idx === 1 && is34 ? '#eec67e' : '#fcd892';
-        g.beginPath();
-        g.ellipse(x + (is34 ? 12 : 0), 474 + ly, is34 ? 32 : 25, 17, 0, 0, Math.PI * 2);
-        g.fill(); g.stroke();
+        g.fillStyle = sc; g.strokeStyle = '#6a5046';
+        g.beginPath(); g.roundRect(x - 14, 345 + ly, 28, 54, 8); g.fill(); g.stroke();
+        g.fillStyle = '#fbf0e4';
+        g.beginPath(); g.roundRect(x - 15, 392 + ly, 30, 74, 8); g.fill(); g.stroke();
+        g.fillStyle = i === 1 && is34 ? '#eec67e' : '#fcd892';
+        g.beginPath(); g.ellipse(x + (is34 ? 10 : 0), 473 + ly, is34 ? 29 : 23, 15, 0, 0, Math.PI * 2); g.fill(); g.stroke();
       });
-
-      // Navy-purple pleated dress skirt (ends cleanly around Y=366 -> ~72.5%)
       g.fillStyle = '#6f5d73'; g.strokeStyle = '#433548';
-      g.beginPath();
-      g.moveTo(cx - 56, 220); g.lineTo(cx + 58, 220);
-      g.lineTo(cx + 76, 366); g.lineTo(cx - 74, 366);
-      g.closePath(); g.fill(); g.stroke();
-      g.strokeStyle = '#edd8c4'; g.lineWidth = 3;
-      g.beginPath(); g.moveTo(cx - 71, 355); g.lineTo(cx + 73, 355); g.stroke();
-      g.lineWidth = 2.5;
-
-      // Oversized cream cable-knit cardigan sides
+      g.beginPath(); g.moveTo(cx - 52, 220); g.lineTo(cx + 54, 220); g.lineTo(cx + 72, 365); g.lineTo(cx - 70, 365); g.closePath(); g.fill(); g.stroke();
       g.fillStyle = '#f8e6d3'; g.strokeStyle = '#7a6254';
-      g.beginPath(); g.roundRect(cx - 76, 152, 54, 198, 22); g.fill(); g.stroke();
-      g.beginPath(); g.roundRect(cx + 24, 152, 54, 198, 22); g.fill(); g.stroke();
-
-      // Ammonite green badge
-      g.fillStyle = '#4f7a63'; g.beginPath(); g.arc(cx + 28 + sh * 0.4, 186, 13, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.fillStyle = '#e7a955'; g.beginPath(); g.arc(cx + 28 + sh * 0.4, 186, 8, 0, Math.PI * 2); g.fill();
-
-      // Bone pillow + crossed cardigan sleeves hugging in front
-      g.fillStyle = '#faead9'; g.strokeStyle = '#7a6254';
-      g.beginPath();
-      g.roundRect(cx - 92 + sh * 0.3, 212, 186, 56, 26);
-      g.fill(); g.stroke();
-      // Crossed sleeves & cute hands
-      g.fillStyle = '#f6e1cb';
-      g.beginPath(); g.ellipse(cx - 24 + sh * 0.4, 218, 36, 22, 0.45, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.beginPath(); g.ellipse(cx + 24 + sh * 0.4, 218, 36, 22, -0.45, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.fillStyle = '#fdd9c1';
-      g.beginPath(); g.arc(cx + sh * 0.5, 248, 14, 0, Math.PI * 2); g.fill(); g.stroke();
-
-      // Head & sleepy face
+      g.beginPath(); g.roundRect(cx - 72, 154, 50, 194, 20); g.fill(); g.stroke();
+      g.beginPath(); g.roundRect(cx + 22, 154, 50, 194, 20); g.fill(); g.stroke();
+      g.fillStyle = '#faead9';
+      g.beginPath(); g.roundRect(cx - 86 + sh * 0.3, 212, 174, 52, 24); g.fill(); g.stroke();
       const fx = cx + sh;
       g.fillStyle = '#ffe2cc'; g.strokeStyle = '#6e5349';
-      g.beginPath(); g.ellipse(fx, 114, 46, 42, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-
-      // Sclera + Purple Irises (allows Track A auto-detection!)
-      const eyeLX = is34 ? fx - 8 : fx - 19;
-      const eyeRX = is34 ? fx + 23 : fx + 19;
-      const eyeRW = is34 ? 7 : 11;
-      for (const [ex, ew] of [[eyeLX, 11], [eyeRX, eyeRW]]) {
-        g.fillStyle = '#f7f2f4';
-        g.beginPath(); g.ellipse(ex, 116, ew + 3, 7, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#9c78b8';
-        g.beginPath(); g.ellipse(ex, 116, ew, 6, 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = '#533942'; g.lineWidth = 3;
-        g.beginPath(); g.moveTo(ex - ew - 3, 113); g.quadraticCurveTo(ex, 109, ex + ew + 3, 114); g.stroke();
+      g.beginPath(); g.ellipse(fx, 114, 44, 40, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      const eyeLX = is34 ? fx - 7 : fx - 17, eyeRX = is34 ? fx + 21 : fx + 17;
+      for (const [ex, ew] of [[eyeLX, 6], [eyeRX, is34 ? 4.5 : 6]]) {
+        g.fillStyle = '#faf5f2'; g.beginPath(); g.ellipse(ex, 116, ew + 2.5, 4.5, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#9c78b8'; g.beginPath(); g.ellipse(ex, 116, ew, 4.2, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#533942'; g.lineWidth = 2.4;
+        g.beginPath(); g.moveTo(ex - ew - 2.5, 113); g.quadraticCurveTo(ex, 110, ex + ew + 2.5, 114); g.stroke();
       }
-      g.lineWidth = 2.5;
-      // Sleepy small mouth
-      g.fillStyle = '#d98274';
-      g.beginPath(); g.ellipse(fx + (is34 ? 6 : 0), 134, 4, 6, 0, 0, Math.PI * 2); g.fill();
-
-      // Silver bangs
+      g.lineWidth = 2.2;
       g.fillStyle = '#e5ded0'; g.strokeStyle = '#6c5c54';
-      g.beginPath();
-      g.arc(fx, 102, 48, Math.PI * 1.05, Math.PI * 1.95);
-      g.lineTo(fx + 32, 112); g.lineTo(fx + 14, 98); g.lineTo(fx, 114); g.lineTo(fx - 16, 98); g.lineTo(fx - 36, 112);
-      g.closePath(); g.fill(); g.stroke();
-
-      // Lavender sleep mask
+      g.beginPath(); g.arc(fx, 102, 46, Math.PI * 1.06, Math.PI * 1.94); g.closePath(); g.fill(); g.stroke();
       g.fillStyle = '#d9b8d4'; g.strokeStyle = '#6a5168';
-      g.beginPath(); g.roundRect(fx - 36, 56, 72, 28, 14); g.fill(); g.stroke();
-
-      // Golden spiral ammonite horns
+      g.beginPath(); g.roundRect(fx - 34, 58, 68, 25, 12); g.fill(); g.stroke();
       g.fillStyle = '#eab063'; g.strokeStyle = '#6e4926';
-      g.beginPath(); g.arc(fx - 54, 82, 24, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.beginPath(); g.arc(fx + 52, 82, 23, 0, Math.PI * 2); g.fill(); g.stroke();
-
-      // Ahoge
-      g.strokeStyle = '#6c5c54'; g.lineWidth = 3;
-      g.beginPath(); g.moveTo(fx, 55); g.quadraticCurveTo(fx + 8, 22, fx + 26, 36); g.stroke();
+      g.beginPath(); g.arc(fx - 50, 82, 21, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.beginPath(); g.arc(fx + 49, 82, 20, 0, Math.PI * 2); g.fill(); g.stroke();
     };
-
-    drawCurator(200, false); // View 1: FRONT
-    drawCurator(555, true);  // View 2: 3/4 RIGHT
+    drawUnit(200, false);
+    drawUnit(555, true);
     return c;
   }
 
@@ -2015,9 +1852,28 @@
     rebuildViewChips();
   }
 
-  // =========================================================================
-  // UI EVENTS & EXPORT
-  // =========================================================================
+  function tryAutoLoadRepoAsset() {
+    const candidates = [
+      './assets/sleepy_ammonite_curator_sheet.png',
+      '../studio/assets/sleepy_ammonite_curator_sheet.png'
+    ];
+    let idx = 0;
+    const tryNext = () => {
+      if (idx >= candidates.length) {
+        loadFromSource(generateCleanPlaceholderSheet());
+        logStatus(document.getElementById('statusLog').innerHTML +
+          `<div style="margin-top:4px;color:#fbbf24">💡 좌측 점선 박스에 <b>졸린 암모나이트 박물관장.png</b> 원화를 드래그해 넣어주세요!</div>`);
+        return;
+      }
+      const im = new Image();
+      im.onload = () => loadFromSource(im);
+      im.onerror = () => { idx++; tryNext(); };
+      im.src = candidates[idx];
+    };
+    tryNext();
+  }
+
+  // UI Handlers
   const dropzone = document.getElementById('dropzone');
   const fileInput = document.getElementById('fileInput');
   dropzone.onclick = () => fileInput.click();
@@ -2026,8 +1882,7 @@
   dropzone.ondrop = (e) => {
     e.preventDefault();
     dropzone.classList.remove('dragover');
-    const file = e.dataTransfer.files[0];
-    if (file) handleFile(file);
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
   };
   fileInput.onchange = (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); };
 
@@ -2041,8 +1896,17 @@
     reader.readAsDataURL(file);
   }
 
-  document.getElementById('btnLoadDemo').onclick = () => loadFromSource(generateBuiltInDualViewSheet());
-
+  document.getElementById('btnReloadAsset').onclick = () => tryAutoLoadRepoAsset();
+  document.getElementById('btnCompare').onclick = (e) => {
+    state.compareOriginal = !state.compareOriginal;
+    e.currentTarget.classList.toggle('active', state.compareOriginal);
+    e.currentTarget.textContent = `🔍 원본 비교: ${state.compareOriginal ? 'ON' : 'OFF'}`;
+  };
+  document.getElementById('btnEyeTrack').onclick = (e) => {
+    state.eyeTrackOn = !state.eyeTrackOn;
+    e.currentTarget.classList.toggle('active', state.eyeTrackOn);
+    e.currentTarget.textContent = `👁️ 동공 모션: ${state.eyeTrackOn ? 'ON' : '고정'}`;
+  };
   document.getElementById('btnAutoView').onclick = (e) => {
     state.autoSwitchView = !state.autoSwitchView;
     e.currentTarget.classList.toggle('active', state.autoSwitchView);
@@ -2055,12 +1919,7 @@
   document.getElementById('btnSelOut').onclick = (e) => {
     state.selOut = !state.selOut;
     e.currentTarget.classList.toggle('active', state.selOut);
-    e.currentTarget.textContent = `🎨 색선(Sel-Out): ${state.selOut ? 'ON' : 'OFF'}`;
-  };
-  document.getElementById('btnEyeMask').onclick = (e) => {
-    state.eyeMaskOn = !state.eyeMaskOn;
-    e.currentTarget.classList.toggle('active', state.eyeMaskOn);
-    e.currentTarget.textContent = `👁️ 눈동자 마스크: ${state.eyeMaskOn ? 'ON' : 'OFF'}`;
+    e.currentTarget.textContent = `🎨 외곽 색선: ${state.selOut ? 'ON' : 'OFF'}`;
   };
   document.getElementById('btnShowMesh').onclick = (e) => {
     state.showMesh = !state.showMesh;
@@ -2081,7 +1940,7 @@
       btn.classList.add('active');
       state.anim = btn.dataset.anim;
       const title = btn.querySelector('span').textContent;
-      document.getElementById('hudAnimInfo').innerHTML = `모션: <b>${title}</b> · 머리카락 분리 0% 연속 메시`;
+      document.getElementById('hudAnimInfo').innerHTML = `모션: <b>${title}</b> · 원화 홍채 패치 보존`;
     };
   });
 
@@ -2104,13 +1963,10 @@
   };
   stageWrap.onmouseleave = () => { state.mouseInside = false; };
 
-  // Export 8-Frame Sprite Sheet PNG
   document.getElementById('btnExportSheet').onclick = () => {
-    const frames = 8;
+    const frames = 8, fw = 260, fh = 320;
     const sheet = document.createElement('canvas');
-    const fw = 180, fh = 200;
-    sheet.width = fw * frames;
-    sheet.height = fh;
+    sheet.width = fw * frames; sheet.height = fh;
     const sCtx = sheet.getContext('2d');
     const cycleDur = state.anim === 'idle' ? (Math.PI * 2 / 2.4) : (Math.PI * 2 / 7.2);
     for (let i = 0; i < frames; i++) {
@@ -2120,16 +1976,15 @@
       sCtx.drawImage(fCanvas, i * fw, 0);
     }
     const a = document.createElement('a');
-    a.download = `pixel_rig_v5_${state.anim}_8f.png`;
+    a.download = `pixel_rig_v5_1_${state.anim}_8f.png`;
     a.href = sheet.toDataURL('image/png');
     a.click();
   };
 
-  // Export Rig Metadata JSON
   document.getElementById('btnExportJson').onclick = () => {
     const meta = {
-      studioVersion: '5.0-seamless-bbw-multiview',
-      targetPixelHeight: state.targetRes,
+      studioVersion: '5.1-authentic-iris-384px',
+      targetHeight: state.targetRes,
       stepFps: state.stepFps,
       views: state.views.map(v => ({
         index: v.index,
@@ -2137,20 +1992,17 @@
         baseW: v.baseW,
         baseH: v.baseH,
         skirtSeamY: v.skirtY,
-        hipNearX: Math.round(v.hipNearX * 10) / 10,
-        hipFarX: Math.round(v.hipFarX * 10) / 10,
-        eyes: v.eyes
+        eyes: v.eyes.map(e => ({ x: e.x, y: e.y, w: e.w, h: e.h }))
       }))
     };
     const blob = new Blob([JSON.stringify(meta, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
-    a.download = 'pixel_rig_v5_multiview.json';
+    a.download = 'pixel_rig_v5_1_multiview.json';
     a.href = URL.createObjectURL(blob);
     a.click();
   };
 
-  // Init & Main Loop
-  loadFromSource(generateBuiltInDualViewSheet());
+  tryAutoLoadRepoAsset();
   let lastT = performance.now();
   function tick(now) {
     const dt = Math.min(0.05, (now - lastT) / 1000);
