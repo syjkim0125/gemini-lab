@@ -6,3 +6,4 @@ __pycache__/
 # Written by rig_character.py build
 studio/characters/*/rig.json
 studio/characters/*/report.json
+.DS_Store
