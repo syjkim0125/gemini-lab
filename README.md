@@ -34,7 +34,7 @@ gemini-lab/
 
 스튜디오 상단의 **[원화 리깅] / [픽셀 스프라이트]** 탭으로 전환합니다. 픽셀 모드는 [pixelbanana-anim](https://github.com/pkid9212/pixelbanana-skills)이 만든 8방향 × (대기 2 + 걷기 4) 시트를 리샘플링 없이 정수 배율로 재생합니다.
 
-- 방향 버튼 또는 방향키·WASD로 이동, 8방향 동시 보기, 프레임 단위 확인, 재생 속도 조절
+- 방향 버튼 또는 방향키·WASD로 걷기(보폭에 맞춰 바닥이 흐름), 8방향 동시 보기, 프레임 단위 확인, 재생 속도 조절
 - 원본 원화 비교, 얼굴 클로즈업, 심박 스트레스, PNG·JSON 내보내기는 두 모드에서 함께 사용
 - 새 결과 가져오기: `python3 studio/tools/bundle_sprite.py <pixelbanana 결과 폴더(out/eight/이름)>`
 - 저장소에 넣지 않고 볼 때는 1x 시트 PNG와 `sheet.json`을 스튜디오에 드래그 앤 드롭

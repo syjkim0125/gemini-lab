@@ -18,7 +18,7 @@ a = p.parse_args()
 
 meta = json.loads((a.folder / "sheet.json").read_text(encoding="utf-8"))
 png = (a.folder / f"{meta['name']}_sheet.png").read_bytes()
-keep = {k: meta[k] for k in ("name", "frame_size", "rows", "cols", "mirrored", "anims", "ms", "palette") if k in meta}
+keep = {k: meta[k] for k in ("name", "frame_size", "rows", "cols", "mirrored", "anims", "ms", "stride", "palette") if k in meta}
 out = Path(__file__).resolve().parent.parent / "assets" / "sprites"
 out.mkdir(parents=True, exist_ok=True)
 (out / f"{a.alias}_sheet.png").write_bytes(png)

@@ -148,7 +148,7 @@
     justify-content: center;
     background:
       radial-gradient(circle at 50% 38%, rgba(124,106,255,0.10), transparent 62%),
-      repeating-conic-gradient(#141926 0% 25%, #101420 0% 50%) 50% / 28px 28px;
+      repeating-conic-gradient(#141926 0% 25%, #101420 0% 50%) calc(50% + var(--floor-x, 0px)) calc(50% + var(--floor-y, 0px)) / 28px 28px;
     overflow: hidden;
   }
   #stageCanvas {
@@ -2263,15 +2263,17 @@
       const area = view ? sw / 2 : sw;
       const k = Math.max(1, Math.floor(Math.min(area * 0.9 / fw, sh * (view ? 0.68 : 0.8) / fh)));
       const w = fw * k, h = fh * k;
-      if (moving) {
-        const v = (k * 14 * sprite.speed * dt) / Math.hypot(vx, vy); // about one body width per walk cycle
-        sprite.x += vx * v; sprite.y += vy * v;
-        const limX = Math.max(0, (area - w) / 2), limY = Math.max(0, (sh - h) / 2 - 24);
-        sprite.x = Math.max(-limX, Math.min(limX, sprite.x));
-        sprite.y = Math.max(-limY, Math.min(limY, sprite.y));
+      if (motion === 'walk' && !view && (sprite.playing || moving)) {
+        // The character stays centered and the floor slides by exactly one drawn stride per walk cycle, so the feet do
+        // not skate. Depth is seen from above, so it slides at half the sideways speed.
+        const cycle = n * sprite.meta.ms.walk / 1000;
+        const v = k * (sprite.meta.stride || fw) * sprite.speed * dt / cycle * stageCanvas.clientWidth / sw;
+        const d = sprite.dir;
+        sprite.x -= (d.includes('E') ? 1 : d.includes('W') ? -1 : 0) * v;
+        sprite.y -= (d.includes('S') ? 1 : d.includes('N') ? -1 : 0) * v * 0.5;
       }
-      const cx = Math.round(sw - area / 2 + sprite.x);
-      const top = Math.round((sh - h) / 2 + sprite.y);
+      const cx = Math.round(sw - area / 2);
+      const top = Math.round((sh - h) / 2);
       drawShadow(ctx, cx, top + h - k, w * 0.3);
       drawFrame(ctx, sprite.dir, motion, sprite.frame, cx - Math.round(w / 2), top, k);
       if (view) {
@@ -2294,6 +2296,12 @@
     el('spFrameLabel').textContent = `${sprite.frame + 1} / ${n}`;
     el('spPad').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.dir === sprite.dir));
     drawFrameStrip(motion, n);
+  }
+
+  function placeFloor() { // the checkerboard repeats every 28 px
+    const wrap = el('stageWrap'), on = state.mode === 'sprite';
+    wrap.style.setProperty('--floor-x', `${on ? Math.round(sprite.x % 28) : 0}px`);
+    wrap.style.setProperty('--floor-y', `${on ? Math.round(sprite.y % 28) : 0}px`);
   }
 
   function drawFrameStrip(motion, n) {
@@ -2386,6 +2394,7 @@
     lastT = now;
     if (state.mode === 'sprite') renderSprite(dt, stageCtx, stageCanvas.width, stageCanvas.height);
     else renderSceneAtTime(now / 1000, dt, stageCtx, stageCanvas.width, stageCanvas.height, true);
+    placeFloor();
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
