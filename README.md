@@ -23,7 +23,6 @@ gemini-lab/
     ├── characters/                                    # 캐릭터별 분석(character.json)과 그리기 요청문 (원화는 올리지 않음)
     ├── assets/
     │   ├── rigs/                                      # 스튜디오가 읽는 리그 번들 (원화가 들어 있어 올리지 않음)
-    │   ├── sleepy_ammonite_curator_sheet.png          # 다중 포즈(정면 + 3/4 측면) 3.5등신 테스트 원화 시트
     │   └── sprites/                                   # 픽셀 스프라이트 시트와 스튜디오용 번들
     └── tools/
         ├── rig_character.py                           # 원화 분석 → 리그 번들 조립·검사
