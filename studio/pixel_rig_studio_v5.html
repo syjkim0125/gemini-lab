@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PIXEL RIG STUDIO v5 — Seamless Mesh & Multi-View Turnaround</title>
+<style>
+  :root {
+    --bg: #0d1017;
+    --panel: #151a26;
+    --panel2: #1c2333;
+    --border: #2b354d;
+    --accent: #7c6aff;
+    --accent2: #38bdf8;
+    --warn: #f43f5e;
+    --ok: #10b981;
+    --text: #e5e9f5;
+    --muted: #93a0bd;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    height: 52px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+  }
+  .badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  button, select {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  button:hover, select:hover { border-color: var(--accent2); }
+  button.active {
+    background: rgba(124, 106, 255, 0.22);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), #5b46f5);
+    border-color: transparent;
+    color: #fff;
+  }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 300px 1fr 310px;
+    min-height: 0;
+  }
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sidebar.right {
+    border-right: none;
+    border-left: 1px solid var(--border);
+  }
+  .card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dropzone {
+    border: 2px dashed #3d4b6e;
+    border-radius: 10px;
+    padding: 16px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.18s;
+    background: rgba(13, 16, 23, 0.45);
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent2);
+    background: rgba(56, 189, 248, 0.08);
+  }
+  .dropzone p { font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .dropzone strong { color: #fff; display: block; margin-bottom: 4px; font-size: 13px; }
+  .view-list {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .view-chip {
+    flex: 1;
+    min-width: 110px;
+    text-align: center;
+    padding: 7px 8px;
+    font-size: 11px;
+    border-radius: 7px;
+  }
+  .anim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .anim-btn {
+    text-align: left;
+    padding: 8px 9px;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .anim-btn small { font-size: 10px; color: var(--muted); font-weight: 500; }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .row label { color: var(--muted); font-size: 11.5px; }
+  input[type="range"] { width: 130px; accent-color: var(--accent); }
+  .stage-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 38%, rgba(124,106,255,0.12), transparent 60%),
+      repeating-conic-gradient(#121722 0% 25%, #0f131d 0% 50%) 50% / 28px 28px;
+    overflow: hidden;
+  }
+  #stageCanvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    max-width: 96%;
+    max-height: 86%;
+    border-radius: 12px;
+  }
+  .hud-top {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    gap: 8px;
+  }
+  .pill {
+    background: rgba(15, 19, 29, 0.85);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    backdrop-filter: blur(6px);
+  }
+  .pill b { color: #fff; }
+  .pip-box {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    background: rgba(18, 23, 35, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .pip-box span { font-size: 10px; color: var(--muted); }
+  #pipCanvas {
+    image-rendering: pixelated;
+    border-radius: 6px;
+    background: #0d1017;
+    border: 1px solid #28324a;
+  }
+  .status-log {
+    font-size: 11px;
+    line-height: 1.45;
+    color: #cbd5e1;
+    background: #0f131d;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px;
+    max-height: 145px;
+    overflow-y: auto;
+  }
+  .tag-ok { color: var(--ok); font-weight: 700; }
+  .tag-warn { color: var(--warn); font-weight: 700; }
+  .ecg-bar {
+    height: 8px;
+    border-radius: 99px;
+    background: #0d1017;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .ecg-fill {
+    height: 100%;
+    width: 32%;
+    background: linear-gradient(90deg, #10b981, #f59e0b, #f43f5e);
+    transition: width 0.12s;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>🦴 PIXEL RIG STUDIO</span>
+    <span class="badge">v5 · 무절단 연속 메시 & 멀티뷰</span>
+  </div>
+  <div class="toolbar">
+    <button id="btnAutoView" class="active" title="측면 걷기/도주 시 3/4 측면 뷰로 자동 전환">🔄 멀티뷰 자동전환: ON</button>
+    <button id="btnFlipDir" title="좌/우 방향 반전">↔ 방향: 우(▶)</button>
+    <button id="btnSelOut" class="active" title="관절 내부 검은 선 제거 + 0.36x 휴시프팅 외곽 색선">🎨 색선(Sel-Out): ON</button>
+    <button id="btnEyeMask" class="active" title="Track A 흰자 영역 클리핑 마스크">👁️ 눈동자 마스크: ON</button>
+    <button id="btnShowMesh" title="연속 가중치 삼각 메시 와이어프레임 확인">🕸️ 메시 보기: OFF</button>
+    <button id="btnShowSeam" title="DP 선화 분할선 및 뼈대 피벗 확인">🦴 본/분할선: OFF</button>
+    <select id="selRes" title="목표 픽셀 스냅 해상도">
+      <option value="96">픽셀 해상도: 96px (표준 도트)</option>
+      <option value="128" selected>픽셀 해상도: 128px (고밀도 SD)</option>
+      <option value="192">픽셀 해상도: 192px (원화급 2.5D)</option>
+      <option value="64">픽셀 해상도: 64px (레트로)</option>
+    </select>
+    <select id="selFps" title="Dead Cells 스타일 스텝 보간 프레임레이트">
+      <option value="12" selected>스텝 보간: 12 FPS (도트 권장)</option>
+      <option value="8">스텝 보간: 8 FPS (클래식)</option>
+      <option value="60">연속 보간: 60 FPS (2.5D 스무스)</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <!-- Left Panel: Turnaround Sheet Parser & Inspector -->
+  <aside class="sidebar">
+    <div class="card">
+      <div class="card-title">
+        <span>1. 멀티포즈 원화 시트 입력</span>
+        <span style="font-size:10px;color:var(--ok)">자동 분리</span>
+      </div>
+      <div id="dropzone" class="dropzone">
+        <strong>🖼️ 원화 PNG / JPG 드래그 앤 드롭</strong>
+        <p>정면 + 3/4 측면이 한 장에 있는 시트도<br/>자동 분리·바닥그림자 제거·선화 추적합니다</p>
+        <input type="file" id="fileInput" accept="image/*" style="display:none" />
+      </div>
+      <button id="btnLoadDemo">🐚 내장 데모(루리 정면+3/4 듀얼뷰) 복원</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. 감지된 캐릭터 뷰 (Turnaround)</span>
+        <span id="viewCountBadge" style="font-size:11px;color:var(--muted)">2 Views</span>
+      </div>
+      <div id="viewList" class="view-list"></div>
+      <div class="row">
+        <label>치마/하체 분할선 미세 보정</label>
+        <input type="range" id="rngSkirtOffset" min="-10" max="10" value="0" />
+      </div>
+      <div class="row">
+        <label>파츠 분해 확인 (Explode)</label>
+        <input type="range" id="rngExplode" min="0" max="36" value="0" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>3. 파이프라인 진단 로그</span></div>
+      <div id="statusLog" class="status-log"></div>
+    </div>
+  </aside>
+
+  <!-- Center Stage -->
+  <section class="stage-wrap" id="stageWrap">
+    <div class="hud-top">
+      <div class="pill" id="hudViewInfo">현재 활성 뷰: <b>View 1 · 정면(FRONT)</b></div>
+      <div class="pill" id="hudAnimInfo">모션: <b>기본 호흡 (Idle)</b> · 머리카락 분리 0% 연속 메시</div>
+    </div>
+    <canvas id="stageCanvas" width="560" height="580"></canvas>
+    <div class="pip-box">
+      <span>Track A 실시간 표정·동공 컷인</span>
+      <canvas id="pipCanvas" width="136" height="136"></canvas>
+    </div>
+  </section>
+
+  <!-- Right Panel: View-Aware Animations & B+C+A Game Mechanics Test -->
+  <aside class="sidebar right">
+    <div class="card">
+      <div class="card-title"><span>4. 뷰 인지 애니메이션 프리셋</span></div>
+      <div class="anim-grid">
+        <button class="anim-btn active" data-anim="idle">
+          <span>😌 기본 호흡</span>
+          <small>정면 우선 · 컬 스프링</small>
+        </button>
+        <button class="anim-btn" data-anim="walk_front">
+          <span>🚶 정면 걸음</span>
+          <small>원근 상하스텝 (게걸음 방지)</small>
+        </button>
+        <button class="anim-btn" data-anim="walk_side">
+          <span>🏃 측면 걷기 (3/4)</span>
+          <small>3/4 뷰 자동전환 · 2본 보행</small>
+        </button>
+        <button class="anim-btn" data-anim="run_panic">
+          <span>😱 공포 도주 (3/4)</span>
+          <small>3/4 뷰 질주 · 베개 밀착</small>
+        </button>
+        <button class="anim-btn" data-anim="lie_tell">
+          <span>😳 거짓말 텔 (A+C)</span>
+          <small>시선회피 · 어깨움츠림 · 동공수축</small>
+        </button>
+        <button class="anim-btn" data-anim="sleepy_nod">
+          <span>😴 꾸벅 졸기</span>
+          <small>반눈 감김 · 고개 끄덕임</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>5. B+C+A 감정·심박 연동 테스트</span>
+        <span id="bpmLabel" style="color:var(--ok)">72 BPM</span>
+      </div>
+      <div class="ecg-bar"><div id="ecgFill" class="ecg-fill"></div></div>
+      <div class="row">
+        <label>💓 심박 스트레스 (C안)</label>
+        <input type="range" id="rngStress" min="0" max="100" value="22" />
+      </div>
+      <div class="row">
+        <label>🎐 곱슬머리 스프링 탄성</label>
+        <input type="range" id="rngSpring" min="0" max="200" value="100" />
+      </div>
+      <div class="row">
+        <label>🧸 베개 허그 바운스</label>
+        <input type="range" id="rngPillow" min="0" max="200" value="100" />
+      </div>
+      <div class="row">
+        <label>😑 졸린 눈꺼풀 높이</label>
+        <input type="range" id="rngEyelid" min="0" max="100" value="32" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>6. 에셋 내보내기 (Export)</span></div>
+      <button class="primary" id="btnExportSheet">🎞️ 현재 모션 8프레임 스프라이트 시트 PNG</button>
+      <button id="btnExportJson">📄 멀티뷰 리깅 & 웨이트 메타데이터 JSON</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const BASE_H = 192;
+  const stageCanvas = document.getElementById('stageCanvas');
+  const stageCtx = stageCanvas.getContext('2d');
+  const pipCanvas = document.getElementById('pipCanvas');
+  const pipCtx = pipCanvas.getContext('2d');
+
+  // Offscreen high-res deformation buffer (BASE_H scale) & target pixel-snap buffer
+  const hiBuf = document.createElement('canvas');
+  hiBuf.width = 240;
+  hiBuf.height = 240;
+  const hiCtx = hiBuf.getContext('2d');
+
+  const lowBuf = document.createElement('canvas');
+  const lowCtx = lowBuf.getContext('2d');
+  const outBuf = document.createElement('canvas');
+  const outCtx = outBuf.getContext('2d');
+
+  const state = {
+    views: [],          // Parsed views from sheet: [{ name, viewType, baseW, baseH, skirtY, upperCanvas, legNearCanvas, legFarCanvas, eyes, eyeMaskCanvas }]
+    selectedViewIdx: 0, // Manually chosen view
+    activeViewIdx: 0,   // View currently rendered (auto-routed or manual)
+    autoSwitchView: true,
+    flipX: false,
+    selOut: true,
+    eyeMaskOn: true,
+    showMesh: false,
+    showSeam: false,
+    targetRes: 128,
+    stepFps: 12,
+    anim: 'idle',
+    skirtOffset: 0,
+    explode: 0,
+    stress: 22,
+    springGain: 1.0,
+    pillowGain: 1.0,
+    eyelidBase: 0.32,
+    mouseX: 0.5,
+    mouseY: 0.38,
+    mouseInside: false,
+    // 2nd-order spring states for smooth secondary motion without hair detachment
+    hairVelX: 0,
+    hairPosX: 0,
+    pillowVelY: 0,
+    pillowPosY: 0,
+    prevHeadX: 0,
+    blinkTimer: 0,
+    isBlinking: false
+  };
+
+  function logStatus(html) {
+    const el = document.getElementById('statusLog');
+    el.innerHTML = html;
+  }
+
+  // =========================================================================
+  // STAGE 1: MULTI-VIEW SHEET PARSER + FLOOR SHADOW STRIPPER
+  // =========================================================================
+  function parseImageSheet(imgEl, customSkirtOffset = 0) {
+    const w = imgEl.naturalWidth || imgEl.width;
+    const h = imgEl.naturalHeight || imgEl.height;
+    const srcC = document.createElement('canvas');
+    srcC.width = w;
+    srcC.height = h;
+    const sCtx = srcC.getContext('2d');
+    sCtx.drawImage(imgEl, 0, 0);
+    const imgData = sCtx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+
+    // Check if image already has transparent background
+    let cornerAlphaSum = d[3] + d[(w - 1) * 4 + 3] + d[((h - 1) * w) * 4 + 3] + d[((h - 1) * w + (w - 1)) * 4 + 3];
+    const hasAlpha = cornerAlphaSum < 128;
+
+    // Estimate corner background RGB
+    const sampleCorner = (cx, cy) => {
+      const idx = (Math.min(h - 1, Math.max(0, cy)) * w + Math.min(w - 1, Math.max(0, cx))) * 4;
+      return [d[idx], d[idx + 1], d[idx + 2]];
+    };
+    const cpts = [sampleCorner(4, 4), sampleCorner(w - 5, 4), sampleCorner(4, h - 5), sampleCorner(w - 5, h - 5)];
+    const bg = [
+      (cpts[0][0] + cpts[1][0] + cpts[2][0] + cpts[3][0]) * 0.25,
+      (cpts[0][1] + cpts[1][1] + cpts[2][1] + cpts[3][1]) * 0.25,
+      (cpts[0][2] + cpts[1][2] + cpts[2][2] + cpts[3][2]) * 0.25
+    ];
+
+    const alpha = new Uint8Array(w * h);
+    const distArr = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const dr = d[i * 4] - bg[0];
+      const dg = d[i * 4 + 1] - bg[1];
+      const db = d[i * 4 + 2] - bg[2];
+      distArr[i] = Math.hypot(dr, dg, db);
+      alpha[i] = d[i * 4 + 3] > 128 ? 255 : 0;
+    }
+
+    if (!hasAlpha) {
+      // 1a. Exterior 4-border Flood-Fill (preserves cream cardigan & bone pillow!)
+      const visited = new Uint8Array(w * h);
+      const q = new Int32Array(w * h);
+      let qh = 0, qt = 0;
+      const pushIfBg = (idx) => {
+        if (!visited[idx] && distArr[idx] < 22.5) {
+          visited[idx] = 1;
+          q[qt++] = idx;
+        }
+      };
+      for (let x = 0; x < w; x++) { pushIfBg(x); pushIfBg((h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { pushIfBg(y * w); pushIfBg(y * w + (w - 1)); }
+
+      while (qh < qt) {
+        const cur = q[qh++];
+        const cx = cur % w, cy = (cur / w) | 0;
+        if (cx > 0) pushIfBg(cur - 1);
+        if (cx < w - 1) pushIfBg(cur + 1);
+        if (cy > 0) pushIfBg(cur - w);
+        if (cy < h - 1) pushIfBg(cur + w);
+      }
+      for (let i = 0; i < w * h; i++) {
+        if (visited[i]) alpha[i] = 0;
+      }
+
+      // 1b. Enclosed tight-background holes (e.g., gap between legs above touching slippers!)
+      const seenHole = new Uint8Array(w * h);
+      const compBuf = [];
+      for (let i = 0; i < w * h; i++) {
+        if (alpha[i] > 0 && !seenHole[i] && distArr[i] < 6.2) {
+          compBuf.length = 0;
+          let hh = 0;
+          compBuf.push(i);
+          seenHole[i] = 1;
+          while (hh < compBuf.length) {
+            const c = compBuf[hh++];
+            const cx = c % w, cy = (c / w) | 0;
+            const nbs = [];
+            if (cx > 0) nbs.push(c - 1);
+            if (cx < w - 1) nbs.push(c + 1);
+            if (cy > 0) nbs.push(c - w);
+            if (cy < h - 1) nbs.push(c + w);
+            for (const nb of nbs) {
+              if (alpha[nb] > 0 && !seenHole[nb] && distArr[nb] < 6.8) {
+                seenHole[nb] = 1;
+                compBuf.push(nb);
+              }
+            }
+          }
+          if (compBuf.length > Math.max(18, (w * h) * 0.000015)) {
+            for (const idx of compBuf) {
+              alpha[idx] = 0;
+              const cx = idx % w, cy = (idx / w) | 0;
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nx = cx + dx, ny = cy + dy;
+                  if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                    const ni = ny * w + nx;
+                    if (distArr[ni] < 13.5) alpha[ni] = 0;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 1c. 1px bright paper fringe cleanup along outer alpha contour
+      const alphaCopy = new Uint8Array(alpha);
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          if (alphaCopy[idx] > 0 && distArr[idx] < 32.0) {
+            if (!alphaCopy[idx - 1] || !alphaCopy[idx + 1] || !alphaCopy[idx - w] || !alphaCopy[idx + w]) {
+              alpha[idx] = 0;
+            }
+          }
+        }
+      }
+    }
+
+    // 1d. Vertical Projection Histogram Valley Split (Multi-Pose Sheet Separation)
+    const colCounts = new Int32Array(w);
+    for (let x = 0; x < w; x++) {
+      let cnt = 0;
+      for (let y = 0; y < h; y++) if (alpha[y * w + x] > 0) cnt++;
+      colCounts[x] = cnt;
+    }
+    const minColThr = Math.max(2, Math.floor(h * 0.005));
+    const minSegW = Math.max(16, Math.floor(w * 0.05));
+    const segs = [];
+    let inSeg = false, segStart = 0;
+    for (let x = 0; x < w; x++) {
+      if (colCounts[x] > minColThr && !inSeg) {
+        inSeg = true;
+        segStart = x;
+      } else if (colCounts[x] <= minColThr && inSeg) {
+        if (x - segStart >= minSegW) segs.push([segStart, x]);
+        inSeg = false;
+      }
+    }
+    if (inSeg && w - segStart >= minSegW) segs.push([segStart, w]);
+    if (segs.length === 0) segs.push([0, w]);
+
+    const parsedViews = [];
+    const logs = [];
+    segs.forEach(([sx0, sx1], idx) => {
+      // Tight Y bounds
+      let sy0 = h, sy1 = 0;
+      for (let y = 0; y < h; y++) {
+        for (let x = sx0; x < sx1; x++) {
+          if (alpha[y * w + x] > 0) {
+            if (y < sy0) sy0 = y;
+            if (y > sy1) sy1 = y;
+          }
+        }
+      }
+      if (sy1 <= sy0 + 16) return;
+      sy1 = Math.min(h, sy1 + 1);
+
+      const viewPack = buildSeamlessViewRig(d, alpha, w, sx0, sx1, sy0, sy1, idx, customSkirtOffset);
+      parsedViews.push(viewPack);
+      logs.push(`<span class="tag-ok">✔ View ${idx + 1}</span> [${viewPack.label}] (${sx1 - sx0}×${sy1 - sy0}px → ${viewPack.baseW}×${BASE_H}) · 치마선 Y=${viewPack.skirtY}px · 눈 ${viewPack.eyes.length}개 추출`);
+    });
+
+    logStatus(
+      `<div><b>시트 크기:</b> ${w}×${h}px · <b>감지 개체:</b> ${parsedViews.length}개</div>` +
+      logs.map(l => `<div>${l}</div>`).join('') +
+      `<div style="margin-top:4px;color:#93c5fd">※ 상반신 전체 무절단 연속 메시 + 다익스트라 선화 다리 분할 + 쌍둥이 뒷다리 아모달 복원 적용됨</div>`
+    );
+
+    return parsedViews;
+  }
+
+  // =========================================================================
+  // STAGE 2 & 3: FLOOR SHADOW STRIP + DP INK-LINE SEAMS + TWIN-LIMB AMODAL
+  // =========================================================================
+  function buildSeamlessViewRig(fullRgba, fullAlpha, fullW, x0, x1, y0, y1, viewIdx, customSkirtOffset) {
+    const cw = x1 - x0;
+    const chRaw = y1 - y0;
+
+    // Scale crop directly to working high-res height (~384px) so DP seam carving runs in <15ms in JS!
+    const workH = Math.min(420, Math.max(192, chRaw));
+    const scaleWork = workH / chRaw;
+    const workW = Math.max(40, Math.round(cw * scaleWork));
+
+    // Rasterize clean masked crop into workW x workH canvas
+    const tmpFull = document.createElement('canvas');
+    tmpFull.width = cw;
+    tmpFull.height = chRaw;
+    const tfCtx = tmpFull.getContext('2d');
+    const cropImg = tfCtx.createImageData(cw, chRaw);
+    for (let y = 0; y < chRaw; y++) {
+      for (let x = 0; x < cw; x++) {
+        const srcI = ((y0 + y) * fullW + (x0 + x)) * 4;
+        const dstI = (y * cw + x) * 4;
+        const a = fullAlpha[(y0 + y) * fullW + (x0 + x)];
+        cropImg.data[dstI] = fullRgba[srcI];
+        cropImg.data[dstI + 1] = fullRgba[srcI + 1];
+        cropImg.data[dstI + 2] = fullRgba[srcI + 2];
+        cropImg.data[dstI + 3] = a;
+      }
+    }
+    tfCtx.putImageData(cropImg, 0, 0);
+
+    const wkC = document.createElement('canvas');
+    wkC.width = workW;
+    wkC.height = workH;
+    const wkCtx = wkC.getContext('2d');
+    wkCtx.imageSmoothingEnabled = true;
+    wkCtx.imageSmoothingQuality = 'high';
+    wkCtx.drawImage(tmpFull, 0, 0, workW, workH);
+    const wkData = wkCtx.getImageData(0, 0, workW, workH);
+    const wd = wkData.data;
+
+    const wAlpha = new Uint8Array(workW * workH);
+    const wGray = new Float32Array(workW * workH);
+    for (let i = 0; i < workW * workH; i++) {
+      wAlpha[i] = wd[i * 4 + 3] >= 110 ? 255 : 0;
+      wGray[i] = 0.299 * wd[i * 4] + 0.587 * wd[i * 4 + 1] + 0.114 * wd[i * 4 + 2];
+    }
+
+    // 2a. Strip Floor Drop Shadow in bottom 5% (prevents floor shadow slab lifting with shoes!)
+    const legWidths = [];
+    for (let y = Math.floor(workH * 0.88); y < Math.floor(workH * 0.952); y++) {
+      let lx = workW, rx = -1;
+      for (let x = 0; x < workW; x++) {
+        if (wAlpha[y * workW + x]) { if (x < lx) lx = x; if (x > rx) rx = x; }
+      }
+      if (rx > lx) legWidths.push(rx - lx);
+    }
+    legWidths.sort((a, b) => a - b);
+    const refFootW = legWidths.length ? legWidths[(legWidths.length / 2) | 0] : workW * 0.5;
+
+    for (let y = Math.floor(workH * 0.952); y < workH; y++) {
+      let lx = workW, rx = -1;
+      for (let x = 0; x < workW; x++) {
+        if (wAlpha[y * workW + x]) { if (x < lx) lx = x; if (x > rx) rx = x; }
+      }
+      if (rx <= lx) continue;
+      const rowW = rx - lx;
+      for (let x = lx; x <= rx; x++) {
+        const idx = y * workW + x;
+        if (!wAlpha[idx]) continue;
+        const g = wd[idx * 4 + 1], b = wd[idx * 4 + 2];
+        const yellowness = g - b;
+        if ((rowW > refFootW * 1.12 || y > Math.floor(workH * 0.978)) && yellowness < 31) {
+          wAlpha[idx] = 0;
+        }
+      }
+    }
+
+    // Re-trim bottom empty rows after shadow strip so feet rest cleanly on ground!
+    let trueBottom = workH - 1;
+    while (trueBottom > workH * 0.8 && !wAlpha.slice(trueBottom * workW, (trueBottom + 1) * workW).some(v => v > 0)) {
+      trueBottom--;
+    }
+    const effH = trueBottom + 1;
+
+    // 2b. Detect Eyes & Classify View Orientation (FRONT vs THREE_QUARTER_R vs THREE_QUARTER_L)
+    const eyeY0 = Math.floor(effH * 0.155);
+    const eyeY1 = Math.floor(effH * 0.225);
+    // Measure head horizontal bounds in eye band
+    let headX0 = workW, headX1 = 0;
+    for (let y = eyeY0; y < eyeY1; y++) {
+      for (let x = 0; x < workW; x++) {
+        if (wAlpha[y * workW + x]) {
+          if (x < headX0) headX0 = x;
+          if (x > headX1) headX1 = x;
+        }
+      }
+    }
+    const headMidX = (headX0 + headX1) * 0.5;
+
+    // Find non-skin accent/dark iris clusters inside face region
+    const irisPts = [];
+    for (let y = eyeY0; y < eyeY1; y++) {
+      for (let x = Math.floor(headX0 + (headX1 - headX0) * 0.16); x < Math.ceil(headX1 - (headX1 - headX0) * 0.12); x++) {
+        const idx = y * workW + x;
+        if (!wAlpha[idx]) continue;
+        const r = wd[idx * 4], g = wd[idx * 4 + 1], b = wd[idx * 4 + 2];
+        const purpleOrCool = (b - g >= 6 && b > 95 && g < 190);
+        const vividEye = (Math.max(r, g, b) - Math.min(r, g, b) > 28 && g < 165 && !(r > g + 22 && g > b + 18));
+        if (purpleOrCool || vividEye) {
+          irisPts.push({ x, y, r, g, b });
+        }
+      }
+    }
+
+    // Also measure foot mass skew in bottom 8% to confirm 3/4 orientation
+    let footSumX = 0, footCnt = 0, bodySumX = 0, bodyCnt = 0;
+    for (let y = Math.floor(effH * 0.40); y < Math.floor(effH * 0.68); y++) {
+      for (let x = 0; x < workW; x++) if (wAlpha[y * workW + x]) { bodySumX += x; bodyCnt++; }
+    }
+    for (let y = Math.floor(effH * 0.91); y < effH; y++) {
+      for (let x = 0; x < workW; x++) if (wAlpha[y * workW + x]) { footSumX += x; footCnt++; }
+    }
+    const bodyCx = bodyCnt ? bodySumX / bodyCnt : workW * 0.5;
+    const footCx = footCnt ? footSumX / footCnt : workW * 0.5;
+    const footSkew = (footCx - bodyCx) / workW;
+
+    // Split iris points into Left & Right eye clusters via 1D 2-means
+    let eyesWork = [];
+    if (irisPts.length >= 12) {
+      let c1 = headMidX - (headX1 - headX0) * 0.14;
+      let c2 = headMidX + (headX1 - headX0) * 0.16;
+      for (let it = 0; it < 8; it++) {
+        let s1 = 0, n1 = 0, s2 = 0, n2 = 0;
+        for (const p of irisPts) {
+          if (Math.abs(p.x - c1) <= Math.abs(p.x - c2)) { s1 += p.x; n1++; }
+          else { s2 += p.x; n2++; }
+        }
+        if (n1 > 0) c1 = s1 / n1;
+        if (n2 > 0) c2 = s2 / n2;
+      }
+      const grpL = irisPts.filter(p => Math.abs(p.x - c1) <= Math.abs(p.x - c2));
+      const grpR = irisPts.filter(p => Math.abs(p.x - c1) > Math.abs(p.x - c2));
+      for (const [side, grp] of [['L', grpL], ['R', grpR]]) {
+        if (grp.length < 5) continue;
+        let minX = workW, maxX = 0, minY = effH, maxY = 0, sr = 0, sg = 0, sb = 0;
+        for (const p of grp) {
+          if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+          sr += p.r; sg += p.g; sb += p.b;
+        }
+        eyesWork.push({
+          side,
+          cx: (minX + maxX) * 0.5,
+          cy: (minY + maxY) * 0.5,
+          rx: Math.max(2.2, (maxX - minX + 1) * 0.5),
+          ry: Math.max(1.8, (maxY - minY + 1) * 0.52),
+          x0: minX, x1: maxX, y0: minY, y1: maxY,
+          rgb: [Math.round(sr / grp.length), Math.round(sg / grp.length), Math.round(sb / grp.length)]
+        });
+      }
+    }
+
+    let viewType = 'FRONT';
+    if (eyesWork.length === 2) {
+      const eyeMid = (eyesWork[0].cx + eyesWork[1].cx) * 0.5;
+      const eyeFaceShift = (eyeMid - headMidX) / Math.max(1, headX1 - headX0);
+      const widthRatio = eyesWork[1].rx / Math.max(1, eyesWork[0].rx);
+      if (eyeFaceShift > 0.045 || widthRatio < 0.76 || footSkew > 0.025) viewType = 'THREE_QUARTER_R';
+      else if (eyeFaceShift < -0.045 || widthRatio > 1.32 || footSkew < -0.025) viewType = 'THREE_QUARTER_L';
+    } else if (Math.abs(footSkew) > 0.028) {
+      viewType = footSkew > 0 ? 'THREE_QUARTER_R' : 'THREE_QUARTER_L';
+    }
+
+    // 2c. Build Track A Eye Aperture Mask & Inpaint Sclera on Upper Body
+    const eyeMaskArr = new Uint8Array(workW * effH);
+    const upperRgbData = new Uint8ClampedArray(wd);
+    for (const ey of eyesWork) {
+      const ax0 = Math.max(0, ey.x0 - 4);
+      const ax1 = Math.min(workW - 1, ey.x1 + 4);
+      const ay0 = Math.max(0, ey.y0 - 1);
+      const ay1 = Math.min(effH - 1, ey.y1 + 2);
+      for (let y = ay0; y <= ay1; y++) {
+        for (let x = ax0; x <= ax1; x++) {
+          const idx = y * workW + x;
+          if (!wAlpha[idx]) continue;
+          const r = wd[idx * 4], g = wd[idx * 4 + 1], b = wd[idx * 4 + 2];
+          const isIris = ((b - g >= 5 && b > 92 && g < 195) || (Math.hypot(x - ey.cx, y - ey.cy) <= ey.rx * 0.92));
+          const isSclera = (r > 210 && g > 200 && b > 195 && (r - b) < 28);
+          if (isIris || isSclera) {
+            eyeMaskArr[idx] = 255;
+            upperRgbData[idx * 4] = 246;
+            upperRgbData[idx * 4 + 1] = 240;
+            upperRgbData[idx * 4 + 2] = 242;
+          }
+        }
+      }
+    }
+
+    // 2d. DP Minimum-Energy Horizontal Skirt/Pelvis Seam (Y in 67%..76%)
+    const skY0 = Math.max(10, Math.floor(effH * 0.68) + customSkirtOffset);
+    const skY1 = Math.min(effH - 15, Math.floor(effH * 0.765) + customSkirtOffset);
+    const skH = skY1 - skY0;
+    const skEnergy = new Float32Array(skH * workW);
+    for (let r = 0; r < skH; r++) {
+      const y = skY0 + r;
+      for (let x = 0; x < workW; x++) {
+        const idx = y * workW + x;
+        if (!wAlpha[idx]) {
+          skEnergy[r * workW + x] = 120 + Math.abs(r - skH * 0.5) * 0.4;
+          continue;
+        }
+        const gy = Math.abs(wGray[Math.min(effH - 1, y + 1) * workW + x] - wGray[Math.max(0, y - 1) * workW + x]);
+        // Color transition bonus: dark/cool skirt above -> warm skin/sock below
+        const upI = Math.max(0, y - 3) * workW + x;
+        const dnI = Math.min(effH - 1, y + 3) * workW + x;
+        const coolUp = Math.max(0, wd[upI * 4 + 2] - wd[upI * 4 + 1]) * 2.2 + Math.max(0, 165 - wd[upI * 4 + 1]) * 0.4;
+        const warmDn = Math.max(0, wd[dnI * 4] - wd[dnI * 4 + 2]) * 0.8;
+        const bonus = Math.max(0, coolUp + warmDn * 0.35);
+        skEnergy[r * workW + x] = wGray[idx] - 0.75 * gy - bonus;
+      }
+    }
+    const skDp = new Float32Array(skH * workW);
+    const skBack = new Int32Array(skH * workW);
+    for (let r = 0; r < skH; r++) skDp[r * workW] = skEnergy[r * workW];
+    for (let x = 1; x < workW; x++) {
+      for (let r = 0; r < skH; r++) {
+        let bestV = 1e9, bestR = r;
+        for (let pr = Math.max(0, r - 2); pr <= Math.min(skH - 1, r + 2); pr++) {
+          const v = skDp[pr * workW + (x - 1)] + Math.abs(pr - r) * 7.5;
+          if (v < bestV) { bestV = v; bestR = pr; }
+        }
+        skDp[r * workW + x] = skEnergy[r * workW + x] + bestV;
+        skBack[r * workW + x] = bestR;
+      }
+    }
+    const skirtSeam = new Int32Array(workW);
+    let curR = 0;
+    for (let r = 1; r < skH; r++) if (skDp[r * workW + (workW - 1)] < skDp[curR * workW + (workW - 1)]) curR = r;
+    for (let x = workW - 1; x >= 0; x--) {
+      skirtSeam[x] = skY0 + curR;
+      curR = skBack[curR * workW + x];
+    }
+    const fgSkirtYs = [];
+    for (let x = 0; x < workW; x++) if (wAlpha[skirtSeam[x] * workW + x]) fgSkirtYs.push(skirtSeam[x]);
+    fgSkirtYs.sort((a, b) => a - b);
+    const ySkirtMed = fgSkirtYs.length ? fgSkirtYs[(fgSkirtYs.length / 2) | 0] : Math.floor(effH * 0.725);
+
+    // 2e. Interior-Constrained DP Dark-Ink Leg Divider Seam (never slides onto outer leg contour!)
+    const legH = effH - ySkirtMed;
+    const legEnergy = new Float32Array(legH * workW);
+    const prefCenter = workW * (viewType === 'THREE_QUARTER_R' ? 0.48 : viewType === 'THREE_QUARTER_L' ? 0.52 : 0.50);
+
+    for (let r = 0; r < legH; r++) {
+      const y = ySkirtMed + r;
+      let spanL = workW, spanR = -1;
+      for (let x = 0; x < workW; x++) {
+        if (wAlpha[y * workW + x]) { if (x < spanL) spanL = x; if (x > spanR) spanR = x; }
+      }
+      if (spanR - spanL > 8) {
+        const margin = Math.max(4, Math.floor((spanR - spanL) * 0.22));
+        for (let x = 0; x < workW; x++) {
+          if (x < spanL + margin || x > spanR - margin) {
+            legEnergy[r * workW + x] = 950 + Math.abs(x - prefCenter) * 3.0;
+          } else if (!wAlpha[y * workW + x]) {
+            // True background gap strictly between the two legs gets highest priority!
+            legEnergy[r * workW + x] = -260 + Math.abs(x - prefCenter) * 0.25;
+          } else {
+            const gx = Math.abs(wGray[y * workW + Math.min(workW - 1, x + 1)] - wGray[y * workW + Math.max(0, x - 1)]);
+            const gy = Math.abs(wGray[Math.min(effH - 1, y + 1) * workW + x] - wGray[Math.max(0, y - 1) * workW + x]);
+            legEnergy[r * workW + x] = wGray[y * workW + x] - 0.8 * Math.hypot(gx, gy);
+          }
+        }
+      } else {
+        for (let x = 0; x < workW; x++) legEnergy[r * workW + x] = 200 + Math.abs(x - prefCenter) * 2.0;
+      }
+    }
+
+    const legDp = new Float32Array(legH * workW);
+    const legBack = new Int32Array(legH * workW);
+    for (let x = 0; x < workW; x++) legDp[x] = legEnergy[x];
+    for (let r = 1; r < legH; r++) {
+      for (let x = 0; x < workW; x++) {
+        let bestV = 1e9, bestX = x;
+        for (let px = Math.max(0, x - 3); px <= Math.min(workW - 1, x + 3); px++) {
+          const v = legDp[(r - 1) * workW + px] + Math.abs(px - x) * 6.0;
+          if (v < bestV) { bestV = v; bestX = px; }
+        }
+        legDp[r * workW + x] = legEnergy[r * workW + x] + bestV;
+        legBack[r * workW + x] = bestX;
+      }
+    }
+    const legSeam = new Int32Array(legH);
+    let lastValidR = legH - 1;
+    while (lastValidR > 0 && !wAlpha.slice((ySkirtMed + lastValidR) * workW, (ySkirtMed + lastValidR + 1) * workW).some(v => v > 0)) {
+      lastValidR--;
+    }
+    let curX = 0;
+    for (let x = 1; x < workW; x++) if (legDp[lastValidR * workW + x] < legDp[lastValidR * workW + curX]) curX = x;
+    for (let r = legH - 1; r > lastValidR; r--) legSeam[r] = curX;
+    for (let r = lastValidR; r >= 0; r--) {
+      legSeam[r] = curX;
+      curX = legBack[r * workW + curX];
+    }
+
+    // 2f. Assemble Seamless Upper Body + Amodal Extended Twin Legs
+    const finalScale = BASE_H / effH;
+    const baseW = Math.max(24, Math.round(workW * finalScale));
+
+    const upperWork = new ImageData(workW, effH);
+    const legLWork = new ImageData(workW, effH);
+    const legRWork = new ImageData(workW, effH);
+
+    for (let x = 0; x < workW; x++) {
+      const sy = skirtSeam[x];
+      for (let y = 0; y < effH; y++) {
+        const idx = y * workW + x;
+        if (!wAlpha[idx]) continue;
+        if (y <= sy) {
+          upperWork.data[idx * 4] = upperRgbData[idx * 4];
+          upperWork.data[idx * 4 + 1] = upperRgbData[idx * 4 + 1];
+          upperWork.data[idx * 4 + 2] = upperRgbData[idx * 4 + 2];
+          upperWork.data[idx * 4 + 3] = 255;
+        }
+        if (y >= sy) {
+          const sx = legSeam[Math.min(legH - 1, Math.max(0, y - ySkirtMed))];
+          const target = x < sx ? legLWork.data : legRWork.data;
+          target[idx * 4] = wd[idx * 4];
+          target[idx * 4 + 1] = wd[idx * 4 + 1];
+          target[idx * 4 + 2] = wd[idx * 4 + 2];
+          target[idx * 4 + 3] = 255;
+        }
+      }
+    }
+
+    // Under-skirt amodal thigh extension (prevents thigh-skirt gap at +-26 deg stride!)
+    const extPx = Math.round(effH * 0.048);
+    const extendThigh = (imgDat) => {
+      const arr = imgDat.data;
+      for (let x = 0; x < workW; x++) {
+        let topY = -1;
+        for (let y = Math.max(0, ySkirtMed - 12); y < Math.min(effH, ySkirtMed + 26); y++) {
+          if (arr[(y * workW + x) * 4 + 3] > 0) { topY = y; break; }
+        }
+        if (topY > 0) {
+          const sampleY = Math.min(effH - 1, topY + 3);
+          const si = (sampleY * workW + x) * 4;
+          const sr = arr[si], sg = arr[si + 1], sb = arr[si + 2];
+          const yStart = Math.max(Math.floor(effH * 0.63), topY - extPx);
+          for (let y = yStart; y <= topY; y++) {
+            const di = (y * workW + x) * 4;
+            arr[di] = sr; arr[di + 1] = sg; arr[di + 2] = sb; arr[di + 3] = 255;
+          }
+        }
+      }
+    };
+
+    // Determine Near (Foreground) vs Far (Background) leg & apply Twin-Limb Amodal Completion in 3/4 view
+    let nearImg = legLWork, farImg = legRWork;
+    if (viewType === 'THREE_QUARTER_L') {
+      nearImg = legRWork;
+      farImg = legLWork;
+    }
+
+    extendThigh(nearImg);
+
+    if (viewType !== 'FRONT') {
+      // Measure horizontal offset between visible near thigh/calf and far thigh/calf
+      const sign = viewType === 'THREE_QUARTER_R' ? 1 : -1;
+      const dxTwin = Math.round(workW * 0.132) * sign;
+      const dyTwin = -Math.round(effH * 0.006);
+      const cloneFar = new Uint8ClampedArray(workW * effH * 4);
+      for (let y = 0; y < effH; y++) {
+        const sy = y - dyTwin;
+        if (sy < 0 || sy >= effH) continue;
+        for (let x = 0; x < workW; x++) {
+          const sx = x - dxTwin;
+          if (sx < 0 || sx >= workW) continue;
+          const si = (sy * workW + sx) * 4;
+          if (nearImg.data[si + 3] > 0) {
+            const di = (y * workW + x) * 4;
+            cloneFar[di] = Math.round(nearImg.data[si] * 0.90);
+            cloneFar[di + 1] = Math.round(nearImg.data[si + 1] * 0.90);
+            cloneFar[di + 2] = Math.round(nearImg.data[si + 2] * 0.92);
+            cloneFar[di + 3] = 255;
+          }
+        }
+      }
+      // Overlay authentic visible far-leg pixels over twin template
+      for (let i = 0; i < workW * effH; i++) {
+        if (farImg.data[i * 4 + 3] > 0) {
+          cloneFar[i * 4] = farImg.data[i * 4];
+          cloneFar[i * 4 + 1] = farImg.data[i * 4 + 1];
+          cloneFar[i * 4 + 2] = farImg.data[i * 4 + 2];
+          cloneFar[i * 4 + 3] = 255;
+        }
+      }
+      farImg.data.set(cloneFar);
+    }
+    extendThigh(farImg);
+
+    const toScaledCanvas = (imgDat) => {
+      const c1 = document.createElement('canvas');
+      c1.width = workW; c1.height = effH;
+      c1.getContext('2d').putImageData(imgDat, 0, 0);
+      const c2 = document.createElement('canvas');
+      c2.width = baseW; c2.height = BASE_H;
+      const ctx2 = c2.getContext('2d');
+      ctx2.imageSmoothingEnabled = true;
+      ctx2.imageSmoothingQuality = 'high';
+      ctx2.drawImage(c1, 0, 0, baseW, BASE_H);
+      // Crisp binary alpha cleanup
+      const id2 = ctx2.getImageData(0, 0, baseW, BASE_H);
+      for (let i = 0; i < baseW * BASE_H; i++) {
+        id2.data[i * 4 + 3] = id2.data[i * 4 + 3] >= 105 ? 255 : 0;
+      }
+      ctx2.putImageData(id2, 0, 0);
+      return c2;
+    };
+
+    const emImg = new ImageData(workW, effH);
+    for (let i = 0; i < workW * effH; i++) {
+      if (eyeMaskArr[i]) {
+        emImg.data[i * 4] = 255;
+        emImg.data[i * 4 + 1] = 255;
+        emImg.data[i * 4 + 2] = 255;
+        emImg.data[i * 4 + 3] = 255;
+      }
+    }
+
+    // Find hip pivot X for Near and Far legs
+    const findLegHipX = (legCanv) => {
+      const ld = legCanv.getContext('2d').getImageData(0, 0, baseW, BASE_H).data;
+      const yProbe = Math.min(BASE_H - 2, Math.round(ySkirtMed * finalScale) + 3);
+      let sx = 0, cnt = 0;
+      for (let x = 0; x < baseW; x++) {
+        if (ld[(yProbe * baseW + x) * 4 + 3] > 0) { sx += x; cnt++; }
+      }
+      return cnt ? sx / cnt : baseW * 0.5;
+    };
+
+    const upperCanvas = toScaledCanvas(upperWork);
+    const legNearCanvas = toScaledCanvas(nearImg);
+    const legFarCanvas = toScaledCanvas(farImg);
+    const eyeMaskCanvas = toScaledCanvas(emImg);
+
+    const scaledEyes = eyesWork.map(e => ({
+      side: e.side,
+      cx: e.cx * finalScale,
+      cy: e.cy * finalScale,
+      rx: Math.max(1.8, e.rx * finalScale),
+      ry: Math.max(1.5, e.ry * finalScale),
+      rgb: e.rgb
+    }));
+
+    const labelMap = {
+      FRONT: '정면 (FRONT)',
+      THREE_QUARTER_R: '3/4 우측면',
+      THREE_QUARTER_L: '3/4 좌측면'
+    };
+
+    return {
+      index: viewIdx,
+      viewType,
+      label: labelMap[viewType],
+      baseW,
+      baseH: BASE_H,
+      skirtY: Math.round(ySkirtMed * finalScale),
+      hipNearX: findLegHipX(legNearCanvas),
+      hipFarX: findLegHipX(legFarCanvas),
+      upperCanvas,
+      legNearCanvas,
+      legFarCanvas,
+      eyeMaskCanvas,
+      eyes: scaledEyes,
+      rawSource: imgElRef
+    };
+  }
+
+  let imgElRef = null;
+
+  // =========================================================================
+  // STAGE 4 & 5: SEAMLESS BBW TRIANGLE MESH + 2-BONE VOLUME-PRESERVING LEGS
+  // =========================================================================
+  function smoothstep(e0, e1, x) {
+    const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-5, e1 - e0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function drawTexturedTriangle(ctx, img, u0, v0, u1, v1, u2, v2, x0, y0, x1, y1, x2, y2) {
+    const det = u0 * (v1 - v2) - v0 * (u1 - u2) + (u1 * v2 - u2 * v1);
+    if (Math.abs(det) < 1e-3) return;
+
+    // Expand clip triangle 0.48px from centroid to prevent subpixel hairline cracks between mesh cells
+    const cx = (x0 + x1 + x2) / 3;
+    const cy = (y0 + y1 + y2) / 3;
+    const expand = (px, py) => {
+      const dx = px - cx, dy = py - cy;
+      const len = Math.hypot(dx, dy) || 1;
+      return [px + (dx / len) * 0.48, py + (dy / len) * 0.48];
+    };
+    const [ex0, ey0] = expand(x0, y0);
+    const [ex1, ey1] = expand(x1, y1);
+    const [ex2, ey2] = expand(x2, y2);
+
+    const a = (x0 * (v1 - v2) - v0 * (x1 - x2) + (x1 * v2 - x2 * v1)) / det;
+    const b = (y0 * (v1 - v2) - v0 * (y1 - y2) + (y1 * v2 - y2 * v1)) / det;
+    const c = (u0 * (x1 - x2) - x0 * (u1 - u2) + (u1 * x2 - u2 * x1)) / det;
+    const d = (u0 * (y1 - y2) - y0 * (u1 - u2) + (u1 * y2 - u2 * y1)) / det;
+    const e = (u0 * (v1 * x2 - v2 * x1) - v0 * (u1 * x2 - u2 * x1) + x0 * (u1 * v2 - u2 * v1)) / det;
+    const f = (u0 * (v1 * y2 - v2 * y1) - v0 * (u1 * y2 - u2 * y1) + y0 * (u1 * v2 - u2 * v1)) / det;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(ex0, ey0);
+    ctx.lineTo(ex1, ey1);
+    ctx.lineTo(ex2, ey2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.transform(a, b, c, d, e, f);
+    ctx.drawImage(img, 0, 0);
+    ctx.restore();
+  }
+
+  // Deform Seamless Upper Body (Head + Horns + Curly Hair + Cardigan + Pillow + Skirt) with 0 cuts!
+  function renderUpperBodyMesh(ctx, view, pose, ox, oy, wireOut) {
+    const cols = 14, rows = 20;
+    const W = view.baseW;
+    const H = Math.min(BASE_H, view.skirtY + 6);
+    const neckX = W * (view.viewType === 'THREE_QUARTER_R' ? 0.54 : view.viewType === 'THREE_QUARTER_L' ? 0.46 : 0.50);
+    const neckY = BASE_H * 0.285;
+    const waistY = BASE_H * 0.54;
+
+    const verts = [];
+    for (let r = 0; r <= rows; r++) {
+      const v = (r / rows) * H;
+      const yn = v / BASE_H;
+      const rowArr = [];
+      for (let c = 0; c <= cols; c++) {
+        const u = (c / cols) * W;
+        const xn = (u - neckX) / W; // centered around neck axis (-0.5..+0.5)
+
+        // Smooth BBW-style partition weights:
+        // 1) Head core weight: 1.0 across skull/face/horns/crown, smoothly blending across neck (0.26..0.315)
+        const headVertical = 1.0 - smoothstep(0.255, 0.318, yn);
+        const outerCurlMask = smoothstep(0.22, 0.36, Math.abs(xn)) * smoothstep(0.19, 0.34, yn) * (1.0 - smoothstep(0.43, 0.50, yn));
+        const wHead = Math.max(0, headVertical * (1.0 - 0.55 * outerCurlMask));
+
+        // 2) Secondary hanging curly hair spring weight (0 at crown/scalp -> zero detachment!)
+        const wHairSpring = outerCurlMask + (1.0 - headVertical) * smoothstep(0.25, 0.38, Math.abs(xn)) * (1.0 - smoothstep(0.41, 0.48, yn)) * 0.75;
+
+        // 3) Ahoge top bounce
+        const wAhoge = (1.0 - smoothstep(0.0, 0.085, yn)) * (1.0 - smoothstep(0.0, 0.20, Math.abs(xn)));
+
+        // 4) Shoulder shrug band (Y in 0.28..0.39)
+        const wShrug = smoothstep(0.27, 0.32, yn) * (1.0 - smoothstep(0.36, 0.43, yn)) * smoothstep(0.06, 0.24, Math.abs(xn));
+
+        // 5) Bone pillow & hugging arms soft Gaussian lobe (Y in 0.38..0.55)
+        const dyPil = (yn - 0.455) / 0.085;
+        const dxPil = xn / 0.42;
+        const wPillow = Math.exp(-(dxPil * dxPil + dyPil * dyPil) * 1.65);
+
+        // 6) Skirt hem wave & flare (Y in 0.56..0.74)
+        const wSkirt = smoothstep(0.55, 0.725, yn);
+
+        // Start from base coordinate
+        let px = u;
+        let py = v;
+
+        // Torso lean & breathing around waist
+        const torsoCos = Math.cos(pose.torsoLean), torsoSin = Math.sin(pose.torsoLean);
+        const tx = px - neckX, ty = py - waistY;
+        px = neckX + tx * torsoCos - ty * torsoSin;
+        py = waistY + tx * torsoSin + ty * torsoCos + pose.bodyBobY;
+
+        // Breathing chest subtle expansion
+        const wBreath = smoothstep(0.28, 0.40, yn) * (1.0 - smoothstep(0.48, 0.60, yn));
+        px += xn * W * pose.breathScale * wBreath;
+        py -= pose.breathScale * 4.0 * wBreath;
+
+        // Apply Head rotation + translation around deformed neck pivot
+        if (wHead > 0.001) {
+          const nTx = 0, nTy = neckY - waistY;
+          const defNeckX = neckX + nTx * torsoCos - nTy * torsoSin;
+          const defNeckY = waistY + nTx * torsoSin + nTy * torsoCos + pose.bodyBobY;
+          const hx = px - defNeckX, hy = py - defNeckY;
+          const hCos = Math.cos(pose.headTilt), hSin = Math.sin(pose.headTilt);
+          const rx = defNeckX + hx * hCos - hy * hSin + pose.headShiftX;
+          const ry = defNeckY + hx * hSin + hy * hCos + pose.headBobY - state.explode * 0.45;
+          px = px * (1 - wHead) + rx * wHead;
+          py = py * (1 - wHead) + ry * wHead;
+        }
+
+        // Apply Curly Hair pendulum spring (seamless elastic follow-through!)
+        if (wHairSpring > 0.001) {
+          px += pose.hairSpringX * wHairSpring;
+          py += Math.abs(pose.hairSpringX) * 0.16 * wHairSpring + pose.hairSpringY * wHairSpring;
+        }
+
+        // Ahoge whip
+        if (wAhoge > 0.001) {
+          px += pose.hairSpringX * 0.85 * wAhoge;
+        }
+
+        // Micro-Tell shoulder shrug
+        if (wShrug > 0.001) {
+          py -= pose.shrugY * wShrug;
+        }
+
+        // Bone pillow & crossed hands bounce + nervous hug squeeze
+        if (wPillow > 0.001) {
+          py += pose.pillowBobY * wPillow;
+          px -= xn * W * pose.pillowSqueeze * wPillow;
+        }
+
+        // Pleated skirt hem wave & stride flare
+        if (wSkirt > 0.001) {
+          const wave = Math.sin(xn * 7.0 + pose.phase * 2.0) * pose.skirtWaveAmp;
+          px += (pose.skirtSwayX + xn * W * pose.skirtFlare) * wSkirt;
+          py += wave * wSkirt;
+        }
+
+        rowArr.push({ u, v, x: ox + px, y: oy + py });
+      }
+      verts.push(rowArr);
+    }
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const p00 = verts[r][c], p10 = verts[r][c + 1];
+        const p01 = verts[r + 1][c], p11 = verts[r + 1][c + 1];
+        drawTexturedTriangle(ctx, view.upperCanvas, p00.u, p00.v, p10.u, p10.v, p11.u, p11.v, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
+        drawTexturedTriangle(ctx, view.upperCanvas, p00.u, p00.v, p11.u, p11.v, p01.u, p01.v, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
+        if (wireOut) {
+          wireOut.push([p00.x, p00.y, p10.x, p10.y, p11.x, p11.y]);
+        }
+      }
+    }
+
+    // Return exact deformed head transform so Track A eyes lock with 0 drift!
+    const nTy = neckY - waistY;
+    const defNeckX = ox + neckX - nTy * Math.sin(pose.torsoLean);
+    const defNeckY = oy + waistY + nTy * Math.cos(pose.torsoLean) + pose.bodyBobY;
+    return {
+      defNeckX,
+      defNeckY,
+      neckX,
+      neckY,
+      totalHeadAngle: pose.torsoLean + pose.headTilt,
+      headShiftX: pose.headShiftX,
+      headShiftY: pose.headBobY - state.explode * 0.45
+    };
+  }
+
+  // Render 2-Bone (Hip -> Knee -> Ankle) Volume-Preserving Skinned Leg Mesh
+  function renderLegMesh(ctx, legCanvas, view, hipX, legPose, ox, oy, explodeDir, wireOut) {
+    const cols = 5, rows = 11;
+    const W = view.baseW;
+    const yTop = Math.max(0, view.skirtY - 12);
+    const yBot = BASE_H;
+    const hipY = view.skirtY + 1;
+    const thighLen = (yBot - hipY) * 0.37;
+
+    const verts = [];
+    for (let r = 0; r <= rows; r++) {
+      const v = yTop + (r / rows) * (yBot - yTop);
+      // Blend weight from upper leg (0) to lower calf/slipper (1) across knee
+      const tKnee = smoothstep(hipY + thighLen - 6, hipY + thighLen + 7, v);
+      const a1 = legPose.hipAngle;
+      const a2 = legPose.hipAngle + legPose.kneeAngle;
+
+      // LBS cos(theta/2) volume-loss compensation bulge at the knee joint
+      const bendAbs = Math.abs(legPose.kneeAngle);
+      const kneeBell = Math.exp(-Math.pow((v - (hipY + thighLen)) / 7.0, 2));
+      const volComp = 1.0 + (1.0 / Math.max(0.72, Math.cos(bendAbs * 0.5)) - 1.0) * 0.85 * kneeBell;
+
+      // Bone centerline kinematics
+      const kneeX = hipX - Math.sin(a1) * thighLen;
+      const kneeY = hipY + Math.cos(a1) * thighLen * legPose.scaleY;
+
+      const rowArr = [];
+      for (let c = 0; c <= cols; c++) {
+        const u = Math.max(0, Math.min(W, hipX - 20 + (c / cols) * 40));
+        const dxLocal = (u - hipX) * volComp * legPose.scale;
+
+        // Upper point transform
+        const dy1 = (v - hipY) * legPose.scaleY;
+        const xUp = hipX + dxLocal * Math.cos(a1) - dy1 * Math.sin(a1);
+        const yUp = hipY + dxLocal * Math.sin(a1) + dy1 * Math.cos(a1);
+
+        // Lower point transform around knee
+        const dy2 = (v - (hipY + thighLen)) * legPose.scaleY * legPose.scale;
+        const xLo = kneeX + dxLocal * Math.cos(a2) - dy2 * Math.sin(a2);
+        const yLo = kneeY + dxLocal * Math.sin(a2) + dy2 * Math.cos(a2);
+
+        const fx = ox + xUp * (1 - tKnee) + xLo * tKnee + legPose.shiftX + explodeDir * state.explode * 0.55;
+        const fy = oy + yUp * (1 - tKnee) + yLo * tKnee + legPose.liftY + state.explode * 0.55;
+        rowArr.push({ u, v, x: fx, y: fy });
+      }
+      verts.push(rowArr);
+    }
+
+    // Optional depth dimming for back/receding leg
+    let srcImg = legCanvas;
+    if (legPose.brightness < 0.98) {
+      const dimC = renderLegMesh._dimC || (renderLegMesh._dimC = document.createElement('canvas'));
+      dimC.width = legCanvas.width; dimC.height = legCanvas.height;
+      const dCtx = dimC.getContext('2d');
+      dCtx.clearRect(0, 0, dimC.width, dimC.height);
+      dCtx.drawImage(legCanvas, 0, 0);
+      dCtx.globalCompositeOperation = 'source-atop';
+      dCtx.fillStyle = `rgba(22, 18, 38, ${(1 - legPose.brightness).toFixed(2)})`;
+      dCtx.fillRect(0, 0, dimC.width, dimC.height);
+      dCtx.globalCompositeOperation = 'source-over';
+      srcImg = dimC;
+    }
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const p00 = verts[r][c], p10 = verts[r][c + 1];
+        const p01 = verts[r + 1][c], p11 = verts[r + 1][c + 1];
+        drawTexturedTriangle(ctx, srcImg, p00.u, p00.v, p10.u, p10.v, p11.u, p11.v, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
+        drawTexturedTriangle(ctx, srcImg, p00.u, p00.v, p11.u, p11.v, p01.u, p01.v, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
+        if (wireOut) wireOut.push([p00.x, p00.y, p10.x, p10.y, p11.x, p11.y]);
+      }
+    }
+  }
+
+  // Track A: Live Clipped Pupils & Dynamic Eyelids locked to deformed head transform
+  function renderTrackAEyes(ctx, view, headXf, pose) {
+    if (!view.eyes || view.eyes.length === 0) return;
+
+    const eCanvas = renderTrackAEyes._c || (renderTrackAEyes._c = document.createElement('canvas'));
+    eCanvas.width = hiBuf.width;
+    eCanvas.height = hiBuf.height;
+    const eCtx = eCanvas.getContext('2d');
+    eCtx.clearRect(0, 0, eCanvas.width, eCanvas.height);
+
+    const mapHeadPt = (ux, uy) => {
+      const dx = ux - headXf.neckX;
+      const dy = uy - headXf.neckY;
+      const c = Math.cos(headXf.totalHeadAngle), s = Math.sin(headXf.totalHeadAngle);
+      return [
+        headXf.defNeckX + dx * c - dy * s + headXf.headShiftX,
+        headXf.defNeckY + dx * s + dy * c + headXf.headShiftY
+      ];
+    };
+
+    // Draw movable purple irises + dark pupil + 1px white highlight
+    for (const ey of view.eyes) {
+      const [ecx, ecy] = mapHeadPt(ey.cx, ey.cy);
+      const shrink = pose.pupilShrink;
+      const rx = ey.rx * shrink;
+      const ry = ey.ry * shrink;
+      const gx = Math.round(pose.gazeX * 2.6);
+      const gy = Math.round(pose.gazeY * 1.6);
+
+      eCtx.save();
+      eCtx.translate(ecx + gx, ecy + gy);
+      eCtx.rotate(headXf.totalHeadAngle);
+
+      // Outer iris
+      eCtx.fillStyle = `rgb(${ey.rgb[0]}, ${ey.rgb[1]}, ${ey.rgb[2]})`;
+      eCtx.beginPath();
+      eCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      eCtx.fill();
+
+      // Deep pupil core
+      eCtx.fillStyle = '#3b2848';
+      eCtx.beginPath();
+      eCtx.ellipse(0, 0, rx * 0.48, ry * 0.52, 0, 0, Math.PI * 2);
+      eCtx.fill();
+
+      // Crisp specular highlight
+      eCtx.fillStyle = '#ffffff';
+      eCtx.fillRect(-rx * 0.45, -ry * 0.55, Math.max(1.1, rx * 0.42), Math.max(1.1, ry * 0.42));
+      eCtx.restore();
+    }
+
+    // Draw sleepy / blinking upper eyelids inside socket
+    const lidDrop = Math.max(0, Math.min(1, pose.eyelidClose));
+    if (lidDrop > 0.04) {
+      for (const ey of view.eyes) {
+        const [ecx, ecy] = mapHeadPt(ey.cx, ey.cy);
+        eCtx.save();
+        eCtx.translate(ecx, ecy);
+        eCtx.rotate(headXf.totalHeadAngle);
+        const hCover = ey.ry * 2.4 * lidDrop;
+        eCtx.fillStyle = '#f8dcc6';
+        eCtx.fillRect(-ey.rx * 1.7, -ey.ry * 1.35, ey.rx * 3.4, hCover);
+        eCtx.fillStyle = '#5c4146';
+        eCtx.fillRect(-ey.rx * 1.65, -ey.ry * 1.35 + hCover - 0.9, ey.rx * 3.3, 1.0);
+        eCtx.restore();
+      }
+    }
+
+    // Apply Track A Sclera Clipping Mask (toggleable to inspect Live2D masking!)
+    if (state.eyeMaskOn) {
+      const mCanvas = renderTrackAEyes._m || (renderTrackAEyes._m = document.createElement('canvas'));
+      mCanvas.width = hiBuf.width;
+      mCanvas.height = hiBuf.height;
+      const mCtx = mCanvas.getContext('2d');
+      mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+      mCtx.save();
+      mCtx.translate(headXf.defNeckX + headXf.headShiftX, headXf.defNeckY + headXf.headShiftY);
+      mCtx.rotate(headXf.totalHeadAngle);
+      mCtx.drawImage(view.eyeMaskCanvas, -headXf.neckX, -headXf.neckY);
+      mCtx.restore();
+
+      eCtx.globalCompositeOperation = 'destination-in';
+      eCtx.drawImage(mCanvas, 0, 0);
+      eCtx.globalCompositeOperation = 'source-over';
+    }
+
+    ctx.drawImage(eCanvas, 0, 0);
+
+    // Nervous sweat drop on high heart-rate / Micro-Tell (Show, Don't Tell!)
+    if (pose.sweatAlpha > 0.05) {
+      const refEye = view.eyes[0];
+      const [sx, sy] = mapHeadPt(refEye.cx - 8, refEye.cy - 5 + (1 - pose.sweatAlpha) * 3);
+      ctx.save();
+      ctx.globalAlpha = pose.sweatAlpha;
+      ctx.fillStyle = '#7dd3fc';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // VIEW-AWARE KINEMATICS SOLVER (Solves "Facing Forward While Crab-Walking")
+  // =========================================================================
+  function evaluatePose(tSec, dt, view) {
+    const stressNorm = state.stress / 100;
+    const bpm = Math.round(68 + stressNorm * 78 + (state.anim === 'lie_tell' ? 24 : 0));
+    document.getElementById('bpmLabel').textContent = `${bpm} BPM`;
+    document.getElementById('bpmLabel').style.color = bpm > 115 ? 'var(--warn)' : 'var(--ok)';
+    document.getElementById('ecgFill').style.width = `${Math.min(100, Math.round((bpm - 60) / 1.1))}%`;
+
+    // Stepped time for authentic pixel-art animation feel (Dead Cells principle)
+    const quantT = state.stepFps >= 60 ? tSec : Math.floor(tSec * state.stepFps) / state.stepFps;
+    const isFront = view.viewType === 'FRONT';
+    const dirSign = view.viewType === 'THREE_QUARTER_L' ? -1 : 1;
+
+    const pose = {
+      phase: 0,
+      torsoLean: 0,
+      bodyBobY: 0,
+      breathScale: 0,
+      headTilt: 0,
+      headShiftX: 0,
+      headBobY: 0,
+      hairSpringX: 0,
+      hairSpringY: 0,
+      shrugY: 0,
+      pillowBobY: 0,
+      pillowSqueeze: 0,
+      skirtSwayX: 0,
+      skirtFlare: 0,
+      skirtWaveAmp: 0.4,
+      gazeX: 0,
+      gazeY: 0,
+      pupilShrink: 1.0,
+      eyelidClose: state.eyelidBase,
+      sweatAlpha: 0,
+      nearFirst: true,
+      legNear: { hipAngle: 0, kneeAngle: 0, liftY: 0, shiftX: 0, scale: 1, scaleY: 1, brightness: 1 },
+      legFar:  { hipAngle: 0, kneeAngle: 0, liftY: 0, shiftX: 0, scale: 1, scaleY: 1, brightness: 0.94 }
+    };
+
+    // Mouse gaze tracking baseline
+    if (state.mouseInside) {
+      const mx = (state.mouseX - 0.5) * 2 * (state.flipX ? -1 : 1);
+      const my = (state.mouseY - 0.36) * 2;
+      pose.gazeX = Math.max(-1, Math.min(1, mx));
+      pose.gazeY = Math.max(-1, Math.min(1, my));
+    }
+
+    if (state.anim === 'idle') {
+      const w = quantT * 2.4;
+      pose.phase = w;
+      pose.breathScale = Math.sin(w) * 0.014;
+      pose.bodyBobY = Math.sin(w) * 0.9;
+      pose.headTilt = Math.sin(w * 0.5) * 0.035;
+      pose.headBobY = Math.sin(w - 0.5) * 0.7;
+      pose.skirtWaveAmp = 0.35;
+    } else if (state.anim === 'walk_front') {
+      // TRUE 2.5D FRONT-PERSPECTIVE WALK: Zero sideways crab scissor!
+      // Uses vertical knee-lift foreshortening, camera-depth foot scale, and Z-brightness alternation
+      const w = quantT * 6.8;
+      pose.phase = w;
+      const s = Math.sin(w);
+      const c = Math.cos(w);
+      pose.bodyBobY = -Math.abs(c) * 2.4;
+      pose.headBobY = -Math.abs(Math.cos(w - 0.35)) * 1.3;
+      pose.headTilt = s * 0.035;
+      pose.torsoLean = 0.015 * s;
+      pose.headShiftX = s * 1.1;
+      pose.skirtSwayX = -s * 1.4;
+      pose.skirtFlare = 0.035 + Math.abs(s) * 0.03;
+      pose.skirtWaveAmp = 1.1;
+
+      // Left vs Right leg alternating depth stride toward camera
+      const liftL = Math.max(0, s);
+      const liftR = Math.max(0, -s);
+      pose.nearFirst = s >= 0;
+
+      pose.legNear.hipAngle = s * 0.025; // < 1.5 deg! Never crab-walks sideways!
+      pose.legNear.liftY = -liftL * 5.2 + Math.max(0, -s) * 1.2;
+      pose.legNear.scaleY = 1.0 - liftL * 0.10;
+      pose.legNear.scale = 1.0 + s * 0.065;
+      pose.legNear.brightness = s >= 0 ? 1.0 : 0.89;
+
+      pose.legFar.hipAngle = -s * 0.025;
+      pose.legFar.liftY = -liftR * 5.2 + Math.max(0, s) * 1.2;
+      pose.legFar.scaleY = 1.0 - liftR * 0.10;
+      pose.legFar.scale = 1.0 - s * 0.065;
+      pose.legFar.brightness = s < 0 ? 1.0 : 0.89;
+    } else if (state.anim === 'walk_side' || state.anim === 'run_panic') {
+      const isRun = state.anim === 'run_panic';
+      const speed = isRun ? 12.5 : 7.2;
+      const w = quantT * speed;
+      pose.phase = w;
+
+      if (isFront) {
+        // Fallback if user manually locked Front View while clicking Side Walk: still prevent sideways crab-walk!
+        const s = Math.sin(w);
+        pose.bodyBobY = -Math.abs(Math.cos(w)) * (isRun ? 4.2 : 2.5);
+        pose.headTilt = s * 0.05;
+        pose.legNear.liftY = -Math.max(0, s) * (isRun ? 7.5 : 5.0);
+        pose.legFar.liftY = -Math.max(0, -s) * (isRun ? 7.5 : 5.0);
+        pose.legNear.scale = 1.0 + s * 0.08;
+        pose.legFar.scale = 1.0 - s * 0.08;
+      } else {
+        // Authentic 3/4 Sagittal 2-Bone Walk / Run Cycle (Contact -> Down -> Passing -> Up)
+        const strideAmp = isRun ? 0.44 : 0.29;
+        const s = Math.sin(w);
+        const c = Math.cos(w);
+        pose.torsoLean = (isRun ? 0.13 : 0.045) * dirSign;
+        pose.bodyBobY = -Math.abs(c) * (isRun ? 4.0 : 2.3) + (isRun ? 1.2 : 0);
+        pose.headTilt = (isRun ? -0.06 : 0.03 * s) * dirSign;
+        pose.headShiftX = (isRun ? 2.2 : 0.8) * dirSign;
+        pose.skirtSwayX = -s * (isRun ? 2.6 : 1.5);
+        pose.skirtFlare = isRun ? 0.10 : 0.045;
+        pose.skirtWaveAmp = isRun ? 1.8 : 1.0;
+
+        // Sagittal leg swing + anatomical backward knee flexion during passing/recovery
+        const swingNear = -s * strideAmp * dirSign;
+        const swingFar = s * strideAmp * dirSign;
+        const kneeBendNear = Math.max(0, -c) * (isRun ? 0.58 : 0.36) * dirSign;
+        const kneeBendFar = Math.max(0, c) * (isRun ? 0.58 : 0.36) * dirSign;
+
+        pose.legNear.hipAngle = swingNear;
+        pose.legNear.kneeAngle = kneeBendNear;
+        pose.legNear.liftY = -Math.max(0, -c) * (isRun ? 3.8 : 2.2);
+        pose.legNear.shiftX = s * (isRun ? 3.2 : 1.8) * dirSign;
+
+        pose.legFar.hipAngle = swingFar;
+        pose.legFar.kneeAngle = kneeBendFar;
+        pose.legFar.liftY = -Math.max(0, c) * (isRun ? 3.8 : 2.2);
+        pose.legFar.shiftX = -s * (isRun ? 3.2 : 1.8) * dirSign;
+        pose.legFar.brightness = 0.90;
+
+        if (isRun) {
+          pose.shrugY = 2.6;
+          pose.pillowSqueeze = 0.06;
+          pose.eyelidClose = 0.05;
+          pose.pupilShrink = 0.82;
+          pose.sweatAlpha = 0.9;
+        }
+      }
+    } else if (state.anim === 'lie_tell') {
+      // Hybrid B+C+A Silent Micro-Tell: gaze aversion + pupil constriction + shoulder shrug + pillow clutch
+      const w = quantT * 9.0;
+      pose.phase = w;
+      const tremor = Math.sin(quantT * 28.0) * 0.35;
+      pose.shrugY = 3.2 + Math.sin(w * 0.5) * 0.5;
+      pose.pillowSqueeze = 0.075;
+      pose.headTilt = -0.055 + tremor * 0.01;
+      pose.headShiftX = -1.2 + tremor;
+      pose.gazeX = -0.92; // Sharp silent gaze aversion to corner of sclera mask!
+      pose.gazeY = 0.45;
+      pose.pupilShrink = 0.78;
+      pose.eyelidClose = 0.14;
+      pose.sweatAlpha = 0.95;
+    } else if (state.anim === 'sleepy_nod') {
+      const cycle = (quantT * 0.55) % 1.0;
+      // Slowly droops head down, then startles awake briefly!
+      const droop = cycle < 0.78 ? Math.pow(cycle / 0.78, 1.4) : Math.max(0, 1 - (cycle - 0.78) / 0.08);
+      pose.headTilt = droop * 0.14;
+      pose.headBobY = droop * 3.8;
+      pose.torsoLean = droop * 0.04;
+      pose.eyelidClose = cycle < 0.78 ? Math.min(0.95, 0.42 + droop * 0.55) : 0.08;
+      pose.pillowBobY = droop * 1.8;
+    }
+
+    // Add C-Plan Heart-Rate Stress overlay onto ANY animation when stress >= 65%
+    if (stressNorm > 0.65) {
+      const sFactor = (stressNorm - 0.65) / 0.35;
+      pose.shrugY += sFactor * 2.2;
+      pose.pillowSqueeze += sFactor * 0.045;
+      pose.pupilShrink *= (1.0 - sFactor * 0.16);
+      pose.sweatAlpha = Math.max(pose.sweatAlpha, sFactor * 0.9);
+      if (state.anim === 'idle') {
+        pose.gazeX = -0.78 * sFactor;
+        pose.gazeY = 0.35 * sFactor;
+      }
+    }
+
+    // Periodic natural blink
+    state.blinkTimer += dt;
+    if (!state.isBlinking && state.blinkTimer > 3.4) {
+      state.isBlinking = true;
+      state.blinkTimer = 0;
+    }
+    if (state.isBlinking) {
+      pose.eyelidClose = 0.98;
+      if (state.blinkTimer > 0.13) {
+        state.isBlinking = false;
+        state.blinkTimer = 0;
+      }
+    }
+
+    // 2nd-order damped spring integration for Curly Hair & Bone Pillow
+    const targetImpulseX = -(pose.headShiftX - state.prevHeadX) * 8.0 - Math.sin(pose.phase) * (state.anim.includes('walk') || state.anim === 'run_panic' ? 2.6 : 0.9);
+    state.prevHeadX = pose.headShiftX;
+    const kSpring = 110, damp = 11;
+    state.hairVelX += ((targetImpulseX - state.hairPosX) * kSpring - state.hairVelX * damp) * Math.min(0.033, dt);
+    state.hairPosX += state.hairVelX * Math.min(0.033, dt);
+    pose.hairSpringX = Math.max(-7.5, Math.min(7.5, state.hairPosX * state.springGain));
+    pose.hairSpringY = Math.abs(pose.hairSpringX) * 0.12;
+
+    const targetPilY = -pose.bodyBobY * 0.85;
+    state.pillowVelY += ((targetPilY - state.pillowPosY) * 130 - state.pillowVelY * 12) * Math.min(0.033, dt);
+    state.pillowPosY += state.pillowVelY * Math.min(0.033, dt);
+    pose.pillowBobY += Math.max(-4.5, Math.min(4.5, state.pillowPosY * state.pillowGain));
+
+    return pose;
+  }
+
+  // =========================================================================
+  // REAL-TIME 0.36x HUE-SHIFTED SELECTIVE OUTLINE (SEL-OUT) PIXEL SHADER
+  // =========================================================================
+  function applySelOutAndSnap(targetH) {
+    const scale = targetH / BASE_H;
+    const lw = Math.round(hiBuf.width * scale);
+    const lh = Math.round(hiBuf.height * scale);
+    lowBuf.width = lw;
+    lowBuf.height = lh;
+    outBuf.width = lw;
+    outBuf.height = lh;
+
+    lowCtx.imageSmoothingEnabled = false;
+    lowCtx.clearRect(0, 0, lw, lh);
+    lowCtx.drawImage(hiBuf, 0, 0, lw, lh);
+
+    if (!state.selOut) {
+      outCtx.clearRect(0, 0, lw, lh);
+      outCtx.drawImage(lowBuf, 0, 0);
+      return;
+    }
+
+    const src = lowCtx.getImageData(0, 0, lw, lh);
+    const sd = src.data;
+    const dst = outCtx.createImageData(lw, lh);
+    const dd = dst.data;
+
+    // Binary alpha threshold + copy interior pixels
+    for (let i = 0; i < lw * lh; i++) {
+      if (sd[i * 4 + 3] >= 112) {
+        dd[i * 4] = sd[i * 4];
+        dd[i * 4 + 1] = sd[i * 4 + 1];
+        dd[i * 4 + 2] = sd[i * 4 + 2];
+        dd[i * 4 + 3] = 255;
+      }
+    }
+
+    // 1px Hue-Shifted Selective Outline (0.36x value + cool purple-umber shadow shift) on exterior alpha boundary
+    for (let y = 1; y < lh - 1; y++) {
+      for (let x = 1; x < lw - 1; x++) {
+        const i = y * lw + x;
+        if (dd[i * 4 + 3] > 0) continue;
+        const nbs = [i - 1, i + 1, i - lw, i + lw];
+        let sr = 0, sg = 0, sb = 0, cnt = 0;
+        for (const nb of nbs) {
+          if (sd[nb * 4 + 3] >= 112) {
+            sr += sd[nb * 4];
+            sg += sd[nb * 4 + 1];
+            sb += sd[nb * 4 + 2];
+            cnt++;
+          }
+        }
+        if (cnt > 0) {
+          dd[i * 4] = Math.round((sr / cnt) * 0.40 + 14);
+          dd[i * 4 + 1] = Math.round((sg / cnt) * 0.34 + 8);
+          dd[i * 4 + 2] = Math.round((sb / cnt) * 0.42 + 18);
+          dd[i * 4 + 3] = 255;
+        }
+      }
+    }
+    outCtx.putImageData(dst, 0, 0);
+  }
+
+  // =========================================================================
+  // RENDER FRAME LOOP & PIP CUT-IN
+  // =========================================================================
+  function selectActiveView() {
+    if (!state.views.length) return null;
+    if (!state.autoSwitchView || state.views.length === 1) {
+      state.activeViewIdx = Math.min(state.selectedViewIdx, state.views.length - 1);
+      return state.views[state.activeViewIdx];
+    }
+    const wantsSide = (state.anim === 'walk_side' || state.anim === 'run_panic');
+    const sideIdx = state.views.findIndex(v => v.viewType !== 'FRONT');
+    const frontIdx = state.views.findIndex(v => v.viewType === 'FRONT');
+    if (wantsSide && sideIdx >= 0) state.activeViewIdx = sideIdx;
+    else if (!wantsSide && frontIdx >= 0) state.activeViewIdx = frontIdx;
+    else state.activeViewIdx = Math.min(state.selectedViewIdx, state.views.length - 1);
+    return state.views[state.activeViewIdx];
+  }
+
+  function renderSceneAtTime(tSec, dt, targetStageCtx, sw, sh, drawGuides = true) {
+    const view = selectActiveView();
+    if (!view) return;
+
+    const pose = evaluatePose(tSec, dt, view);
+    hiCtx.clearRect(0, 0, hiBuf.width, hiBuf.height);
+
+    const ox = Math.round((hiBuf.width - view.baseW) * 0.5);
+    const oy = 24;
+    const wire = state.showMesh ? [] : null;
+
+    // 1. Render Legs behind Upper-Body Skirt Hem (Z-ordered by stride phase!)
+    if (pose.nearFirst) {
+      renderLegMesh(hiCtx, view.legFarCanvas, view, view.hipFarX, pose.legFar, ox, oy, 1, wire);
+      renderLegMesh(hiCtx, view.legNearCanvas, view, view.hipNearX, pose.legNear, ox, oy, -1, wire);
+    } else {
+      renderLegMesh(hiCtx, view.legNearCanvas, view, view.hipNearX, pose.legNear, ox, oy, -1, wire);
+      renderLegMesh(hiCtx, view.legFarCanvas, view, view.hipFarX, pose.legFar, ox, oy, 1, wire);
+    }
+
+    // 2. Render Zero-Cut Continuous Upper-Body Weighted Mesh
+    const headXf = renderUpperBodyMesh(hiCtx, view, pose, ox, oy, wire);
+
+    // 3. Render Track A Live Clipped Pupils & Eyelids
+    renderTrackAEyes(hiCtx, view, headXf, pose);
+
+    // 4. Low-Res Pixel Snap + Sel-Out Shader
+    applySelOutAndSnap(state.targetRes);
+
+    // 5. Composite onto Stage with Ground Contact Shadow (re-projected cleanly on floor!)
+    targetStageCtx.clearRect(0, 0, sw, sh);
+    const dispScale = Math.max(1, Math.floor((sh * 0.84) / outBuf.height));
+    const dw = outBuf.width * dispScale;
+    const dh = outBuf.height * dispScale;
+    const dx = Math.round((sw - dw) * 0.5);
+    const dy = Math.round((sh - dh) * 0.52);
+
+    // Dynamic ground shadow anchored on the floor (never glued to lifted shoes!)
+    const footGroundY = dy + Math.round(((oy + BASE_H) / hiBuf.height) * dh);
+    const shadowStretch = 1.0 + Math.abs(Math.sin(pose.phase)) * (state.anim.includes('walk') || state.anim === 'run_panic' ? 0.16 : 0.03);
+    targetStageCtx.save();
+    targetStageCtx.fillStyle = 'rgba(8, 10, 18, 0.55)';
+    targetStageCtx.beginPath();
+    targetStageCtx.ellipse(sw * 0.5, footGroundY + 4, (view.baseW * 0.40) * (dw / hiBuf.width) * shadowStretch, 9, 0, 0, Math.PI * 2);
+    targetStageCtx.fill();
+    targetStageCtx.restore();
+
+    targetStageCtx.save();
+    targetStageCtx.imageSmoothingEnabled = false;
+    if (state.flipX) {
+      targetStageCtx.translate(sw, 0);
+      targetStageCtx.scale(-1, 1);
+    }
+    targetStageCtx.drawImage(outBuf, dx, dy, dw, dh);
+
+    // Optional Mesh Wireframe & Bone/Seam Overlay
+    const hiToStage = (hx, hy) => [dx + (hx / hiBuf.width) * dw, dy + (hy / hiBuf.height) * dh];
+    if (wire && drawGuides) {
+      targetStageCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      targetStageCtx.lineWidth = 1;
+      targetStageCtx.beginPath();
+      for (const [x0, y0, x1, y1, x2, y2] of wire) {
+        const [sx0, sy0] = hiToStage(x0, y0);
+        const [sx1, sy1] = hiToStage(x1, y1);
+        const [sx2, sy2] = hiToStage(x2, y2);
+        targetStageCtx.moveTo(sx0, sy0);
+        targetStageCtx.lineTo(sx1, sy1);
+        targetStageCtx.lineTo(sx2, sy2);
+        targetStageCtx.closePath();
+      }
+      targetStageCtx.stroke();
+    }
+
+    if (state.showSeam && drawGuides) {
+      const [skL, skY] = hiToStage(ox, oy + view.skirtY);
+      const [skR] = hiToStage(ox + view.baseW, oy + view.skirtY);
+      targetStageCtx.strokeStyle = '#f43f5e';
+      targetStageCtx.lineWidth = 2;
+      targetStageCtx.setLineDash([5, 4]);
+      targetStageCtx.beginPath();
+      targetStageCtx.moveTo(skL, skY);
+      targetStageCtx.lineTo(skR, skY);
+      targetStageCtx.stroke();
+      targetStageCtx.setLineDash([]);
+
+      for (const [px, py, col] of [
+        [headXf.defNeckX, headXf.defNeckY, '#38bdf8'],
+        [ox + view.hipNearX, oy + view.skirtY + 2, '#10b981'],
+        [ox + view.hipFarX, oy + view.skirtY + 2, '#f59e0b']
+      ]) {
+        const [jx, jy] = hiToStage(px, py);
+        targetStageCtx.fillStyle = col;
+        targetStageCtx.beginPath();
+        targetStageCtx.arc(jx, jy, 5, 0, Math.PI * 2);
+        targetStageCtx.fill();
+      }
+    }
+    targetStageCtx.restore();
+
+    // Update Track A Face Cut-in PIP
+    if (drawGuides) {
+      pipCtx.clearRect(0, 0, pipCanvas.width, pipCanvas.height);
+      pipCtx.imageSmoothingEnabled = false;
+      const cropScale = outBuf.height / hiBuf.height;
+      const fx = Math.max(0, (ox + view.baseW * 0.14) * cropScale);
+      const fy = Math.max(0, (oy + 4) * cropScale);
+      const fw = Math.min(outBuf.width - fx, view.baseW * 0.72 * cropScale);
+      const fh = Math.min(outBuf.height - fy, BASE_H * 0.34 * cropScale);
+      pipCtx.drawImage(outBuf, fx, fy, fw, fh, 0, 0, pipCanvas.width, pipCanvas.height);
+
+      document.getElementById('hudViewInfo').innerHTML =
+        `현재 활성 뷰: <b>View ${view.index + 1} · ${view.label}</b> ${state.autoSwitchView ? '(모션 연동)' : '(수동 고정)'}`;
+    }
+  }
+
+  // =========================================================================
+  // BUILT-IN DUAL-VIEW PROCEDURAL TURNAROUND SHEET (RURI FRONT + 3/4 SIDE)
+  // =========================================================================
+  function generateBuiltInDualViewSheet() {
+    const c = document.createElement('canvas');
+    c.width = 760;
+    c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fef5eb';
+    g.fillRect(0, 0, c.width, c.height);
+
+    const drawCurator = (cx, is34) => {
+      const sh = is34 ? 10 : 0;
+      // Floor contact shadow (to verify automatic shadow stripping!)
+      g.fillStyle = '#e7cfc0';
+      g.beginPath(); g.ellipse(cx + sh * 0.4, 492, 82, 9, 0, 0, Math.PI * 2); g.fill();
+
+      // Voluminous silver-cream curly back hair
+      g.fillStyle = '#ddd5c7';
+      g.strokeStyle = '#6c5c54';
+      g.lineWidth = 2.5;
+      for (const [dx, dy, rx, ry] of [
+        [-58, 155, 36, 54], [58, 155, 36, 54], [-72, 200, 30, 38], [70, 200, 28, 38],
+        [-45, 118, 48, 48], [45, 118, 48, 48], [0, 145, 72, 74]
+      ]) {
+        g.beginPath(); g.ellipse(cx + dx * (is34 ? 0.92 : 1), dy, rx, ry, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      }
+
+      // Legs & ribbed socks + fluffy yellow slippers
+      const legOffsets = is34 ? [[-14, 0, '#f7d3ba'], [20, -3, '#ecc3a8']] : [[-24, 0, '#f7d3ba'], [24, 0, '#f7d3ba']];
+      legOffsets.forEach(([lx, ly, skinCol], idx) => {
+        const x = cx + lx;
+        // Bare knee
+        g.fillStyle = skinCol; g.strokeStyle = '#6a5046';
+        g.beginPath(); g.roundRect(x - 15, 345 + ly, 30, 56, 8); g.fill(); g.stroke();
+        // Cream ribbed knee-sock
+        g.fillStyle = idx === 1 && is34 ? '#efe0d0' : '#fbf0e4';
+        g.beginPath(); g.roundRect(x - 16, 392 + ly, 32, 76, 8); g.fill(); g.stroke();
+        // Fluffy yellow slipper
+        g.fillStyle = idx === 1 && is34 ? '#eec67e' : '#fcd892';
+        g.beginPath();
+        g.ellipse(x + (is34 ? 12 : 0), 474 + ly, is34 ? 32 : 25, 17, 0, 0, Math.PI * 2);
+        g.fill(); g.stroke();
+      });
+
+      // Navy-purple pleated dress skirt (ends cleanly around Y=366 -> ~72.5%)
+      g.fillStyle = '#6f5d73'; g.strokeStyle = '#433548';
+      g.beginPath();
+      g.moveTo(cx - 56, 220); g.lineTo(cx + 58, 220);
+      g.lineTo(cx + 76, 366); g.lineTo(cx - 74, 366);
+      g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = '#edd8c4'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(cx - 71, 355); g.lineTo(cx + 73, 355); g.stroke();
+      g.lineWidth = 2.5;
+
+      // Oversized cream cable-knit cardigan sides
+      g.fillStyle = '#f8e6d3'; g.strokeStyle = '#7a6254';
+      g.beginPath(); g.roundRect(cx - 76, 152, 54, 198, 22); g.fill(); g.stroke();
+      g.beginPath(); g.roundRect(cx + 24, 152, 54, 198, 22); g.fill(); g.stroke();
+
+      // Ammonite green badge
+      g.fillStyle = '#4f7a63'; g.beginPath(); g.arc(cx + 28 + sh * 0.4, 186, 13, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#e7a955'; g.beginPath(); g.arc(cx + 28 + sh * 0.4, 186, 8, 0, Math.PI * 2); g.fill();
+
+      // Bone pillow + crossed cardigan sleeves hugging in front
+      g.fillStyle = '#faead9'; g.strokeStyle = '#7a6254';
+      g.beginPath();
+      g.roundRect(cx - 92 + sh * 0.3, 212, 186, 56, 26);
+      g.fill(); g.stroke();
+      // Crossed sleeves & cute hands
+      g.fillStyle = '#f6e1cb';
+      g.beginPath(); g.ellipse(cx - 24 + sh * 0.4, 218, 36, 22, 0.45, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.beginPath(); g.ellipse(cx + 24 + sh * 0.4, 218, 36, 22, -0.45, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#fdd9c1';
+      g.beginPath(); g.arc(cx + sh * 0.5, 248, 14, 0, Math.PI * 2); g.fill(); g.stroke();
+
+      // Head & sleepy face
+      const fx = cx + sh;
+      g.fillStyle = '#ffe2cc'; g.strokeStyle = '#6e5349';
+      g.beginPath(); g.ellipse(fx, 114, 46, 42, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+
+      // Sclera + Purple Irises (allows Track A auto-detection!)
+      const eyeLX = is34 ? fx - 8 : fx - 19;
+      const eyeRX = is34 ? fx + 23 : fx + 19;
+      const eyeRW = is34 ? 7 : 11;
+      for (const [ex, ew] of [[eyeLX, 11], [eyeRX, eyeRW]]) {
+        g.fillStyle = '#f7f2f4';
+        g.beginPath(); g.ellipse(ex, 116, ew + 3, 7, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#9c78b8';
+        g.beginPath(); g.ellipse(ex, 116, ew, 6, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#533942'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(ex - ew - 3, 113); g.quadraticCurveTo(ex, 109, ex + ew + 3, 114); g.stroke();
+      }
+      g.lineWidth = 2.5;
+      // Sleepy small mouth
+      g.fillStyle = '#d98274';
+      g.beginPath(); g.ellipse(fx + (is34 ? 6 : 0), 134, 4, 6, 0, 0, Math.PI * 2); g.fill();
+
+      // Silver bangs
+      g.fillStyle = '#e5ded0'; g.strokeStyle = '#6c5c54';
+      g.beginPath();
+      g.arc(fx, 102, 48, Math.PI * 1.05, Math.PI * 1.95);
+      g.lineTo(fx + 32, 112); g.lineTo(fx + 14, 98); g.lineTo(fx, 114); g.lineTo(fx - 16, 98); g.lineTo(fx - 36, 112);
+      g.closePath(); g.fill(); g.stroke();
+
+      // Lavender sleep mask
+      g.fillStyle = '#d9b8d4'; g.strokeStyle = '#6a5168';
+      g.beginPath(); g.roundRect(fx - 36, 56, 72, 28, 14); g.fill(); g.stroke();
+
+      // Golden spiral ammonite horns
+      g.fillStyle = '#eab063'; g.strokeStyle = '#6e4926';
+      g.beginPath(); g.arc(fx - 54, 82, 24, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.beginPath(); g.arc(fx + 52, 82, 23, 0, Math.PI * 2); g.fill(); g.stroke();
+
+      // Ahoge
+      g.strokeStyle = '#6c5c54'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(fx, 55); g.quadraticCurveTo(fx + 8, 22, fx + 26, 36); g.stroke();
+    };
+
+    drawCurator(200, false); // View 1: FRONT
+    drawCurator(555, true);  // View 2: 3/4 RIGHT
+    return c;
+  }
+
+  function rebuildViewChips() {
+    const list = document.getElementById('viewList');
+    list.innerHTML = '';
+    document.getElementById('viewCountBadge').textContent = `${state.views.length} Views`;
+    state.views.forEach((v, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'view-chip' + (i === state.selectedViewIdx ? ' active' : '');
+      btn.textContent = `View ${i + 1}: ${v.label}`;
+      btn.onclick = () => {
+        state.selectedViewIdx = i;
+        state.autoSwitchView = false;
+        document.getElementById('btnAutoView').classList.remove('active');
+        document.getElementById('btnAutoView').textContent = '🔄 멀티뷰 자동전환: OFF';
+        rebuildViewChips();
+      };
+      list.appendChild(btn);
+    });
+  }
+
+  function loadFromSource(imgOrCanvas) {
+    imgElRef = imgOrCanvas;
+    state.views = parseImageSheet(imgOrCanvas, state.skirtOffset);
+    state.selectedViewIdx = 0;
+    rebuildViewChips();
+  }
+
+  // =========================================================================
+  // UI EVENTS & EXPORT
+  // =========================================================================
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  dropzone.onclick = () => fileInput.click();
+  dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add('dragover'); };
+  dropzone.ondragleave = () => dropzone.classList.remove('dragover');
+  dropzone.ondrop = (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  };
+  fileInput.onchange = (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); };
+
+  function handleFile(file) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => loadFromSource(img);
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById('btnLoadDemo').onclick = () => loadFromSource(generateBuiltInDualViewSheet());
+
+  document.getElementById('btnAutoView').onclick = (e) => {
+    state.autoSwitchView = !state.autoSwitchView;
+    e.currentTarget.classList.toggle('active', state.autoSwitchView);
+    e.currentTarget.textContent = `🔄 멀티뷰 자동전환: ${state.autoSwitchView ? 'ON' : 'OFF'}`;
+  };
+  document.getElementById('btnFlipDir').onclick = (e) => {
+    state.flipX = !state.flipX;
+    e.currentTarget.textContent = state.flipX ? '↔ 방향: 좌(◀)' : '↔ 방향: 우(▶)';
+  };
+  document.getElementById('btnSelOut').onclick = (e) => {
+    state.selOut = !state.selOut;
+    e.currentTarget.classList.toggle('active', state.selOut);
+    e.currentTarget.textContent = `🎨 색선(Sel-Out): ${state.selOut ? 'ON' : 'OFF'}`;
+  };
+  document.getElementById('btnEyeMask').onclick = (e) => {
+    state.eyeMaskOn = !state.eyeMaskOn;
+    e.currentTarget.classList.toggle('active', state.eyeMaskOn);
+    e.currentTarget.textContent = `👁️ 눈동자 마스크: ${state.eyeMaskOn ? 'ON' : 'OFF'}`;
+  };
+  document.getElementById('btnShowMesh').onclick = (e) => {
+    state.showMesh = !state.showMesh;
+    e.currentTarget.classList.toggle('active', state.showMesh);
+    e.currentTarget.textContent = `🕸️ 메시 보기: ${state.showMesh ? 'ON' : 'OFF'}`;
+  };
+  document.getElementById('btnShowSeam').onclick = (e) => {
+    state.showSeam = !state.showSeam;
+    e.currentTarget.classList.toggle('active', state.showSeam);
+    e.currentTarget.textContent = `🦴 본/분할선: ${state.showSeam ? 'ON' : 'OFF'}`;
+  };
+  document.getElementById('selRes').onchange = (e) => { state.targetRes = parseInt(e.target.value, 10); };
+  document.getElementById('selFps').onchange = (e) => { state.stepFps = parseInt(e.target.value, 10); };
+
+  document.querySelectorAll('.anim-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.anim-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.anim = btn.dataset.anim;
+      const title = btn.querySelector('span').textContent;
+      document.getElementById('hudAnimInfo').innerHTML = `모션: <b>${title}</b> · 머리카락 분리 0% 연속 메시`;
+    };
+  });
+
+  document.getElementById('rngSkirtOffset').onchange = (e) => {
+    state.skirtOffset = parseInt(e.target.value, 10);
+    if (imgElRef) loadFromSource(imgElRef);
+  };
+  document.getElementById('rngExplode').oninput = (e) => { state.explode = parseInt(e.target.value, 10); };
+  document.getElementById('rngStress').oninput = (e) => { state.stress = parseInt(e.target.value, 10); };
+  document.getElementById('rngSpring').oninput = (e) => { state.springGain = parseInt(e.target.value, 10) / 100; };
+  document.getElementById('rngPillow').oninput = (e) => { state.pillowGain = parseInt(e.target.value, 10) / 100; };
+  document.getElementById('rngEyelid').oninput = (e) => { state.eyelidBase = parseInt(e.target.value, 10) / 100; };
+
+  const stageWrap = document.getElementById('stageWrap');
+  stageWrap.onmousemove = (e) => {
+    const r = stageWrap.getBoundingClientRect();
+    state.mouseX = (e.clientX - r.left) / r.width;
+    state.mouseY = (e.clientY - r.top) / r.height;
+    state.mouseInside = true;
+  };
+  stageWrap.onmouseleave = () => { state.mouseInside = false; };
+
+  // Export 8-Frame Sprite Sheet PNG
+  document.getElementById('btnExportSheet').onclick = () => {
+    const frames = 8;
+    const sheet = document.createElement('canvas');
+    const fw = 180, fh = 200;
+    sheet.width = fw * frames;
+    sheet.height = fh;
+    const sCtx = sheet.getContext('2d');
+    const cycleDur = state.anim === 'idle' ? (Math.PI * 2 / 2.4) : (Math.PI * 2 / 7.2);
+    for (let i = 0; i < frames; i++) {
+      const fCanvas = document.createElement('canvas');
+      fCanvas.width = fw; fCanvas.height = fh;
+      renderSceneAtTime((i / frames) * cycleDur, 0.016, fCanvas.getContext('2d'), fw, fh, false);
+      sCtx.drawImage(fCanvas, i * fw, 0);
+    }
+    const a = document.createElement('a');
+    a.download = `pixel_rig_v5_${state.anim}_8f.png`;
+    a.href = sheet.toDataURL('image/png');
+    a.click();
+  };
+
+  // Export Rig Metadata JSON
+  document.getElementById('btnExportJson').onclick = () => {
+    const meta = {
+      studioVersion: '5.0-seamless-bbw-multiview',
+      targetPixelHeight: state.targetRes,
+      stepFps: state.stepFps,
+      views: state.views.map(v => ({
+        index: v.index,
+        viewType: v.viewType,
+        baseW: v.baseW,
+        baseH: v.baseH,
+        skirtSeamY: v.skirtY,
+        hipNearX: Math.round(v.hipNearX * 10) / 10,
+        hipFarX: Math.round(v.hipFarX * 10) / 10,
+        eyes: v.eyes
+      }))
+    };
+    const blob = new Blob([JSON.stringify(meta, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.download = 'pixel_rig_v5_multiview.json';
+    a.href = URL.createObjectURL(blob);
+    a.click();
+  };
+
+  // Init & Main Loop
+  loadFromSource(generateBuiltInDualViewSheet());
+  let lastT = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    renderSceneAtTime(now / 1000, dt, stageCtx, stageCanvas.width, stageCanvas.height, true);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
