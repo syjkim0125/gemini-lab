@@ -345,6 +345,10 @@
         <input type="range" id="rngSpring" min="0" max="200" value="100" />
       </div>
       <div class="row">
+        <label for="rngBounce">🏀 탄력 (눌림·늘어남)</label>
+        <input type="range" id="rngBounce" min="0" max="200" value="100" />
+      </div>
+      <div class="row">
         <label for="selMood">🎭 기분 (걸음걸이·자세)</label>
         <select id="selMood"></select>
       </div>
@@ -381,7 +385,7 @@
   const pipCanvas = el('pipCanvas'), pipCtx = pipCanvas.getContext('2d');
   const BASE_BPM = 82; // BPM at the default stress slider value: idle plays at its own speed there
 
-  const state = { mode: 'rig', compareOriginal: false, flipX: false, selOut: false, showMesh: false, showBones: false, editJoints: false, targetRes: 0, stepFps: 60, explode: 0, stress: 18, spring: 1 };
+  const state = { mode: 'rig', compareOriginal: false, flipX: false, selOut: false, showMesh: false, showBones: false, editJoints: false, targetRes: 0, stepFps: 60, explode: 0, stress: 18, spring: 1, bounce: 1 };
   const view = { w: 760, h: 600, dpr: 1 }; // stage size in CSS pixels
 
   function loadImage(src) {
@@ -542,7 +546,7 @@
 
   function rigParams() {
     const step = state.stepFps < 60 ? Math.floor(rigs.t * state.stepFps + 1e-6) / state.stepFps : rigs.t;
-    const P = rigs.cur.params(rigs.motion, step, { spring: state.spring });
+    const P = rigs.cur.params(rigs.motion, step, { spring: state.spring, bounce: state.bounce });
     return rigs.fadeFrom && rigs.fade < 1 ? Rig.blend(rigs.fadeFrom, P, rigs.fade * rigs.fade * (3 - 2 * rigs.fade)) : P;
   }
 
@@ -746,7 +750,7 @@
       anims[name] = [];
       for (let i = 0; i < n; i++) { anims[name].push(cols.length); cols.push([name, i / n * rig.loop(name)]); }
     }
-    const pose = ([m, t]) => visible(rig.pose(rig.params(m, t, { spring: state.spring })));
+    const pose = ([m, t]) => visible(rig.pose(rig.params(m, t, { spring: state.spring, bounce: state.bounce })));
     if (!box) { // measure first, then draw
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (const c of cols) for (const m of pose(c)) for (const i of m.tris) {
@@ -1101,6 +1105,7 @@
   el('rngExplode').oninput = (e) => { state.explode = parseInt(e.target.value, 10); };
   el('rngStress').oninput = (e) => { state.stress = parseInt(e.target.value, 10); };
   el('rngSpring').oninput = (e) => { state.spring = parseInt(e.target.value, 10) / 100; };
+  el('rngBounce').oninput = (e) => { state.bounce = parseInt(e.target.value, 10) / 100; };
   el('rngRigSpeed').oninput = (e) => { rigs.speed = parseInt(e.target.value, 10) / 100; el('rigSpeedLabel').textContent = `${e.target.value}%`; };
   for (const [id, m] of Object.entries(MOODS)) el('selMood').add(new Option(m.label, id));
   el('selMood').onchange = (e) => {

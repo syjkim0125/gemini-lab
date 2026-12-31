@@ -46,6 +46,8 @@
     angry: { label: '화남', cycle: 0.76, stride: 1.1, lift: 1.3, arm: 1.4, bob: 0.004, lean: 4, head: 4, elbow: 22 }
   };
 
+  const SQUASH = 1.6; // how much the body gives, per body height of hip bounce: a run about 5%, a calm walk under 2%
+
   const MOTIONS = {
     stand: { label: '🧍 기본 자세', hint: '뼈대 기준 자세', loop: 1 },
     idle: { label: '😌 대기', hint: '호흡 · 꼬리 · 머리카락', loop: 3.2 },
@@ -151,7 +153,7 @@
 
     /** Pose parameters for one motion. Everything is a plain number so two poses can be cross-faded. */
     params(motion, t, o = {}) {
-      const H = this.height, P = { root: [0, 0], hips: 0, chest: 0, head: 0, chestY: 0, headY: 0, eyes: 0, arms: {}, legs: {}, chains: {}, wings: {}, wind: 0 };
+      const H = this.height, P = { root: [0, 0], hips: 0, chest: 0, head: 0, chestY: 0, headY: 0, squash: 0, eyes: 0, arms: {}, legs: {}, chains: {}, wings: {}, wind: 0 };
       const spring = o.spring ?? 1, g = this.gaits[motion];
       const loop = this.loop(motion), w = TAU * t / loop, ph = t / loop;
       const armTo = (arm, fromVertical, elbow) => {
@@ -177,8 +179,9 @@
           const [u, f] = armTo(a, -g.armSwing * DEG * s + side(a) * 5 * DEG, (g.elbow + g.elbowSwing * Math.cos(TAU * late - 0.5)) * DEG);
           P.arms[a.id] = [u, f, g.twist * H * s];
         }
+        P.squash = SQUASH * (o.bounce ?? 1) * this.bob(hips, ph - 0.02) / H; // pressed down as the hips sink, just after them; stretched in the air
         P.wind = motion === 'run' ? 1 : 0.35;
-        this.legless(P, motion, w);
+        this.legless(P, motion, w, o.bounce ?? 1);
       } else {
         const breath = 0.5 - 0.5 * Math.cos(w);
         P.chestY = -0.007 * H * breath;
@@ -226,11 +229,12 @@
     }
 
     /** Ghosts, slimes, fish: no legs, so the body itself travels. */
-    legless(P, motion, w) {
+    legless(P, motion, w, bounce) {
       if (this.legs.length) return;
       const k = motion === 'run' ? 1.8 : 1;
       P.root = [0, -0.02 * this.height * k * (1 + Math.sin(w))];
       P.hips = 3 * DEG * k * Math.sin(w + 1);
+      P.squash = -0.04 * k * bounce * Math.sin(w - 0.25); // flat at the bottom of the hop
     }
 
     static blend(A, B, t) {
@@ -406,13 +410,29 @@
       return [back * 0.85, front * 0.85];
     }
 
+    /** Squash and stretch as a map of the picture. Nothing at or below the hips moves, so planted feet stay planted; the head gives half as much, to keep the face. */
+    squash(q, W) {
+      if (!q) return null;
+      const legs = this.legs.map(l => { const b = this.bone[l.bones[0]]; return this.pointAt(b.parent, b.a[0], b.a[1]); }), mean = (i) => legs.reduce((s, p) => s + p[i], 0) / legs.length;
+      const neck = W.head ? W.head.at : [this.width / 2, 0], free = !legs.length; // no legs: the whole body gives, from its lowest point
+      const px = free ? neck[0] : mean(0), py = free ? this.data.ground + W.hips.at[1] - this.bone.hips.a[1] : mean(1);
+      const T = Math.max(1, py - neck[1]), soft = free ? 1 : 0.5, wide = q / (1 - q), R = 0.25 * this.height;
+      return (x, y) => {
+        const u = py - y;
+        if (u <= 0) return [x, y];
+        const cx = mix(px, neck[0], clamp(u / T, 0, 1)), k = smooth(u / (0.35 * T)) * mix(1, soft, smooth((u - 0.6 * T) / (0.5 * T)));
+        return [x + clamp(x - cx, -R, R) * wide * k, y + q * (Math.min(u, T) + soft * Math.max(0, u - T))];
+      };
+    }
+
     /** Deform every part for a pose and return the draw list, back to front. */
     pose(P, explode = 0) {
       const W = this.solve(P);
       this.world = W;
-      const n = this.meshes.length;
-      this.meshes.forEach((m, i) => {
+      const give = this.give = this.squash(P.squash, W);
+      this.meshes.forEach((m) => {
         this.deform(m, W, P);
+        if (give) for (let k = 0; k < m.pos.length; k += 2) [m.pos[k], m.pos[k + 1]] = give(m.pos[k], m.pos[k + 1]);
         m.hidden = m.part.show === 'eyes' ? P.eyes < 0.5 : false;
         if (explode) {
           const [x, y, w, h] = m.part.rect, dx = (x + w / 2 - this.width / 2) * explode, dy = (y + h / 2 - this.height / 2) * explode * 0.7;
@@ -424,7 +444,8 @@
 
     /** Bone lines for the overlay, in world pixels. */
     lines() {
-      return this.bones.map(b => ({ id: b.id, a: this.world[b.id].at, b: this.pointAt(b.id, b.b[0], b.b[1]) }));
+      const at = (p) => this.give ? this.give(p[0], p[1]) : p;
+      return this.bones.map(b => ({ id: b.id, a: at(this.world[b.id].at), b: at(this.pointAt(b.id, b.b[0], b.b[1])) }));
     }
   }
 
