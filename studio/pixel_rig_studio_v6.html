@@ -240,7 +240,7 @@
   <div class="toolbar">
     <button id="btnCompare" title="왼쪽에 원화, 오른쪽에 결과를 나란히 비교" aria-pressed="false">🔍 원본 비교</button>
     <button data-only="rig" id="btnFlipDir" title="좌/우 방향 반전">↔ 방향: 우(▶)</button>
-    <button data-only="rig" id="btnSelOut" title="이미 선화가 있는 일러스트는 OFF 권장, 저해상도 도트에서만 ON" aria-pressed="false">🎨 외곽 색선</button>
+    <button data-only="rig" id="btnSelOut" title="가장자리 픽셀을 안쪽 색보다 짙게 칠합니다 (도트 화질에서만)" aria-pressed="false">🎨 외곽 색선</button>
     <button data-only="rig" id="btnShowMesh" title="파츠가 어떤 그물로 휘는지 보기" aria-pressed="false">🕸️ 메시</button>
     <button data-only="rig" id="btnShowBones" title="뼈대와 관절 보기" aria-pressed="false">🦴 뼈대</button>
     <button data-only="rig" id="btnEditJoints" title="기본 자세에서 관절을 끌어 옮기기" aria-pressed="false">✏️ 관절 편집</button>
@@ -459,9 +459,10 @@
   // =========================================================================
   const painter = new Painter();
   const work = document.createElement('canvas'), workCtx = work.getContext('2d', { willReadFrequently: true });
+  const bigCanvas = document.createElement('canvas'), bigCtx = bigCanvas.getContext('2d', { willReadFrequently: true });
   const rigs = {
     cur: null, name: '', source: null, motion: 'idle', t: 0, playing: true, speed: 1,
-    fadeFrom: null, fade: 1, hidden: new Set(), palette: {}, drag: null, screen: null
+    fadeFrom: null, fade: 1, hidden: new Set(), palette: {}, near: {}, drag: null, screen: null
   };
 
   function rigMessage(text, isError) {
@@ -475,7 +476,7 @@
     const source = bundle.source ? await loadImage(bundle.source) : null;
     if (turn !== opening) return;
     painter.use(rig);
-    Object.assign(rigs, { cur: rig, original: bundle.rig, name: bundle.rig.name, source, fadeFrom: null, fade: 1, palette: {}, drag: null, t: 0 });
+    Object.assign(rigs, { cur: rig, original: bundle.rig, name: bundle.rig.name, source, fadeFrom: null, fade: 1, palette: {}, near: {}, drag: null, t: 0 });
     rigs.hidden.clear();
     el('selMood').value = rig.mood;
     const d = bundle.rig, plan = { biped: '두 발', quadruped: '네 발', floating: '떠다님' }[d.plan] || d.plan;
@@ -487,7 +488,7 @@
       const b = document.createElement('button');
       b.textContent = p.id;
       b.className = 'active';
-      b.onclick = () => { b.classList.toggle('active'); rigs.hidden[b.classList.contains('active') ? 'delete' : 'add'](p.id); rigs.palette = {}; };
+      b.onclick = () => { b.classList.toggle('active'); rigs.hidden[b.classList.contains('active') ? 'delete' : 'add'](p.id); rigs.palette = {}; rigs.near = {}; };
       el('partList').appendChild(b);
     }
     document.querySelectorAll('#rigList button').forEach(b => b.classList.toggle('active', b.dataset.rig === d.name));
@@ -554,26 +555,30 @@
 
   /** Draw the posed rig as pixel art: `res` pixels tall, hard edges, a fixed palette per character. */
   function pixelate(rig, meshes, box, res) {
-    const k = res / rig.height, w = Math.round(box[2] * k), h = Math.round(box[3] * k), over = 4;
+    const k = res / rig.height, w = Math.round(box[2] * k), h = Math.round(box[3] * k), over = res > 128 ? 4 : 6;
     const big = painter.draw(meshes, box, w * over, h * over);
     work.width = w; work.height = h;
     workCtx.imageSmoothingEnabled = true;
     workCtx.imageSmoothingQuality = 'high';
     workCtx.drawImage(big, 0, 0, w, h);
     const img = workCtx.getImageData(0, 0, w, h), D = img.data;
-    const pal = rigs.palette[res] || (rigs.palette[res] = makePalette(D, 32)), seen = new Map();
-    for (let i = 0; i < D.length; i += 4) {
+    const pal = rigs.palette[res] || (rigs.palette[res] = makePalette(D, 32));
+    // Each pixel takes the color that covers most of it. An average turns eyes and thin lines to mud.
+    bigCanvas.width = w * over; bigCanvas.height = h * over;
+    bigCtx.drawImage(big, 0, 0, w * over, h * over);
+    const S = bigCtx.getImageData(0, 0, w * over, h * over).data, votes = new Uint16Array(pal.length);
+    const near = rigs.near[res] || (rigs.near[res] = new Int16Array(1 << 18).fill(-1));
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
       if (D[i + 3] < 120) { D[i] = D[i + 1] = D[i + 2] = D[i + 3] = 0; continue; }
-      const key = (D[i] >> 2) << 12 | (D[i + 1] >> 2) << 6 | D[i + 2] >> 2;
-      let c = seen.get(key);
-      if (!c) {
-        let best = Infinity;
-        for (const p of pal) {
-          const r = p[0] - D[i], g = p[1] - D[i + 1], b = p[2] - D[i + 2], e = 3 * r * r + 5 * g * g + 2 * b * b;
-          if (e < best) { best = e; c = p; }
-        }
-        seen.set(key, c);
+      votes.fill(0);
+      let top = -1;
+      for (let v = 0; v < over; v++) for (let u = 0, j = ((y * over + v) * w + x) * over * 4; u < over; u++, j += 4) {
+        if (S[j + 3] < 128) continue;
+        const n = nearest(S[j], S[j + 1], S[j + 2], pal, near);
+        votes[n]++;
+        if (top < 0 || votes[n] > votes[top]) top = n;
       }
+      const c = pal[top < 0 ? nearest(D[i], D[i + 1], D[i + 2], pal, near) : top];
       D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255;
     }
     if (state.selOut) outline(D, w, h);
@@ -581,14 +586,24 @@
     return work;
   }
 
+  function nearest(r, g, b, pal, cache) {
+    const key = (r >> 2) << 12 | (g >> 2) << 6 | b >> 2;
+    if (cache[key] < 0) {
+      let best = Infinity;
+      pal.forEach((p, n) => { const e = 3 * (p[0] - r) ** 2 + 5 * (p[1] - g) ** 2 + 2 * (p[2] - b) ** 2; if (e < best) { best = e; cache[key] = n; } });
+    }
+    return cache[key];
+  }
+
+  /** Repaint the edge pixels in a darker shade of the pixel just inside them: the character keeps its size. */
   function outline(D, w, h) {
-    const src = D.slice();
-    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-      const i = (y * w + x) * 4;
-      if (src[i + 3]) continue;
-      let r = 0, g = 0, b = 0, n = 0;
-      for (const j of [i - 4, i + 4, i - w * 4, i + w * 4]) if (src[j + 3]) { r += src[j]; g += src[j + 1]; b += src[j + 2]; n++; }
-      if (n) { D[i] = r / n * 0.44 + 16; D[i + 1] = g / n * 0.36 + 10; D[i + 2] = b / n * 0.38 + 12; D[i + 3] = 255; }
+    const src = D.slice(), solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && src[(y * w + x) * 4 + 3];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!solid(x, y)) continue;
+      const out = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([u, v]) => !solid(x + u, y + v));
+      if (!out) continue;
+      const i = (y * w + x) * 4, j = solid(x - out[0], y - out[1]) ? ((y - out[1]) * w + x - out[0]) * 4 : i;
+      D[i] = src[j] * 0.5; D[i + 1] = src[j + 1] * 0.42; D[i + 2] = src[j + 2] * 0.48;
     }
   }
 
