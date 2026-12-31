@@ -17,17 +17,17 @@ gemini-lab/
 │       ├── 01_game_design_deep_research_raw.md        # [리서치 원본 1] 장르 불문 게임 재미 설계 통합 가이드 (10회 반복)
 │       └── 02_pixel_rigging_deep_research_raw.md      # [리서치 원본 2] 원화·도트 변환·2D 스켈레탈 리깅 통합 가이드 (10회 반복)
 └── studio/
-    ├── pixel_rig_studio_v4.html                       # 차세대 Pixel Rig Studio v4 (단일 파일 웹 스튜디오)
+    ├── pixel_rig_studio_v5.html                       # 차세대 Pixel Rig Studio v5 (단일 파일 웹 스튜디오)
     └── assets/
         └── sleepy_ammonite_curator_sheet.png          # 다중 포즈(정면 + 3/4 측면) 3.5등신 테스트 원화 시트
 ```
 
 ## 🚀 빠른 실행 (GitHub Pages / 로컬)
 
-- **GitHub Pages 배포 시:** `Settings → Pages → Deploy from a branch (main / root)` 설정 후 배포 URL 접속 시 `index.html` 런처에서 **`Pixel Rig Studio v4`**와 리서치 문서를 바로 열람할 수 있습니다.
-- **로컬 실행:** 별도 빌드 도구 없이 `studio/pixel_rig_studio_v4.html`을 브라우저에서 바로 열면 작동합니다.
+- **GitHub Pages 배포 시:** `Settings → Pages → Deploy from a branch (main / root)` 설정 후 배포 URL 접속 시 `index.html` 런처에서 **`Pixel Rig Studio v5`**와 리서치 문서를 바로 열람할 수 있습니다.
+- **로컬 실행:** 별도 빌드 도구 없이 `studio/pixel_rig_studio_v5.html`을 브라우저에서 바로 열면 작동합니다.
 
-## ✨ Pixel Rig Studio v4 핵심 업그레이드
+## ✨ Pixel Rig Studio v5 핵심 업그레이드
 
 1. **Stage 1 다중 포즈 시트 자동 파서:** 한 장에 여러 캐릭터(정면·3/4 측면 등)가 담긴 원화 시트를 업로드하면 외곽 Flood-Fill 배경 제거 및 수직 투영 히스토그램 골짜기 검출로 각 뷰를 자동 분리·선택합니다.
 2. **Stage 2 등신대 해부학 관절 & 팔 길이 완벽 교정:** 3.5등신 SD(팔 전체 길이 `41.7%H`, 가랑이 `64.3%H`, 내부 어깨폭 `0.85×`) 및 4.3등신 미소녀(`36.5%H`) 규격과 **Gate 1 관절 피벗 클릭 보정**을 지원합니다.
