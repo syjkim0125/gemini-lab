@@ -26,9 +26,143 @@
    "bg": "#FF00FF"
   }
  },
- "joints": {},
- "chains": [],
- "wings": [],
+ "joints": {
+  "hips": [
+   545,
+   560
+  ],
+  "chest": [
+   545,
+   440
+  ],
+  "neck": [
+   540,
+   290
+  ],
+  "head": [
+   545,
+   80
+  ],
+  "shoulder_near": [
+   450,
+   360
+  ],
+  "elbow_near": [
+   400,
+   465
+  ],
+  "wrist_near": [
+   372,
+   565
+  ],
+  "hip_near": [
+   498,
+   615
+  ],
+  "knee_near": [
+   455,
+   745
+  ],
+  "ankle_near": [
+   442,
+   875
+  ],
+  "heel_near": [
+   412,
+   990
+  ],
+  "toe_near": [
+   490,
+   1003
+  ],
+  "shoulder_far": [
+   632,
+   360
+  ],
+  "elbow_far": [
+   668,
+   465
+  ],
+  "wrist_far": [
+   698,
+   560
+  ],
+  "hip_far": [
+   576,
+   615
+  ],
+  "knee_far": [
+   565,
+   745
+  ],
+  "ankle_far": [
+   563,
+   870
+  ],
+  "heel_far": [
+   540,
+   978
+  ],
+  "toe_far": [
+   652,
+   988
+  ]
+ },
+ "chains": [
+  {
+   "id": "tail",
+   "kind": "tail",
+   "parent": "hips",
+   "points": [
+    [
+     470,
+     590
+    ],
+    [
+     430,
+     640
+    ],
+    [
+     370,
+     675
+    ],
+    [
+     295,
+     680
+    ]
+   ]
+  }
+ ],
+ "wings": [
+  {
+   "id": "wing_far",
+   "points": [
+    [
+     640,
+     400
+    ],
+    [
+     770,
+     580
+    ]
+   ],
+   "side": -1
+  },
+  {
+   "id": "wing_near",
+   "points": [
+    [
+     425,
+     390
+    ],
+    [
+     225,
+     600
+    ]
+   ],
+   "side": 1
+  }
+ ],
  "parts": [
   {
    "id": "wing_far",
@@ -36,7 +170,9 @@
     "wing_far_0"
    ],
    "draw": "the right wing membrane in the picture, whole, with its root",
-   "from": {}
+   "from": {
+    "n": 2
+   }
   },
   {
    "id": "wing_near",
@@ -44,7 +180,9 @@
     "wing_near_0"
    ],
    "draw": "the left wing membrane in the picture, whole, with its root",
-   "from": {}
+   "from": {
+    "n": 1
+   }
   },
   {
    "id": "tail",
@@ -54,7 +192,9 @@
     "tail_2"
    ],
    "draw": "the thin lizard tail, whole, with its root",
-   "from": {}
+   "from": {
+    "n": 3
+   }
   },
   {
    "id": "arm_far",
@@ -63,7 +203,10 @@
     "farm_far"
    ],
    "draw": "the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: teal parka sleeve, cream cuff and hand",
-   "from": {}
+   "from": {
+    "n": 10
+   },
+   "own": "sheet"
   },
   {
    "id": "leg_far",
@@ -73,7 +216,9 @@
     "foot_far"
    ],
    "draw": "the right leg in the picture, whole, straight, from the hip down: its own leg of the green shorts, dark tights and brown boot",
-   "from": {}
+   "from": {
+    "n": 6
+   }
   },
   {
    "id": "leg_near",
@@ -83,7 +228,9 @@
     "foot_near"
    ],
    "draw": "the left leg in the picture, whole, straight, from the hip down: its own leg of the green shorts, dark tights and brown boot",
-   "from": {}
+   "from": {
+    "n": 5
+   }
   },
   {
    "id": "torso",
@@ -95,7 +242,9 @@
    "mode": "skirt",
    "from_y": 0.62,
    "follow": 0.35,
-   "from": {}
+   "from": {
+    "n": 7
+   }
   },
   {
    "id": "head",
@@ -103,7 +252,9 @@
     "head"
    ],
    "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, and the crest horn; it ends at the chin with no neck",
-   "from": {}
+   "from": {
+    "n": 8
+   }
   },
   {
    "id": "eyes_closed",
@@ -112,7 +263,15 @@
    ],
    "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
    "show": "eyes",
-   "from": {}
+   "from": {
+    "n": 9
+   },
+   "box": [
+    492,
+    175,
+    605,
+    218
+   ]
   },
   {
    "id": "arm_near",
@@ -121,7 +280,9 @@
     "farm_near"
    ],
    "draw": "the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: teal parka sleeve, cream cuff and hand",
-   "from": {}
+   "from": {
+    "n": 4
+   }
   }
  ]
 }

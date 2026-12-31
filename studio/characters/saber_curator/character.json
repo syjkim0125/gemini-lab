@@ -26,8 +26,132 @@
    "bg": "#FF00FF"
   }
  },
- "joints": {},
- "chains": [],
+ "joints": {
+  "hips": [
+   530,
+   580
+  ],
+  "chest": [
+   528,
+   440
+  ],
+  "neck": [
+   525,
+   265
+  ],
+  "head": [
+   525,
+   60
+  ],
+  "shoulder_near": [
+   425,
+   330
+  ],
+  "elbow_near": [
+   375,
+   455
+  ],
+  "wrist_near": [
+   340,
+   550
+  ],
+  "shoulder_far": [
+   625,
+   335
+  ],
+  "elbow_far": [
+   665,
+   455
+  ],
+  "wrist_far": [
+   690,
+   550
+  ],
+  "hip_near": [
+   475,
+   640
+  ],
+  "knee_near": [
+   470,
+   735
+  ],
+  "ankle_near": [
+   460,
+   885
+  ],
+  "heel_near": [
+   430,
+   995
+  ],
+  "toe_near": [
+   518,
+   1003
+  ],
+  "hip_far": [
+   560,
+   640
+  ],
+  "knee_far": [
+   560,
+   735
+  ],
+  "ankle_far": [
+   555,
+   880
+  ],
+  "heel_far": [
+   530,
+   988
+  ],
+  "toe_far": [
+   627,
+   995
+  ]
+ },
+ "chains": [
+  {
+   "id": "tail",
+   "kind": "tail",
+   "parent": "hips",
+   "points": [
+    [
+     430,
+     640
+    ],
+    [
+     305,
+     705
+    ],
+    [
+     215,
+     650
+    ],
+    [
+     240,
+     565
+    ]
+   ]
+  },
+  {
+   "id": "braid",
+   "kind": "hair",
+   "parent": "head",
+   "points": [
+    [
+     592,
+     245
+    ],
+    [
+     620,
+     335
+    ],
+    [
+     637,
+     435
+    ]
+   ]
+  }
+ ],
  "wings": [],
  "parts": [
   {
@@ -38,7 +162,139 @@
     "tail_2"
    ],
    "draw": "the striped tail, whole, with its root",
-   "from": {}
+   "from": {
+    "n": 1
+   }
+  },
+  {
+   "id": "coat_back",
+   "bones": [
+    "hips"
+   ],
+   "mode": "skirt",
+   "follow": 0.6,
+   "cut": [
+    [
+     [
+      374,
+      660
+     ],
+     [
+      430,
+      664
+     ],
+     [
+      478,
+      668
+     ],
+     [
+      625,
+      668
+     ],
+     [
+      664,
+      646
+     ],
+     [
+      640,
+      668
+     ],
+     [
+      600,
+      681
+     ],
+     [
+      560,
+      687
+     ],
+     [
+      500,
+      688
+     ],
+     [
+      420,
+      684
+     ]
+    ]
+   ],
+   "minus": [
+    [
+     [
+      424,
+      640
+     ],
+     [
+      506,
+      640
+     ],
+     [
+      506,
+      700
+     ],
+     [
+      424,
+      700
+     ]
+    ],
+    [
+     [
+      524,
+      640
+     ],
+     [
+      608,
+      640
+     ],
+     [
+      597,
+      700
+     ],
+     [
+      530,
+      700
+     ]
+    ]
+   ],
+   "fill": [
+    [
+     [
+      395,
+      600
+     ],
+     [
+      640,
+      600
+     ],
+     [
+      655,
+      645
+     ],
+     [
+      638,
+      667
+     ],
+     [
+      600,
+      680
+     ],
+     [
+      560,
+      686
+     ],
+     [
+      500,
+      687
+     ],
+     [
+      420,
+      683
+     ],
+     [
+      380,
+      668
+     ]
+    ]
+   ]
   },
   {
    "id": "arm_far",
@@ -47,7 +303,9 @@
     "farm_far"
    ],
    "draw": "the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: green coat sleeve, turned-up cream cuff and hand",
-   "from": {}
+   "from": {
+    "n": 10
+   }
   },
   {
    "id": "leg_far",
@@ -57,7 +315,9 @@
     "foot_far"
    ],
    "draw": "the right leg in the picture, whole, straight, from the hip down: bare thigh and knee, striped knee sock and brown boot",
-   "from": {}
+   "from": {
+    "n": 4
+   }
   },
   {
    "id": "leg_near",
@@ -67,7 +327,84 @@
     "foot_near"
    ],
    "draw": "the left leg in the picture, whole, straight, from the hip down: bare thigh and knee, striped knee sock and brown boot",
-   "from": {}
+   "from": {
+    "n": 3
+   }
+  },
+  {
+   "id": "shorts",
+   "bones": [
+    "hips"
+   ],
+   "mode": "skirt",
+   "cut": [
+    [
+     [
+      424,
+      634
+     ],
+     [
+      560,
+      638
+     ],
+     [
+      610,
+      628
+     ],
+     [
+      607,
+      668
+     ],
+     [
+      526,
+      668
+     ],
+     [
+      517,
+      655
+     ],
+     [
+      511,
+      671
+     ],
+     [
+      424,
+      669
+     ]
+    ]
+   ],
+   "fill": [
+    [
+     [
+      432,
+      560
+     ],
+     [
+      602,
+      560
+     ],
+     [
+      604,
+      664
+     ],
+     [
+      528,
+      664
+     ],
+     [
+      518,
+      650
+     ],
+     [
+      508,
+      667
+     ],
+     [
+      430,
+      665
+     ]
+    ]
+   ]
   },
   {
    "id": "skirt",
@@ -76,7 +413,38 @@
    ],
    "draw": "the brown pleated skirt with the belt and keys alone, complete",
    "mode": "skirt",
-   "from": {}
+   "from": {
+    "n": 5
+   },
+   "own": "base",
+   "minus": [
+    [
+     [
+      400,
+      641
+     ],
+     [
+      480,
+      642
+     ],
+     [
+      560,
+      640
+     ],
+     [
+      625,
+      627
+     ],
+     [
+      660,
+      730
+     ],
+     [
+      400,
+      730
+     ]
+    ]
+   ]
   },
   {
    "id": "torso",
@@ -88,7 +456,29 @@
    "mode": "skirt",
    "from_y": 0.5,
    "follow": 0.6,
-   "from": {}
+   "from": {
+    "n": 6
+   },
+   "minus": [
+    [
+     [
+      501,
+      505
+     ],
+     [
+      591,
+      505
+     ],
+     [
+      627,
+      672
+     ],
+     [
+      480,
+      672
+     ]
+    ]
+   ]
   },
   {
    "id": "head",
@@ -96,7 +486,9 @@
     "head"
    ],
    "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, and both tiger ears; without the long braid; it ends at the chin with no neck",
-   "from": {}
+   "from": {
+    "n": 7
+   }
   },
   {
    "id": "eyes_closed",
@@ -105,7 +497,15 @@
    ],
    "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
    "show": "eyes",
-   "from": {}
+   "from": {
+    "n": 8
+   },
+   "box": [
+    470,
+    162,
+    594,
+    202
+   ]
   },
   {
    "id": "braid",
@@ -114,7 +514,9 @@
     "braid_1"
    ],
    "draw": "the braid with its bow, whole",
-   "from": {}
+   "from": {
+    "n": 9
+   }
   },
   {
    "id": "arm_near",
@@ -123,7 +525,9 @@
     "farm_near"
    ],
    "draw": "the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: green coat sleeve, turned-up cream cuff and hand",
-   "from": {}
+   "from": {
+    "n": 2
+   }
   }
  ]
 }

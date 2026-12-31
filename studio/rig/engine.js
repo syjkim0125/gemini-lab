@@ -382,7 +382,7 @@
     /** Bend by interpolating the angle around the joint: keeps the limb's thickness where matrix blending would pinch it. */
     deform(mesh, W, P) {
       const { verts, pos, skin, bones, part } = mesh, n = skin.length;
-      const pull = part.mode === 'skirt' ? this.skirtPull(part, W) : null;
+      const pull = part.mode === 'skirt' ? this.skirtPull(mesh, W) : null;
       for (let i = 0; i < n; i++) {
         const x = verts[i * 2], y = verts[i * 2 + 1], [j, w] = skin[i];
         let X, Y;
@@ -396,25 +396,47 @@
           X = jx + r[0]; Y = jy + r[1];
         }
         if (pull) {
-          const [rx, ry, rw, rh] = part.rect, t = Math.pow(clamp((y - ry - rh * (part.from ?? 0)) / (rh * (1 - (part.from ?? 0))), 0, 1), 1.25);
-          const dx = mix(pull[0], pull[1], smooth((x - rx) / rw)) * t * (part.follow ?? 1);
+          const [rx, ry, rw, rh] = part.rect, u = clamp((y - ry - rh * (part.from ?? 0)) / (rh * (1 - (part.from ?? 0))), 0, 1), s = smooth((x - rx) / rw);
+          const [back, front] = pull, t = mix(Math.pow(u, back.curve), Math.pow(u, front.curve), s);
+          const dx = mix(back.by * Math.pow(u, back.curve), front.by * Math.pow(u, front.curve), s) * (part.follow ?? 1);
           X += dx; Y -= Math.abs(dx) * 0.18 * t;
         }
         pos[i * 2] = X; pos[i * 2 + 1] = Y;
       }
     }
 
-    /** A skirt or coat hem is pushed out by whichever thigh reaches furthest forward and furthest back. */
-    skirtPull(part, W) {
-      const hem = part.rect[1] + part.rect[3];
-      let back = 0, front = 0;
+    /** A skirt or coat hem is pushed out by whichever thigh reaches furthest forward and furthest back. A knee lifted
+     * higher than the hem would come out at the side, so there the cloth swells earlier, just enough to lie over it. */
+    skirtPull(mesh, W) {
+      const { part, bones } = mesh, [, top, , tall] = part.rect, hem = top + tall, from = top + tall * (part.from ?? 0), root = bones[0], q0 = W[root.id];
+      if (!mesh.edge) { // left and right edge of the painted cloth at rest, in 12 rows
+        const D = Rig.pixels(mesh.image), [x, , w] = part.rect, [u, v] = part.uv;
+        mesh.edge = Array.from({ length: 13 }, (_, k) => {
+          const e = [Infinity, -Infinity], j = Math.min(tall - 1, Math.round(k / 12 * tall));
+          for (let i = 0; i < w; i++) if (D.data[((v + j) * D.width + u + i) * 4 + 3] > 128) { e[0] = Math.min(e[0], x + i); e[1] = Math.max(e[1], x + i); }
+          return e;
+        });
+      }
+      const out = [{ by: 0, curve: 1.25 }, { by: 0, curve: 1.25 }], thick = 0.03 * this.height;
       for (const leg of this.legs) {
         const th = this.bone[leg.bones[0]], sh = this.bone[leg.bones[1]], b = th.b[1] >= hem ? th : sh;
         const k = clamp((hem - b.a[1]) / ((b.b[1] - b.a[1]) || 1), 0, 1), px = mix(b.a[0], b.b[0], k), py = mix(b.a[1], b.b[1], k);
-        const q = this.pointAt(b.id, px, py), d = q[0] - px;
-        back = Math.min(back, d); front = Math.max(front, d);
+        const d = (this.pointAt(b.id, px, py)[0] - px) * 0.85;
+        out[0].by = Math.min(out[0].by, d); out[1].by = Math.max(out[1].by, d);
       }
-      return [back * 0.85, front * 0.85];
+      for (const leg of this.legs) {
+        const knee = W[leg.bones[1]].at, r = rot(knee[0] - q0.at[0], knee[1] - q0.at[1], -q0.turn), x = root.a[0] + r[0], y = root.a[1] + r[1];
+        const u = clamp((y - from) / (hem - from), 0, 1), e = mesh.edge[clamp(Math.round((y - top) / tall * 12), 0, 12)];
+        if (u < 0.08 || u >= 1 || !Number.isFinite(e[0])) continue;
+        [[0, x - thick - e[0]], [1, x + thick - e[1]]].forEach(([i, need]) => {
+          const o = out[i], sign = i ? 1 : -1;
+          if (need * sign <= 0) return;
+          const most = need / Math.sqrt(u); // the steepest swell that still looks like cloth
+          if (Math.abs(o.by) < Math.abs(most)) o.by = most;
+          o.curve = Math.min(o.curve, clamp(Math.log(need / o.by) / Math.log(u), 0.5, 1.25));
+        });
+      }
+      return out;
     }
 
     /** Squash and stretch as a map of the picture. Nothing at or below the hips moves, so planted feet stay planted; the head gives half as much, to keep the face. */

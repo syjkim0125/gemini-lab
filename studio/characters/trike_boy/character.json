@@ -23,8 +23,113 @@
    "bg": "#00FF00"
   }
  },
- "joints": {},
- "chains": [],
+ "joints": {
+  "hips": [
+   522,
+   630
+  ],
+  "chest": [
+   525,
+   510
+  ],
+  "neck": [
+   530,
+   350
+  ],
+  "head": [
+   535,
+   110
+  ],
+  "shoulder_near": [
+   430,
+   440
+  ],
+  "elbow_near": [
+   365,
+   535
+  ],
+  "wrist_near": [
+   360,
+   620
+  ],
+  "hip_near": [
+   462,
+   665
+  ],
+  "knee_near": [
+   442,
+   765
+  ],
+  "ankle_near": [
+   430,
+   870
+  ],
+  "heel_near": [
+   365,
+   985
+  ],
+  "toe_near": [
+   470,
+   995
+  ],
+  "shoulder_far": [
+   618,
+   440
+  ],
+  "elbow_far": [
+   670,
+   535
+  ],
+  "wrist_far": [
+   678,
+   620
+  ],
+  "hip_far": [
+   580,
+   665
+  ],
+  "knee_far": [
+   585,
+   765
+  ],
+  "ankle_far": [
+   592,
+   870
+  ],
+  "heel_far": [
+   540,
+   975
+  ],
+  "toe_far": [
+   690,
+   992
+  ]
+ },
+ "chains": [
+  {
+   "id": "tail",
+   "kind": "tail",
+   "parent": "hips",
+   "points": [
+    [
+     440,
+     625
+    ],
+    [
+     345,
+     635
+    ],
+    [
+     265,
+     655
+    ],
+    [
+     213,
+     692
+    ]
+   ]
+  }
+ ],
  "wings": [],
  "parts": [
   {
@@ -35,7 +140,9 @@
     "tail_2"
    ],
    "draw": "the dinosaur tail, whole, with its root",
-   "from": {}
+   "from": {
+    "n": 1
+   }
   },
   {
    "id": "arm_far",
@@ -44,7 +151,9 @@
     "farm_far"
    ],
    "draw": "the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: purple hoodie sleeve, cuff and hand",
-   "from": {}
+   "from": {
+    "n": 8
+   }
   },
   {
    "id": "leg_far",
@@ -54,7 +163,9 @@
     "foot_far"
    ],
    "draw": "the right leg in the picture, whole, straight, from the hip down: its own leg of the cargo shorts, bare knee, yellow sock and sneaker",
-   "from": {}
+   "from": {
+    "n": 4
+   }
   },
   {
    "id": "leg_near",
@@ -64,7 +175,9 @@
     "foot_near"
    ],
    "draw": "the left leg in the picture, whole, straight, from the hip down: its own leg of the cargo shorts, bare knee, yellow sock and sneaker",
-   "from": {}
+   "from": {
+    "n": 3
+   }
   },
   {
    "id": "torso",
@@ -73,7 +186,49 @@
     "chest"
    ],
    "draw": "the torso with the neck: the hoodie body with hood, strings, pocket, badge and the headphones around the neck, no arms, no head, no legs",
-   "from": {}
+   "from": {
+    "n": 5
+   },
+   "minus": [
+    [
+     [
+      380,
+      606
+     ],
+     [
+      410,
+      614
+     ],
+     [
+      450,
+      624
+     ],
+     [
+      500,
+      628
+     ],
+     [
+      560,
+      624
+     ],
+     [
+      610,
+      614
+     ],
+     [
+      645,
+      602
+     ],
+     [
+      660,
+      760
+     ],
+     [
+      380,
+      760
+     ]
+    ]
+   ]
   },
   {
    "id": "head",
@@ -81,7 +236,9 @@
     "head"
    ],
    "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, all three horns and the complete frill behind it; it ends at the chin with no neck",
-   "from": {}
+   "from": {
+    "n": 6
+   }
   },
   {
    "id": "eyes_closed",
@@ -90,7 +247,15 @@
    ],
    "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
    "show": "eyes",
-   "from": {}
+   "from": {
+    "n": 7
+   },
+   "box": [
+    475,
+    205,
+    618,
+    282
+   ]
   },
   {
    "id": "arm_near",
@@ -99,7 +264,9 @@
     "farm_near"
    ],
    "draw": "the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: purple hoodie sleeve, cuff and hand",
-   "from": {}
+   "from": {
+    "n": 2
+   }
   }
  ]
 }

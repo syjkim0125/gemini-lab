@@ -3,3 +3,6 @@ studio/characters/**/*.png
 studio/assets/rigs/
 studio/assets/sprites/*_art.js
 __pycache__/
+# Written by rig_character.py build
+studio/characters/*/rig.json
+studio/characters/*/report.json

@@ -168,9 +168,14 @@
   }
 
   /** Can this rig wear the other one's clothes? Same body plan, same bones. */
-  function fits(rig, donor) {
-    return rig.data.plan === donor.data.plan && donor.meshes.some(m => TOP.test(m.bones[0].id) || BOTTOM.test(m.bones[0].id))
-      && donor.bones.filter(b => TOP.test(b.id) || BOTTOM.test(b.id)).every(b => rig.bone[b.id]);
+  // Clothes fit when both characters have the same limbs in that slot: a top whose arms are drawn as one piece with a
+  // doll would otherwise leave the wearer with four arms.
+  function fits(rig, donor, slot) {
+    if (rig.data.plan !== donor.data.plan) return false;
+    return [TOP, BOTTOM].filter(k => !slot || k === (slot === 'top' ? TOP : BOTTOM)).every(k => {
+      const ids = r => r.bones.filter(b => k.test(b.id)).map(b => b.id).sort().join();
+      return ids(rig) === ids(donor) && donor.meshes.some(m => k.test(m.bones[0].id));
+    });
   }
 
   function wearClothes(rig, donor, which) {

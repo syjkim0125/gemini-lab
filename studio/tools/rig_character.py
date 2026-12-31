@@ -62,6 +62,11 @@ def cut_background(im, bg=None, islands=True, tol=52):
         idx = np.arange(1, n + 1)
         size, mean = ndi.sum(np.ones_like(dist), lab, idx), ndi.mean(dist, lab, idx)
         out |= np.isin(lab, idx[(size > 40) & (mean < tol * 0.35)])
+    hi, lo = bg > 160, bg < 100
+    keyed = hi.any() and lo.any() and (hi | lo).all()
+    excess = lambda c: c[..., hi].min(-1) - c[..., lo].max(-1)  # how much of the key color is in a pixel
+    if islands and keyed:  # inside a curl the key color is a little off: go by its hue, which nothing the character wears has
+        out |= excess(rgb) > 110
     fg = ndi.binary_opening(~out, iterations=1)
     lab, n = ndi.label(fg)
     if n:
@@ -83,11 +88,23 @@ def cut_background(im, bg=None, islands=True, tol=52):
     col = np.where(keep[..., None] | core[..., None], rgb, np.clip(un, 0, 255))
     # a saturated key color reflects into pale edges: clamp it there
     rim = ndi.binary_dilation(~fg, iterations=6) & fg
-    hi, lo = bg > 160, bg < 100
-    if hi.any() and lo.any() and (hi | lo).all():
+    if keyed:
+        share = np.where(band, np.clip(excess(rgb) / excess(bg), 0, 0.95), 0)  # how much of an edge pixel is background
+        alpha = np.minimum(alpha, 1 - share)
+        mixed = band & (share > 0.04)
+        for c in np.nonzero(lo)[0]:
+            col[..., c] = np.where(mixed, ((rgb[..., c] - bg[c] * share) / (1 - share)).clip(0, 255), col[..., c])
+        rim |= fg & (excess(col) > 50)
         cap = col[..., lo].max(-1) if hi.sum() == 1 else col[..., lo].mean(-1) + 40
         for c in np.nonzero(hi)[0]:
             col[..., c] = np.where(rim & (col[..., hi].min(-1) > cap), np.minimum(col[..., c], cap), col[..., c])
+        # the outermost pixels: an outline mixed with green turns olive, and taking out too much of it turns white hair pink.
+        # The other channels hardly hold any key color, so they tell how light the pixel is; the paint inside tells its hue.
+        skin = ndi.binary_dilation(~fg, iterations=2) & band | mixed
+        light = np.clip(col[..., lo].max(-1) / np.maximum(solid[..., lo].max(-1), 1), 0, 1.1)
+        for c in range(3):
+            want = solid[..., c] * light
+            col[..., c] = np.where(skin if hi[c] else mixed, np.clip(col[..., c], want - 14, want + 14).clip(0, 255), col[..., c])
     return np.dstack([col, alpha * 255]).round().astype(np.uint8)
 
 
@@ -255,6 +272,77 @@ def place(part, s, ang, cx, cy, W, H):
     return np.array(c.convert("RGBA"))
 
 
+def align(parts, layers, base):
+    """Bend every placed part a little so that its outline and lines fall on the base's (demons registration, coarse to
+    fine). The sheet draws a face or a sleeve at a slightly other angle, which no scale and position can match. The bend
+    is smooth, comes from where the part is visible, and carries on into its hidden areas."""
+    H, W = base.shape[:2]
+    draw = [i for i, p in enumerate(parts) if "from" in p and p.get("show") != "eyes" and p.get("own") != "sheet"]
+    if not draw:
+        return layers
+
+    def small(im, q):
+        im = Image.fromarray(im).convert("RGBa").resize((max(8, W // q), max(8, H // q)), Image.BOX)
+        return np.array(im).astype(np.float32) / 255
+
+    def bend(im, d, order=1):
+        gy, gx = np.mgrid[:im.shape[0], :im.shape[1]].astype(np.float32)
+        return np.dstack([ndi.map_coordinates(im[..., c], (gy + d[0], gx + d[1]), order=order, mode="constant") for c in range(im.shape[2])])
+
+    move, was = {i: None for i in draw}, None
+    for q, rounds in ((max(4, H // 128), 60), (max(2, H // 256), 50), (max(1, H // 512), 14)):
+        B = small(base, q)
+        L = [None if p.get("show") == "eyes" else small(im, q) for p, im in zip(parts, layers)]
+        h, w = B.shape[:2]
+        less = {i: 1 - np.array(Image.fromarray((polygon(p["minus"], W, H) * 255).astype(np.uint8)).resize((w, h), Image.BOX))[..., None] / np.float32(255)
+                for i, p in enumerate(parts) if i in draw and p.get("minus")}
+        for i in draw:
+            move[i] = np.zeros((2, h, w), np.float32) if was is None else np.stack([
+                np.array(Image.fromarray(m).resize((w, h), Image.BILINEAR)) * (h / was) for m in move[i]])
+        was, limit = h, 0.035 * h
+        box = {}
+        for i, im in enumerate(L):
+            if im is not None:
+                x0, y0, x1, y1 = bbox(im[..., 3] > 0.02, int(limit) + 12) or (0, 0, w, h)
+                box[i] = np.s_[y0:y1, x0:x1]
+        for _ in range(rounds):
+            stack, owner = np.zeros((h, w, 4), np.float32), np.full((h, w), -1)
+            for i, im in enumerate(L):
+                if im is None:
+                    continue
+                b = box[i]
+                im = bend(im[b], move[i][(slice(None), *b)]) if i in move else im[b]
+                if i in less:
+                    im = im * less[i][b]
+                stack[b] = im + stack[b] * (1 - im[..., 3:])
+                owner[b][im[..., 3] > 0.5] = i
+            diff = (B - stack) * (1, 1, 1, 1.4)
+            gy, gx = np.gradient(ndi.gaussian_filter(stack, (0.7, 0.7, 0)), axis=(0, 1))
+            low = (gy ** 2 + gx ** 2).sum(-1) + (diff ** 2).sum(-1) * 0.6 + 0.004
+            force = np.stack([(diff * gy).sum(-1), (diff * gx).sum(-1)]) / low
+            for i in draw:
+                b = box[i]
+                c = (slice(None), *b)
+                mask = ndi.binary_dilation(owner[b] == i, iterations=2).astype(np.float32)
+                if not mask.any():
+                    continue
+                share = ndi.gaussian_filter(mask, 4) + 0.03
+                step = np.stack([ndi.gaussian_filter(f * mask, 4) / share for f in force[c]])
+                move[i][c] = np.clip(np.stack([ndi.gaussian_filter(m, 1.3) for m in move[i][c] + step * 1.5]), -limit, limit)
+    out = list(layers)
+    for i, p in enumerate(parts):
+        k = i if i in move else next((j for j in draw if parts[j]["id"] == "head"), None) if p.get("show") == "eyes" and "from" in p and not p.get("place") else None
+        if k is None:
+            continue
+        d = np.stack([np.array(Image.fromarray(m).resize((W, H), Image.BICUBIC)) * (H / was) for m in move[k]])
+        im = layers[i].astype(np.float32)
+        a = im[..., 3:] / 255
+        im = bend(np.dstack([im[..., :3] * a, im[..., 3:]]), d)
+        a = im[..., 3:] / 255
+        out[i] = bleed(np.dstack([np.where(a > 0.01, im[..., :3] / np.maximum(a, 0.01), 0), im[..., 3:]]).clip(0, 255).round().astype(np.uint8))
+    return out
+
+
 def keep_original(parts, layers, base):
     """Where a sheet part is the visible one, use the base drawing's own pixels: a sheet draws each part smaller and a
     little differently. Its paint stays where the part was covered, and near other parts' edges, where the two drawings
@@ -275,12 +363,44 @@ def keep_original(parts, layers, base):
         inner = ndi.distance_transform_edt(mine)
         P = im[..., :3].astype(float)
         same = np.abs(np.dstack([ndi.gaussian_filter(P[..., c], 3) for c in range(3)]) - soft).mean(-1)
-        w = np.clip((inner - 3) / 6, 0, 1) * np.clip((62 - same) / 24, 0, 1)
+        w = np.clip((inner - 3) / 6, 0, 1) * np.clip((40 - same) / 16, 0, 1)
+        whole = p["id"] == "head" or any(b.startswith("foot_") for b in p["bones"])
+        if p.get("own", "base" if whole else "") == "base":  # a face or a shoe drawn twice must not be mixed: all of it from the base
+            w = np.clip((inner - 1) / 2, 0, 1)
         w = ndi.gaussian_filter(w, 1.2) * mine
         new = im.copy()
         new[..., :3] = (P * (1 - w[..., None]) + B * w[..., None]).round()
         out.append(new)
-    return out
+    return follow_outline(parts, out, base)
+
+
+def follow_outline(parts, layers, base):
+    """In the bind pose the outline is the base's own: no part reaches over empty background, and slivers of the figure
+    that no part covers go, with the base's pixels, to the part nearby whose color is closest."""
+    H, W = base.shape[:2]
+    reach = 0.03 * H
+    room = ndi.maximum_filter(base[..., 3], 3)
+    owner = np.full((H, W), -1)
+    for i, (p, im) in enumerate(zip(parts, layers)):
+        if "from" in p and p.get("own") != "sheet":
+            im[..., 3] = np.minimum(im[..., 3], room)
+        if p.get("show") != "eyes":
+            owner[im[..., 3] > 128] = i
+    free, best, near = (owner < 0) & (base[..., 3] > 8), np.full((H, W), np.inf), np.full((H, W), -1)
+    for i, im in enumerate(layers):
+        if not (owner == i).any():
+            continue
+        solid = (owner == i)[..., None] * im[..., :3].astype(float)
+        share = ndi.uniform_filter((owner == i).astype(float), 5)
+        mean = np.dstack([ndi.uniform_filter(solid[..., c], 5) for c in range(3)]) / np.maximum(share, 0.04)[..., None]
+        d, (y, x) = ndi.distance_transform_edt(owner != i, return_indices=True)
+        cost = np.where(free & (d <= reach), d * 12 + np.minimum(np.abs(mean[y, x] - base[..., :3]).mean(-1), 60), np.inf)
+        near, best = np.where(cost < best, i, near), np.minimum(cost, best)
+    for i, (p, im) in enumerate(zip(parts, layers)):
+        k = near == i
+        if "from" in p and p.get("own") != "sheet" and k.any():
+            im[k] = base[k]
+    return layers
 
 
 # ---------------------------------------------------------------- skeleton
@@ -438,7 +558,16 @@ def build(folder):
         for x, y in (b["a"], b["b"]):
             if not (-0.1 * W <= x <= 1.1 * W and -0.1 * H <= y <= 1.1 * H):
                 die(f"bone {b['id']} lies outside the {W}x{H} drawing: {x},{y}")
-    known = {b["id"] for b in bones}
+    known = {b["id"]: b for b in bones}
+
+    def around(p):
+        """Where to look for a part: at its own bones. A skirt hangs far below its bone, so it is searched everywhere."""
+        if p.get("at") or p.get("mode") == "skirt" or any(b not in known for b in p["bones"]):
+            return p.get("at"), p.get("reach", 110)
+        q = np.array([c for b in p["bones"] for c in (known[b]["a"], known[b]["b"])], float)
+        lo, hi = q.min(0), q.max(0)
+        return tuple((lo + hi) / 2), p.get("reach", max(0.05 * H, 0.12 * float((hi - lo).max())))
+
     sheets = load_sheets(folder, spec)
     layers, report, notes, placed = [], [], [], {}
     used = {(p["from"].get("sheet", next(iter(sheets), None)), n) for p in spec["parts"] if "from" in p for n in np.atleast_1d(p["from"].get("n", 0))}
@@ -454,7 +583,7 @@ def build(folder):
         guess = np.sqrt(1.35 * (base[..., 3] > 128).sum() / sum((s[..., 3] > 128).sum() for s in seen))
         span = np.geomspace(guess * 0.6, guess * 1.7, 19)
         for p in sorted((p for p in todo if p.get("show") != "eyes"), key=lambda p: -piece(sheets, p["from"]).size)[:4]:
-            r = fit(piece(sheets, p["from"]), base, span, [0], p.get("at"), p.get("reach", 130))
+            r = fit(piece(sheets, p["from"]), base, span, [0], *around(p))
             if r:
                 votes.append((r[1], max(r[0], 0.01)))
         votes.sort()
@@ -466,6 +595,27 @@ def build(folder):
         for b in p["bones"]:
             if b not in known:
                 die(f"part {p['id']}: unknown bone {b}")
+
+    def search(p, scale, span):
+        # an arm hangs at another angle on the sheet more often than not
+        turn, src = p.get("turn", [-12, -6, 0, 6, 12] if p["bones"][0].startswith("uarm_") else [0]), piece(sheets, p["from"])
+        r = fit(src, base, np.linspace(scale * (1 - span), scale * (1 + span), 9), turn, *around(p))
+        return r and (refine(src, base, *r[1:], (-4, -2, 0, 2, 4) if len(turn) > 1 else (0,)) or r)
+
+    found = {p["id"]: search(p, scale, p.get("spread", 0.14)) for p in todo if not p.get("place") and p.get("show") != "eyes"}
+    for p in todo:  # an arm half hidden by the body fits badly and comes out too small: give it the scale of the other arm
+        first = p["bones"][0]
+        limb = first.split("_")[0]
+        pair = [q for q in todo if q["bones"][0].split("_")[0] == limb]
+        if p["id"] not in found or limb not in ("uarm", "thigh") or len(pair) != 2:
+            continue
+        twin = pair[pair[0] is p]
+        if twin.get("place") or found.get(twin["id"]):
+            s, sure = (twin["place"][0], 9) if twin.get("place") else (found[twin["id"]][1], found[twin["id"]][0])
+            mine = found[p["id"]]
+            if not mine or (sure > mine[0] and abs(mine[1] / s - 1) > 0.06):
+                found[p["id"]] = search(p, s, 0.05) or mine
+    for p in spec["parts"]:
         row = {"id": p["id"]}
         if "from" in p:
             src = piece(sheets, p["from"])
@@ -476,24 +626,17 @@ def build(folder):
                 (s, ang, cx, cy), head = placed["head"]
                 score, s, ang, cx, cy = refine(src, head, s, ang, cx, cy, span=0.06) or (0, s, ang, cx, cy)
             else:
-                span = p.get("spread", 0.14)
-                turn = p.get("turn", [0])
-                r = fit(src, base, np.linspace(scale * (1 - span), scale * (1 + span), 9), turn, p.get("at"), p.get("reach", 110))
-                if not r:
+                if p["id"] not in found:
+                    found[p["id"]] = search(p, scale, p.get("spread", 0.14))
+                if not found.get(p["id"]):
                     die(f"part {p['id']}: no place found; give \"at\": [x, y] or \"place\": [scale, angle, x, y]")
-                score, s, ang, cx, cy = r
-                score, s, ang, cx, cy = refine(src, base, s, ang, cx, cy, (-4, -2, 0, 2, 4) if len(turn) > 1 else (0,)) or r
+                score, s, ang, cx, cy = found[p["id"]]
             im = place(src, s, ang, cx, cy, W, H)
             placed[p["id"]] = ((s, ang, cx, cy), im)
             if p.get("cut"):  # what the sheet left out, taken from the base
                 im = (over(im / 255.0, cut_part(p, base) / 255.0) * 255).round().astype(np.uint8)
-            if p.get("show") == "eyes":  # only the eyes change, or the whole head would shimmer at every blink
-                if p.get("box"):
-                    x0, y0, x1, y1 = p["box"]
-                    soft = ndi.gaussian_filter(polygon([[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], W, H), max(1.5, H / 400))
-                    im[..., 3] = (im[..., 3] * soft).round().astype(np.uint8)
-                else:
-                    notes.append(f"{p['id']}: give \"box\": [x0, y0, x1, y1] around both eyes on the base, or the whole head changes at every blink")
+            if p.get("show") == "eyes" and not p.get("box"):
+                notes.append(f"{p['id']}: give \"box\": [x0, y0, x1, y1] around both eyes on the base, or the whole head changes at every blink")
             row.update(placed=[round(float(v), 3) for v in (s, ang, cx, cy)], match=None if score is None else round(float(score), 2))
         else:
             im = cut_part(p, base)
@@ -513,6 +656,14 @@ def build(folder):
             hit = np.mean([on[y, x] if 0 <= y < H and 0 <= x < W else False for x, y in pts])
             if hit < 0.5:
                 notes.append(f"bone {b['id']} lies {1 - hit:.0%} outside part {p['id']}: wrong drawing number or joint")
+    layers = align(spec["parts"], layers, base)
+    for p, im in zip(spec["parts"], layers):  # shapes on the base: applied after the bend
+        if "from" in p and p.get("minus"):  # what the drawing has too much of, such as a neck under the chin
+            im[..., 3] = (im[..., 3] * (1 - polygon(p["minus"], W, H))).round().astype(np.uint8)
+        if p.get("show") == "eyes" and p.get("box"):  # only the eyes change, or the whole head would shimmer at every blink
+            x0, y0, x1, y1 = p["box"]
+            soft = ndi.gaussian_filter(polygon([[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], W, H), max(1.5, H / 400))
+            im[..., 3] = (im[..., 3] * soft).round().astype(np.uint8)
     layers = keep_original(spec["parts"], layers, base)
 
     # restack in the bind pose and compare with the base drawing

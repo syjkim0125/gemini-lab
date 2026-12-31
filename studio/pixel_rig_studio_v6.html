@@ -390,9 +390,11 @@
   </aside>
 </main>
 
-<script src="./rig/engine.js"></script>
-<script src="./rig/wardrobe.js"></script>
-<script src="./assets/rigs/index.js"></script>
+<script>
+  // Always the newest files: a browser keeps old copies, and a character built again would still show its old drawing.
+  const FRESH = '?' + Date.now();
+  for (const src of ['./rig/engine.js', './rig/wardrobe.js', './assets/rigs/index.js']) document.write(`<script src="${src}${FRESH}"><\/script>`);
+</script>
 <script>
 (() => {
   const { Rig, Painter, MOODS, MOTIONS } = window.RigEngine;
@@ -555,13 +557,13 @@
     if (!rig) return;
     try {
       if (name && !donors.has(name)) {
-        if (!(window.RIGS && window.RIGS[name])) await loadScript(`./assets/rigs/${name}.js`);
+        if (!(window.RIGS && window.RIGS[name])) await loadScript(`./assets/rigs/${name}.js${FRESH}`);
         const b = window.RIGS[name];
         donors.set(name, new Rig(structuredClone(b.rig), await loadImage(b.atlas)));
       }
       if (rigs.cur !== rig || select.value !== name) return; // something else was picked meanwhile
       const donor = name ? donors.get(name) : null;
-      if (donor && !Wardrobe.fits(rig, donor)) throw new Error('뼈대가 달라 입힐 수 없습니다.');
+      if (donor && !Wardrobe.fits(rig, donor, slot)) throw new Error(`${slot === 'top' ? '팔' : '다리'} 뼈대가 서로 달라 입힐 수 없습니다.`);
       rigs.look[slot] = donor;
     } catch (err) { select.value = ''; rigs.look[slot] = null; lookMessage(`옷을 갈아입히지 못했습니다: ${err.message}`); }
     dress();
@@ -592,7 +594,7 @@
   async function openRepoRig(name) {
     const turn = ++opening;
     try {
-      if (!(window.RIGS && window.RIGS[name])) await loadScript(`./assets/rigs/${name}.js`);
+      if (!(window.RIGS && window.RIGS[name])) await loadScript(`./assets/rigs/${name}.js${FRESH}`);
       await openRig(window.RIGS[name], turn);
     } catch (err) { rigMessage(`${name}을(를) 열지 못했습니다: ${err.message}`, true); }
   }

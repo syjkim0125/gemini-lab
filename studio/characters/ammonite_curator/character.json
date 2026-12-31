@@ -26,8 +26,85 @@
    "bg": "#00FF00"
   }
  },
- "joints": {},
- "chains": [],
+ "joints": {
+  "hips": [
+   520,
+   560
+  ],
+  "chest": [
+   522,
+   430
+  ],
+  "neck": [
+   515,
+   275
+  ],
+  "head": [
+   515,
+   75
+  ],
+  "hip_near": [
+   478,
+   660
+  ],
+  "knee_near": [
+   463,
+   770
+  ],
+  "ankle_near": [
+   452,
+   915
+  ],
+  "heel_near": [
+   425,
+   985
+  ],
+  "toe_near": [
+   535,
+   998
+  ],
+  "hip_far": [
+   545,
+   660
+  ],
+  "knee_far": [
+   543,
+   770
+  ],
+  "ankle_far": [
+   535,
+   910
+  ],
+  "heel_far": [
+   520,
+   975
+  ],
+  "toe_far": [
+   618,
+   990
+  ]
+ },
+ "chains": [
+  {
+   "id": "hair",
+   "kind": "hair",
+   "parent": "head",
+   "points": [
+    [
+     500,
+     170
+    ],
+    [
+     495,
+     300
+    ],
+    [
+     490,
+     430
+    ]
+   ]
+  }
+ ],
  "wings": [],
  "parts": [
   {
@@ -37,7 +114,9 @@
     "hair_1"
    ],
    "draw": "all of the long back hair as one piece, complete, including the area behind the head and body, without the face",
-   "from": {}
+   "from": {
+    "n": 1
+   }
   },
   {
    "id": "leg_far",
@@ -47,7 +126,9 @@
     "foot_far"
    ],
    "draw": "the right leg in the picture, whole, straight, from the hip down: bare thigh and knee, ribbed knee sock and yellow slipper",
-   "from": {}
+   "from": {
+    "n": 3
+   }
   },
   {
    "id": "leg_near",
@@ -57,7 +138,9 @@
     "foot_near"
    ],
    "draw": "the left leg in the picture, whole, straight, from the hip down: bare thigh and knee, ribbed knee sock and yellow slipper",
-   "from": {}
+   "from": {
+    "n": 2
+   }
   },
   {
    "id": "skirt",
@@ -66,7 +149,9 @@
    ],
    "draw": "the purple skirt alone, complete from the waist to the hem",
    "mode": "skirt",
-   "from": {}
+   "from": {
+    "n": 4
+   }
   },
   {
    "id": "torso",
@@ -78,7 +163,55 @@
    "mode": "skirt",
    "from_y": 0.6,
    "follow": 0.3,
-   "from": {}
+   "from": {
+    "n": 5
+   },
+   "minus": [
+    [
+     [
+      505,
+      520
+     ],
+     [
+      575,
+      520
+     ],
+     [
+      600,
+      665
+     ],
+     [
+      484,
+      665
+     ]
+    ],
+    [
+     [
+      390,
+      300
+     ],
+     [
+      442,
+      294
+     ],
+     [
+      425,
+      325
+     ],
+     [
+      415,
+      350
+     ],
+     [
+      411,
+      395
+     ],
+     [
+      390,
+      395
+     ]
+    ]
+   ]
   },
   {
    "id": "head",
@@ -86,7 +219,9 @@
     "head"
    ],
    "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, both ammonite horns and the sleep mask; without the long back hair; it ends at the chin with no neck",
-   "from": {}
+   "from": {
+    "n": 6
+   }
   },
   {
    "id": "eyes_closed",
@@ -95,7 +230,15 @@
    ],
    "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
    "show": "eyes",
-   "from": {}
+   "from": {
+    "n": 7
+   },
+   "box": [
+    472,
+    180,
+    595,
+    222
+   ]
   },
   {
    "id": "hug",
@@ -103,7 +246,37 @@
     "chest"
    ],
    "draw": "both arms in cardigan sleeves together with the bone pillow they hug, as one piece, from both shoulders to the hands",
-   "from": {}
+   "from": {
+    "n": 8
+   },
+   "minus": [
+    [
+     [
+      530,
+      280
+     ],
+     [
+      600,
+      285
+     ],
+     [
+      597,
+      366
+     ],
+     [
+      574,
+      386
+     ],
+     [
+      549,
+      372
+     ],
+     [
+      545,
+      325
+     ]
+    ]
+   ]
   }
  ],
  "arms": []

@@ -27,9 +27,181 @@
    "bg": "#00FF00"
   }
  },
- "joints": {},
- "chains": [],
- "wings": [],
+ "joints": {
+  "hips": [
+   530,
+   520
+  ],
+  "chest": [
+   533,
+   400
+  ],
+  "neck": [
+   533,
+   272
+  ],
+  "head": [
+   538,
+   90
+  ],
+  "shoulder_near": [
+   464,
+   325
+  ],
+  "elbow_near": [
+   428,
+   432
+  ],
+  "wrist_near": [
+   388,
+   545
+  ],
+  "shoulder_far": [
+   597,
+   325
+  ],
+  "elbow_far": [
+   632,
+   435
+  ],
+  "wrist_far": [
+   668,
+   540
+  ],
+  "hip_near": [
+   492,
+   600
+  ],
+  "knee_near": [
+   484,
+   763
+  ],
+  "ankle_near": [
+   480,
+   925
+  ],
+  "heel_near": [
+   462,
+   988
+  ],
+  "toe_near": [
+   512,
+   997
+  ],
+  "hip_far": [
+   560,
+   595
+  ],
+  "knee_far": [
+   561,
+   757
+  ],
+  "ankle_far": [
+   560,
+   918
+  ],
+  "heel_far": [
+   540,
+   968
+  ],
+  "toe_far": [
+   610,
+   988
+  ]
+ },
+ "chains": [
+  {
+   "id": "hair_near",
+   "kind": "hair",
+   "parent": "head",
+   "points": [
+    [
+     430,
+     165
+    ],
+    [
+     395,
+     290
+    ],
+    [
+     380,
+     425
+    ]
+   ]
+  },
+  {
+   "id": "hair_far",
+   "kind": "hair",
+   "parent": "head",
+   "points": [
+    [
+     620,
+     160
+    ],
+    [
+     640,
+     290
+    ],
+    [
+     655,
+     425
+    ]
+   ]
+  },
+  {
+   "id": "tail",
+   "kind": "tail",
+   "parent": "hips",
+   "points": [
+    [
+     470,
+     690
+    ],
+    [
+     330,
+     785
+    ],
+    [
+     212,
+     700
+    ],
+    [
+     250,
+     598
+    ]
+   ]
+  }
+ ],
+ "wings": [
+  {
+   "id": "wing_far",
+   "points": [
+    [
+     612,
+     360
+    ],
+    [
+     800,
+     370
+    ]
+   ],
+   "side": -1
+  },
+  {
+   "id": "wing_near",
+   "points": [
+    [
+     448,
+     362
+    ],
+    [
+     190,
+     370
+    ]
+   ],
+   "side": 1
+  }
+ ],
  "parts": [
   {
    "id": "wing_far",
@@ -37,7 +209,16 @@
     "wing_far_0"
    ],
    "draw": "the right bat wing in the picture, whole, with its root",
-   "from": {}
+   "from": {
+    "n": 2
+   },
+   "spread": 0.3,
+   "place": [
+    1.125,
+    0,
+    702,
+    356
+   ]
   },
   {
    "id": "wing_near",
@@ -45,16 +226,83 @@
     "wing_near_0"
    ],
    "draw": "the left bat wing in the picture, whole, with its root",
-   "from": {}
+   "from": {
+    "n": 1
+   },
+   "spread": 0.3
   },
   {
-   "id": "hair_back",
+   "id": "hair_far",
    "bones": [
-    "hair_0",
-    "hair_1"
+    "hair_far_0",
+    "hair_far_1"
+   ],
+   "from": {
+    "n": 3
+   },
+   "minus": [
+    [
+     [
+      0,
+      0
+     ],
+     [
+      530,
+      0
+     ],
+     [
+      530,
+      1024
+     ],
+     [
+      0,
+      1024
+     ]
+    ]
+   ],
+   "place": [
+    1.285,
+    0,
+    514,
+    265
+   ]
+  },
+  {
+   "id": "hair_near",
+   "bones": [
+    "hair_near_0",
+    "hair_near_1"
    ],
    "draw": "the two long twin tails of hair with their ribbons, each complete from the ribbon to the tip, the same distance apart as in the picture and joined at the top by the back of the hair, without the face",
-   "from": {}
+   "from": {
+    "n": 3
+   },
+   "minus": [
+    [
+     [
+      530,
+      0
+     ],
+     [
+      1024,
+      0
+     ],
+     [
+      1024,
+      1024
+     ],
+     [
+      530,
+      1024
+     ]
+    ]
+   ],
+   "place": [
+    1.285,
+    0,
+    514,
+    265
+   ]
   },
   {
    "id": "tail",
@@ -64,7 +312,10 @@
     "tail_2"
    ],
    "draw": "the dragon tail, whole, with its bow and its thick root",
-   "from": {}
+   "from": {
+    "n": 4
+   },
+   "spread": 0.3
   },
   {
    "id": "arm_far",
@@ -73,7 +324,16 @@
     "farm_far"
    ],
    "draw": "the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: white puffy sleeve and hand",
-   "from": {}
+   "from": {
+    "n": 12
+   },
+   "place": [
+    1.07,
+    0,
+    649,
+    448
+   ],
+   "own": "sheet"
   },
   {
    "id": "leg_far",
@@ -83,7 +343,15 @@
     "foot_far"
    ],
    "draw": "the right leg in the picture, whole, straight, from the hip down: bare thigh and knee, frilled sock and black shoe",
-   "from": {}
+   "from": {
+    "n": 7
+   },
+   "place": [
+    1.08,
+    0,
+    562,
+    785
+   ]
   },
   {
    "id": "leg_near",
@@ -93,7 +361,9 @@
     "foot_near"
    ],
    "draw": "the left leg in the picture, whole, straight, from the hip down: bare thigh and knee, frilled sock and black shoe",
-   "from": {}
+   "from": {
+    "n": 6
+   }
   },
   {
    "id": "skirt",
@@ -102,7 +372,10 @@
    ],
    "draw": "the long skirt alone, complete from the waistband to the hem",
    "mode": "skirt",
-   "from": {}
+   "from": {
+    "n": 8
+   },
+   "spread": 0.3
   },
   {
    "id": "torso",
@@ -111,7 +384,15 @@
     "chest"
    ],
    "draw": "the torso with the neck: vest with badge, blouse collar and body, no arms, no head, no skirt",
-   "from": {}
+   "from": {
+    "n": 9
+   },
+   "place": [
+    1.05,
+    0,
+    535,
+    373
+   ]
   },
   {
    "id": "head",
@@ -119,7 +400,45 @@
     "head"
    ],
    "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, both horns and the beret; without the long twin tails; it ends at the chin with no neck",
-   "from": {}
+   "from": {
+    "n": 10
+   },
+   "minus": [
+    [
+     [
+      506,
+      259
+     ],
+     [
+      518,
+      264.5
+     ],
+     [
+      532,
+      270
+     ],
+     [
+      545,
+      274
+     ],
+     [
+      556,
+      270
+     ],
+     [
+      572,
+      261
+     ],
+     [
+      574,
+      310
+     ],
+     [
+      506,
+      310
+     ]
+    ]
+   ]
   },
   {
    "id": "eyes_closed",
@@ -128,7 +447,15 @@
    ],
    "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
    "show": "eyes",
-   "from": {}
+   "from": {
+    "n": 11
+   },
+   "box": [
+    488,
+    176,
+    602,
+    228
+   ]
   },
   {
    "id": "arm_near",
@@ -137,7 +464,9 @@
     "farm_near"
    ],
    "draw": "the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: white puffy sleeve and hand",
-   "from": {}
+   "from": {
+    "n": 5
+   }
   }
  ]
 }

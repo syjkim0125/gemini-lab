@@ -23,8 +23,113 @@
    "bg": "#00FF00"
   }
  },
- "joints": {},
- "chains": [],
+ "joints": {
+  "hips": [
+   520,
+   560
+  ],
+  "chest": [
+   525,
+   430
+  ],
+  "neck": [
+   535,
+   250
+  ],
+  "head": [
+   535,
+   45
+  ],
+  "shoulder_near": [
+   442,
+   335
+  ],
+  "elbow_near": [
+   405,
+   450
+  ],
+  "wrist_near": [
+   378,
+   555
+  ],
+  "hip_near": [
+   478,
+   610
+  ],
+  "knee_near": [
+   440,
+   745
+  ],
+  "ankle_near": [
+   415,
+   885
+  ],
+  "heel_near": [
+   370,
+   985
+  ],
+  "toe_near": [
+   485,
+   998
+  ],
+  "shoulder_far": [
+   608,
+   335
+  ],
+  "elbow_far": [
+   648,
+   445
+  ],
+  "wrist_far": [
+   660,
+   550
+  ],
+  "hip_far": [
+   555,
+   610
+  ],
+  "knee_far": [
+   540,
+   745
+  ],
+  "ankle_far": [
+   545,
+   885
+  ],
+  "heel_far": [
+   505,
+   980
+  ],
+  "toe_far": [
+   640,
+   992
+  ]
+ },
+ "chains": [
+  {
+   "id": "tail",
+   "kind": "tail",
+   "parent": "hips",
+   "points": [
+    [
+     430,
+     585
+    ],
+    [
+     330,
+     545
+    ],
+    [
+     262,
+     450
+    ],
+    [
+     325,
+     385
+    ]
+   ]
+  }
+ ],
  "wings": [],
  "parts": [
   {
@@ -35,7 +140,9 @@
     "tail_2"
    ],
    "draw": "the fluffy tail, whole, with its root",
-   "from": {}
+   "from": {
+    "n": 1
+   }
   },
   {
    "id": "arm_far",
@@ -44,7 +151,9 @@
     "farm_far"
    ],
    "draw": "the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: cream hoodie sleeve, cuff and hand",
-   "from": {}
+   "from": {
+    "n": 8
+   }
   },
   {
    "id": "leg_far",
@@ -54,7 +163,9 @@
     "foot_far"
    ],
    "draw": "the right leg in the picture, whole, straight, from the hip down: its own leg of the teal shorts, dark tights and sneaker",
-   "from": {}
+   "from": {
+    "n": 4
+   }
   },
   {
    "id": "leg_near",
@@ -64,7 +175,9 @@
     "foot_near"
    ],
    "draw": "the left leg in the picture, whole, straight, from the hip down: its own leg of the teal shorts, dark tights and sneaker",
-   "from": {}
+   "from": {
+    "n": 3
+   }
   },
   {
    "id": "torso",
@@ -73,7 +186,9 @@
     "chest"
    ],
    "draw": "the torso with the neck: the hoodie body with hood, lanyard, ID card, badge and pocket, and the top of the shorts, no arms, no head, no legs",
-   "from": {}
+   "from": {
+    "n": 5
+   }
   },
   {
    "id": "head",
@@ -81,7 +196,9 @@
     "head"
    ],
    "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, both cat ears and the hair clip; it ends at the chin with no neck",
-   "from": {}
+   "from": {
+    "n": 6
+   }
   },
   {
    "id": "eyes_closed",
@@ -90,7 +207,15 @@
    ],
    "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
    "show": "eyes",
-   "from": {}
+   "from": {
+    "n": 7
+   },
+   "box": [
+    485,
+    138,
+    608,
+    185
+   ]
   },
   {
    "id": "arm_near",
@@ -99,7 +224,9 @@
     "farm_near"
    ],
    "draw": "the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: cream hoodie sleeve, cuff and hand",
-   "from": {}
+   "from": {
+    "n": 2
+   }
   }
  ]
 }
