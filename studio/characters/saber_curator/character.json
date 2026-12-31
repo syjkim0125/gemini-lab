@@ -1,0 +1,128 @@
+{
+ "name": "saber_curator",
+ "title": "졸린 검치호 관장",
+ "plan": "biped",
+ "source": "source.png",
+ "base": "base.png",
+ "bg": "#FF00FF",
+ "analysis": {
+  "원화 자세": "서서 팔짱을 끼고 턱을 만짐",
+  "가려진 부분": "가슴, 양팔 안쪽",
+  "따로 움직이는 부위": "꼬리, 땋은 머리, 코트 밑단",
+  "머리에 고정": "귀"
+ },
+ "draw": {
+  "subject": "a drowsy saber-toothed tiger child with messy golden blond hair with brown streaks, tufted tiger ears, half-closed amber eyes, small fangs, a cream turtleneck, a long dark green duffle coat with gold buttons, hood and badge, a belt with a ring of golden keys, a brown pleated skirt, striped cream and brown knee socks and brown lace-up boots",
+  "features": [
+   "The long side braid with its teal bow hangs in front of the right shoulder in the picture.",
+   "The striped tiger tail with a white tip starts behind the hips and curves out to the left, fully visible, not touching the arm or the legs.",
+   "The coat hangs open and ends above the knees."
+  ]
+ },
+ "sheets": {
+  "parts": {
+   "image": "parts.png",
+   "bg": "#FF00FF"
+  }
+ },
+ "joints": {},
+ "chains": [],
+ "wings": [],
+ "parts": [
+  {
+   "id": "tail",
+   "bones": [
+    "tail_0",
+    "tail_1",
+    "tail_2"
+   ],
+   "draw": "the striped tail, whole, with its root",
+   "from": {}
+  },
+  {
+   "id": "arm_far",
+   "bones": [
+    "uarm_far",
+    "farm_far"
+   ],
+   "draw": "the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: green coat sleeve, turned-up cream cuff and hand",
+   "from": {}
+  },
+  {
+   "id": "leg_far",
+   "bones": [
+    "thigh_far",
+    "shin_far",
+    "foot_far"
+   ],
+   "draw": "the right leg in the picture, whole, straight, from the hip down: bare thigh and knee, striped knee sock and brown boot",
+   "from": {}
+  },
+  {
+   "id": "leg_near",
+   "bones": [
+    "thigh_near",
+    "shin_near",
+    "foot_near"
+   ],
+   "draw": "the left leg in the picture, whole, straight, from the hip down: bare thigh and knee, striped knee sock and brown boot",
+   "from": {}
+  },
+  {
+   "id": "skirt",
+   "bones": [
+    "hips"
+   ],
+   "draw": "the brown pleated skirt with the belt and keys alone, complete",
+   "mode": "skirt",
+   "from": {}
+  },
+  {
+   "id": "torso",
+   "bones": [
+    "hips",
+    "chest"
+   ],
+   "draw": "the torso with the neck: turtleneck and the open green coat body with hood, buttons, pockets and badge, no arms, no head, no legs, no braid",
+   "mode": "skirt",
+   "from_y": 0.5,
+   "follow": 0.6,
+   "from": {}
+  },
+  {
+   "id": "head",
+   "bones": [
+    "head"
+   ],
+   "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, and both tiger ears; without the long braid; it ends at the chin with no neck",
+   "from": {}
+  },
+  {
+   "id": "eyes_closed",
+   "bones": [
+    "head"
+   ],
+   "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
+   "show": "eyes",
+   "from": {}
+  },
+  {
+   "id": "braid",
+   "bones": [
+    "braid_0",
+    "braid_1"
+   ],
+   "draw": "the braid with its bow, whole",
+   "from": {}
+  },
+  {
+   "id": "arm_near",
+   "bones": [
+    "uarm_near",
+    "farm_near"
+   ],
+   "draw": "the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: green coat sleeve, turned-up cream cuff and hand",
+   "from": {}
+  }
+ ]
+}

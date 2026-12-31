@@ -1,0 +1,105 @@
+{
+ "name": "cat_guide",
+ "title": "고양이 소녀",
+ "plan": "biped",
+ "source": "source.png",
+ "base": "base.png",
+ "bg": "#00FF00",
+ "analysis": {
+  "원화 자세": "서서 한 손을 흔듦",
+  "가려진 부분": "들어 올린 팔 뒤의 몸통, 엉덩이",
+  "따로 움직이는 부위": "꼬리",
+  "머리에 고정": "귀, 뼈 머리핀"
+ },
+ "draw": {
+  "subject": "a bright cat girl with short wavy coral pink hair, pink cat ears with white fur inside, a bone hair clip, teal eyes, a gold flower sticker on the cheek, an oversized cream hoodie with a teal hood, a lanyard with an ID card and a badge, teal shorts, dark brown tights and chunky cream sneakers",
+  "features": [
+   "The fluffy pink cat tail with a white tip starts behind the hips and curves out to the left, fully visible, not touching the arm or the legs."
+  ]
+ },
+ "sheets": {
+  "parts": {
+   "image": "parts.png",
+   "bg": "#00FF00"
+  }
+ },
+ "joints": {},
+ "chains": [],
+ "wings": [],
+ "parts": [
+  {
+   "id": "tail",
+   "bones": [
+    "tail_0",
+    "tail_1",
+    "tail_2"
+   ],
+   "draw": "the fluffy tail, whole, with its root",
+   "from": {}
+  },
+  {
+   "id": "arm_far",
+   "bones": [
+    "uarm_far",
+    "farm_far"
+   ],
+   "draw": "the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: cream hoodie sleeve, cuff and hand",
+   "from": {}
+  },
+  {
+   "id": "leg_far",
+   "bones": [
+    "thigh_far",
+    "shin_far",
+    "foot_far"
+   ],
+   "draw": "the right leg in the picture, whole, straight, from the hip down: its own leg of the teal shorts, dark tights and sneaker",
+   "from": {}
+  },
+  {
+   "id": "leg_near",
+   "bones": [
+    "thigh_near",
+    "shin_near",
+    "foot_near"
+   ],
+   "draw": "the left leg in the picture, whole, straight, from the hip down: its own leg of the teal shorts, dark tights and sneaker",
+   "from": {}
+  },
+  {
+   "id": "torso",
+   "bones": [
+    "hips",
+    "chest"
+   ],
+   "draw": "the torso with the neck: the hoodie body with hood, lanyard, ID card, badge and pocket, and the top of the shorts, no arms, no head, no legs",
+   "from": {}
+  },
+  {
+   "id": "head",
+   "bones": [
+    "head"
+   ],
+   "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, both cat ears and the hair clip; it ends at the chin with no neck",
+   "from": {}
+  },
+  {
+   "id": "eyes_closed",
+   "bones": [
+    "head"
+   ],
+   "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
+   "show": "eyes",
+   "from": {}
+  },
+  {
+   "id": "arm_near",
+   "bones": [
+    "uarm_near",
+    "farm_near"
+   ],
+   "draw": "the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: cream hoodie sleeve, cuff and hand",
+   "from": {}
+  }
+ ]
+}

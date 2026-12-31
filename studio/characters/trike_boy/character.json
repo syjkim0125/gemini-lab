@@ -1,0 +1,105 @@
+{
+ "name": "trike_boy",
+ "title": "트리케라톱스 소년",
+ "plan": "biped",
+ "source": "source.png",
+ "base": "base.png",
+ "bg": "#00FF00",
+ "analysis": {
+  "원화 자세": "서서 한 손을 흔듦",
+  "가려진 부분": "들어 올린 팔 뒤의 프릴과 몸통",
+  "따로 움직이는 부위": "꼬리",
+  "머리에 고정": "프릴, 뿔 3개"
+ },
+ "draw": {
+  "subject": "a confident triceratops boy in a soft 3D toy style with spiky purple hair, a big purple neck frill with gold studs behind the head, three cream horns, amber eyes, a yellow honeycomb sticker on the cheek, a purple hoodie with a badge, yellow headphones around the neck, beige cargo shorts, yellow socks and chunky white and purple sneakers",
+  "features": [
+   "The spiked purple and cream dinosaur tail starts behind the hips and sticks out to the left, fully visible, not touching the arm or the legs."
+  ]
+ },
+ "sheets": {
+  "parts": {
+   "image": "parts.png",
+   "bg": "#00FF00"
+  }
+ },
+ "joints": {},
+ "chains": [],
+ "wings": [],
+ "parts": [
+  {
+   "id": "tail",
+   "bones": [
+    "tail_0",
+    "tail_1",
+    "tail_2"
+   ],
+   "draw": "the dinosaur tail, whole, with its root",
+   "from": {}
+  },
+  {
+   "id": "arm_far",
+   "bones": [
+    "uarm_far",
+    "farm_far"
+   ],
+   "draw": "the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: purple hoodie sleeve, cuff and hand",
+   "from": {}
+  },
+  {
+   "id": "leg_far",
+   "bones": [
+    "thigh_far",
+    "shin_far",
+    "foot_far"
+   ],
+   "draw": "the right leg in the picture, whole, straight, from the hip down: its own leg of the cargo shorts, bare knee, yellow sock and sneaker",
+   "from": {}
+  },
+  {
+   "id": "leg_near",
+   "bones": [
+    "thigh_near",
+    "shin_near",
+    "foot_near"
+   ],
+   "draw": "the left leg in the picture, whole, straight, from the hip down: its own leg of the cargo shorts, bare knee, yellow sock and sneaker",
+   "from": {}
+  },
+  {
+   "id": "torso",
+   "bones": [
+    "hips",
+    "chest"
+   ],
+   "draw": "the torso with the neck: the hoodie body with hood, strings, pocket, badge and the headphones around the neck, no arms, no head, no legs",
+   "from": {}
+  },
+  {
+   "id": "head",
+   "bones": [
+    "head"
+   ],
+   "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, all three horns and the complete frill behind it; it ends at the chin with no neck",
+   "from": {}
+  },
+  {
+   "id": "eyes_closed",
+   "bones": [
+    "head"
+   ],
+   "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
+   "show": "eyes",
+   "from": {}
+  },
+  {
+   "id": "arm_near",
+   "bones": [
+    "uarm_near",
+    "farm_near"
+   ],
+   "draw": "the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: purple hoodie sleeve, cuff and hand",
+   "from": {}
+  }
+ ]
+}

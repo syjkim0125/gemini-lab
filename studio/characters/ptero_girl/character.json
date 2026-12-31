@@ -1,0 +1,126 @@
+{
+ "name": "ptero_girl",
+ "title": "익룡 바람 소녀",
+ "plan": "biped",
+ "source": "source.png",
+ "base": "base.png",
+ "bg": "#FF00FF",
+ "analysis": {
+  "원화 자세": "팔을 활짝 벌림 (배경 있는 장면 원화 1장 + 모델 시트 1장)",
+  "가려진 부분": "재킷 안쪽, 엉덩이",
+  "따로 움직이는 부위": "막 날개 2, 꼬리, 재킷 밑단",
+  "머리에 고정": "볏(뿔)"
+ },
+ "draw": {
+  "subject": "a joyful pterosaur girl with short wavy pale blue hair, one long curved crest horn that is cream with a coral tip and points backward to the left, amber eyes, a cream turtleneck, an open teal parka with gold zipper and badge, a compass pendant, green shorts with a brown belt, dark tights and brown lace-up boots",
+  "features": [
+   "The two teal translucent wing membranes are not attached to the sleeves: they hang folded like two short pointed capes behind the back, sticking out clearly on the left and on the right side behind the arms.",
+   "The thin cream lizard tail with a coral tip starts behind the hips and curves out low to the left, fully visible.",
+   "The parka hangs open and ends at the hips."
+  ]
+ },
+ "sheets": {
+  "parts": {
+   "image": "parts.png",
+   "bg": "#FF00FF"
+  }
+ },
+ "joints": {},
+ "chains": [],
+ "wings": [],
+ "parts": [
+  {
+   "id": "wing_far",
+   "bones": [
+    "wing_far_0"
+   ],
+   "draw": "the right wing membrane in the picture, whole, with its root",
+   "from": {}
+  },
+  {
+   "id": "wing_near",
+   "bones": [
+    "wing_near_0"
+   ],
+   "draw": "the left wing membrane in the picture, whole, with its root",
+   "from": {}
+  },
+  {
+   "id": "tail",
+   "bones": [
+    "tail_0",
+    "tail_1",
+    "tail_2"
+   ],
+   "draw": "the thin lizard tail, whole, with its root",
+   "from": {}
+  },
+  {
+   "id": "arm_far",
+   "bones": [
+    "uarm_far",
+    "farm_far"
+   ],
+   "draw": "the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: teal parka sleeve, cream cuff and hand",
+   "from": {}
+  },
+  {
+   "id": "leg_far",
+   "bones": [
+    "thigh_far",
+    "shin_far",
+    "foot_far"
+   ],
+   "draw": "the right leg in the picture, whole, straight, from the hip down: its own leg of the green shorts, dark tights and brown boot",
+   "from": {}
+  },
+  {
+   "id": "leg_near",
+   "bones": [
+    "thigh_near",
+    "shin_near",
+    "foot_near"
+   ],
+   "draw": "the left leg in the picture, whole, straight, from the hip down: its own leg of the green shorts, dark tights and brown boot",
+   "from": {}
+  },
+  {
+   "id": "torso",
+   "bones": [
+    "hips",
+    "chest"
+   ],
+   "draw": "the torso: turtleneck, pendant, belt, top of the shorts and the open parka body with its hood and pockets, no arms, no head, no legs",
+   "mode": "skirt",
+   "from_y": 0.62,
+   "follow": 0.35,
+   "from": {}
+  },
+  {
+   "id": "head",
+   "bones": [
+    "head"
+   ],
+   "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, and the crest horn; it ends at the chin with no neck",
+   "from": {}
+  },
+  {
+   "id": "eyes_closed",
+   "bones": [
+    "head"
+   ],
+   "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
+   "show": "eyes",
+   "from": {}
+  },
+  {
+   "id": "arm_near",
+   "bones": [
+    "uarm_near",
+    "farm_near"
+   ],
+   "draw": "the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: teal parka sleeve, cream cuff and hand",
+   "from": {}
+  }
+ ]
+}

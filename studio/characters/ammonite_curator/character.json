@@ -1,0 +1,109 @@
+{
+ "name": "ammonite_curator",
+ "title": "졸린 암모나이트 관장",
+ "plan": "biped",
+ "source": "source.png",
+ "base": "base.png",
+ "bg": "#00FF00",
+ "analysis": {
+  "원화 자세": "서서 뼈다귀 베개를 두 팔로 껴안음",
+  "가려진 부분": "배, 가디건 앞면",
+  "따로 움직이는 부위": "긴 곱슬머리, 치마",
+  "항상 붙어 있음": "팔 + 베개 (한 덩어리)"
+ },
+ "draw": {
+  "subject": "a very sleepy girl with long messy wavy pale silver hair, two big golden ammonite shell horns, a pink sleep mask pushed up on her forehead, half-closed purple eyes, an oversized cream cable-knit cardigan, a dark purple dress with white hem lines, cream ribbed knee socks and fluffy yellow slippers, hugging a cream bone-shaped pillow",
+  "arms": "Both arms hug the bone-shaped pillow against the belly, exactly as in the art.",
+  "features": [
+   "The long hair hangs behind the shoulders and back.",
+   "The dress skirt ends above the knees, so both legs are visible from the knee down."
+  ]
+ },
+ "sheets": {
+  "parts": {
+   "image": "parts.png",
+   "bg": "#00FF00"
+  }
+ },
+ "joints": {},
+ "chains": [],
+ "wings": [],
+ "parts": [
+  {
+   "id": "hair_back",
+   "bones": [
+    "hair_0",
+    "hair_1"
+   ],
+   "draw": "all of the long back hair as one piece, complete, including the area behind the head and body, without the face",
+   "from": {}
+  },
+  {
+   "id": "leg_far",
+   "bones": [
+    "thigh_far",
+    "shin_far",
+    "foot_far"
+   ],
+   "draw": "the right leg in the picture, whole, straight, from the hip down: bare thigh and knee, ribbed knee sock and yellow slipper",
+   "from": {}
+  },
+  {
+   "id": "leg_near",
+   "bones": [
+    "thigh_near",
+    "shin_near",
+    "foot_near"
+   ],
+   "draw": "the left leg in the picture, whole, straight, from the hip down: bare thigh and knee, ribbed knee sock and yellow slipper",
+   "from": {}
+  },
+  {
+   "id": "skirt",
+   "bones": [
+    "hips"
+   ],
+   "draw": "the purple skirt alone, complete from the waist to the hem",
+   "mode": "skirt",
+   "from": {}
+  },
+  {
+   "id": "torso",
+   "bones": [
+    "hips",
+    "chest"
+   ],
+   "draw": "the torso with the neck: the cardigan body with buttons and pockets, dress front and badge, complete where the pillow covered it, no arms, no pillow, no head, no skirt",
+   "mode": "skirt",
+   "from_y": 0.6,
+   "follow": 0.3,
+   "from": {}
+  },
+  {
+   "id": "head",
+   "bones": [
+    "head"
+   ],
+   "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, both ammonite horns and the sleep mask; without the long back hair; it ends at the chin with no neck",
+   "from": {}
+  },
+  {
+   "id": "eyes_closed",
+   "bones": [
+    "head"
+   ],
+   "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
+   "show": "eyes",
+   "from": {}
+  },
+  {
+   "id": "hug",
+   "bones": [
+    "chest"
+   ],
+   "draw": "both arms in cardigan sleeves together with the bone pillow they hug, as one piece, from both shoulders to the hands",
+   "from": {}
+  }
+ ],
+ "arms": []
+}

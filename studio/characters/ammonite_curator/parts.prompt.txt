@@ -1,0 +1,10 @@
+The attached image is a finished character. Take it apart into separate cutout pieces for 2D skeletal animation, like a paper puppet kit laid out on a table. Draw exactly these 8 separate pieces, each once, in this order from left to right and top to bottom:
+1. all of the long back hair as one piece, complete, including the area behind the head and body, without the face
+2. the right leg in the picture, whole, straight, from the hip down: bare thigh and knee, ribbed knee sock and yellow slipper
+3. the left leg in the picture, whole, straight, from the hip down: bare thigh and knee, ribbed knee sock and yellow slipper
+4. the purple skirt alone, complete from the waist to the hem
+5. the torso with the neck: the cardigan body with buttons and pockets, dress front and badge, complete where the pillow covered it, no arms, no pillow, no head, no skirt
+6. the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, both ammonite horns and the sleep mask; without the long back hair; it ends at the chin with no neck
+7. the same head again, identical in every way and the same size, but with both eyes gently closed
+8. both arms in cardigan sleeves together with the bone pillow they hug, as one piece, from both shoulders to the hands
+Rules: every piece keeps the same angle, colors, line art, shading and relative size as in the attached image, as if it was cut out of it and moved. Do not turn, mirror, restyle or redesign anything. Every piece is complete: paint the areas that were hidden behind other pieces, and give each limb a rounded end that reaches well past the joint, so the pieces overlap when put back together. No piece includes any part of another piece. Pieces never touch or overlap each other; leave a wide gap of background between them. Use the whole image so the pieces are as large as possible. Do not draw the assembled character. No labels, numbers, lines or arrows. Background: one flat solid pure green #00FF00 everywhere, with no shadow, no ground line, no gradient, no texture, no frame and no text. Square image.

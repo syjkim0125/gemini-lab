@@ -1,0 +1,143 @@
+{
+ "name": "dragon_keeper",
+ "title": "꼬마 용 수호자",
+ "plan": "biped",
+ "source": "source.png",
+ "base": "base.png",
+ "bg": "#00FF00",
+ "analysis": {
+  "원화 자세": "쪼그려 앉아 턱을 괴고 랜턴을 듦",
+  "가려진 부분": "다리 위쪽, 배, 양팔 안쪽",
+  "따로 움직이는 부위": "날개 2, 꼬리, 양갈래 머리",
+  "머리에 고정": "뿔, 베레모, 리본"
+ },
+ "draw": {
+  "subject": "a cheerful dragon girl with dark purple hair in two long wavy twin tails with teal streaks and teal ribbons, white segmented horns with gold trim, a dark beret, green eyes, a white blouse, a dark green vest with a badge, a long dark purple skirt with gold lines, white frilled socks and black shoes",
+  "features": [
+   "Both long twin tails of hair hang behind the shoulders and do not cover the arms or the chest.",
+   "Two bat wings are spread behind the back and stick out clearly on both sides, above the arms.",
+   "The purple scaled dragon tail starts behind the hips and curves out low to the left side, fully visible with its teal bow, not touching the legs or the arm.",
+   "The skirt hangs straight down to just below the knees."
+  ],
+  "leave_out": "the lantern"
+ },
+ "sheets": {
+  "parts": {
+   "image": "parts.png",
+   "bg": "#00FF00"
+  }
+ },
+ "joints": {},
+ "chains": [],
+ "wings": [],
+ "parts": [
+  {
+   "id": "wing_far",
+   "bones": [
+    "wing_far_0"
+   ],
+   "draw": "the right bat wing in the picture, whole, with its root",
+   "from": {}
+  },
+  {
+   "id": "wing_near",
+   "bones": [
+    "wing_near_0"
+   ],
+   "draw": "the left bat wing in the picture, whole, with its root",
+   "from": {}
+  },
+  {
+   "id": "hair_back",
+   "bones": [
+    "hair_0",
+    "hair_1"
+   ],
+   "draw": "the two long twin tails of hair with their ribbons, each complete from the ribbon to the tip, the same distance apart as in the picture and joined at the top by the back of the hair, without the face",
+   "from": {}
+  },
+  {
+   "id": "tail",
+   "bones": [
+    "tail_0",
+    "tail_1",
+    "tail_2"
+   ],
+   "draw": "the dragon tail, whole, with its bow and its thick root",
+   "from": {}
+  },
+  {
+   "id": "arm_far",
+   "bones": [
+    "uarm_far",
+    "farm_far"
+   ],
+   "draw": "the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: white puffy sleeve and hand",
+   "from": {}
+  },
+  {
+   "id": "leg_far",
+   "bones": [
+    "thigh_far",
+    "shin_far",
+    "foot_far"
+   ],
+   "draw": "the right leg in the picture, whole, straight, from the hip down: bare thigh and knee, frilled sock and black shoe",
+   "from": {}
+  },
+  {
+   "id": "leg_near",
+   "bones": [
+    "thigh_near",
+    "shin_near",
+    "foot_near"
+   ],
+   "draw": "the left leg in the picture, whole, straight, from the hip down: bare thigh and knee, frilled sock and black shoe",
+   "from": {}
+  },
+  {
+   "id": "skirt",
+   "bones": [
+    "hips"
+   ],
+   "draw": "the long skirt alone, complete from the waistband to the hem",
+   "mode": "skirt",
+   "from": {}
+  },
+  {
+   "id": "torso",
+   "bones": [
+    "hips",
+    "chest"
+   ],
+   "draw": "the torso with the neck: vest with badge, blouse collar and body, no arms, no head, no skirt",
+   "from": {}
+  },
+  {
+   "id": "head",
+   "bones": [
+    "head"
+   ],
+   "draw": "the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, both horns and the beret; without the long twin tails; it ends at the chin with no neck",
+   "from": {}
+  },
+  {
+   "id": "eyes_closed",
+   "bones": [
+    "head"
+   ],
+   "draw": "the same head again, identical in every way and the same size, but with both eyes gently closed",
+   "show": "eyes",
+   "from": {}
+  },
+  {
+   "id": "arm_near",
+   "bones": [
+    "uarm_near",
+    "farm_near"
+   ],
+   "draw": "the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: white puffy sleeve and hand",
+   "from": {}
+  }
+ ]
+}

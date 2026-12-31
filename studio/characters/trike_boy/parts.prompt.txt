@@ -1,0 +1,10 @@
+The attached image is a finished character. Take it apart into separate cutout pieces for 2D skeletal animation, like a paper puppet kit laid out on a table. Draw exactly these 8 separate pieces, each once, in this order from left to right and top to bottom:
+1. the dinosaur tail, whole, with its root
+2. the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: purple hoodie sleeve, cuff and hand
+3. the right leg in the picture, whole, straight, from the hip down: its own leg of the cargo shorts, bare knee, yellow sock and sneaker
+4. the left leg in the picture, whole, straight, from the hip down: its own leg of the cargo shorts, bare knee, yellow sock and sneaker
+5. the torso with the neck: the hoodie body with hood, strings, pocket, badge and the headphones around the neck, no arms, no head, no legs
+6. the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, all three horns and the complete frill behind it; it ends at the chin with no neck
+7. the same head again, identical in every way and the same size, but with both eyes gently closed
+8. the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: purple hoodie sleeve, cuff and hand
+Rules: every piece keeps the same angle, colors, line art, shading and relative size as in the attached image, as if it was cut out of it and moved. Do not turn, mirror, restyle or redesign anything. Every piece is complete: paint the areas that were hidden behind other pieces, and give each limb a rounded end that reaches well past the joint, so the pieces overlap when put back together. No piece includes any part of another piece. Pieces never touch or overlap each other; leave a wide gap of background between them. Use the whole image so the pieces are as large as possible. Do not draw the assembled character. No labels, numbers, lines or arrows. Background: one flat solid pure green #00FF00 everywhere, with no shadow, no ground line, no gradient, no texture, no frame and no text. Square image.

@@ -2,6 +2,8 @@
 
 > 상세 학술 근거·수식 및 10회 반복 리서치 전문은 [`docs/research/02_pixel_rigging_deep_research_raw.md`](./research/02_pixel_rigging_deep_research_raw.md)를 참조하세요.
 
+> **v6에서 바뀐 점:** 원화를 자르는 Stage 1·3·5는 [`03_ART_TO_RIG_WORKFLOW.md`](./03_ART_TO_RIG_WORKFLOW.md)의 다시 그리기 방식으로 대체됐습니다. 비율(Stage 2)과 도트화(Stage 4) 기준은 참고용으로 남깁니다.
+
 ## 1. 5단계 표준 파이프라인 요약 (`Pixel Rig Studio v4`)
 
 1. **Stage 1 — 다중 뷰 시트 파서 (Multi-View Sheet Parser)**

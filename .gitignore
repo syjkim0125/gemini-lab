@@ -1,0 +1,5 @@
+# Artwork stays on this computer: the repository is public
+studio/characters/**/*.png
+studio/assets/rigs/
+studio/assets/sprites/*_art.js
+__pycache__/

@@ -10,7 +10,7 @@ Keep context lean. Do **NOT** preload `docs/` files unless the task explicitly r
 - **Tactile Game Feel:** Prioritize direct spatial manipulation (dragging lights, rotating artifacts, pushing chips) over static text-button clicks.
 
 ### Pixel Art & 2D Rigging
-- **Multi-Pose Sheet Isolation First:** Always isolate individual characters on multi-pose sheets via border Flood-Fill + alpha valley projection before slicing or rigging.
+- **Never slice one illustration into a rig.** Hidden areas were never drawn. New characters go through the `rig-character` skill: redraw standing, redraw as parts, then assemble.
 - **Anatomical Arm Floor:** Enforce minimum total arm length ($L_{\text{arm}} \ge 0.36H$ for 4.3H proportions; $\ge 0.41H$ for 3.5H SD) so hands reach mid-thigh and can clasp front props.
 - **3-Track Pixel Integrity:**
   1. *Eyes/Face:* Integer pixel translation + binary sclera mask clipping only (never rotate low-res eye bitmaps).
@@ -21,7 +21,8 @@ Keep context lean. Do **NOT** preload `docs/` files unless the task explicitly r
 Open these files **only** when working on the corresponding subsystem:
 - Core loop redesign or playtest debugging → `docs/01_GAME_DESIGN_BIBLE.md`
 - Empirical citations, uncertainty matrix, or pacing FSM → `docs/research/01_game_design_deep_research_raw.md`
-- Sheet parser, Oklab quantization, or Sel-Out shader → `docs/02_PIXEL_ART_RIGGING_PIPELINE.md`
+- Why the art-to-rig workflow is built this way → `docs/03_ART_TO_RIG_WORKFLOW.md` (how to run it: the `rig-character` skill)
+- Proportion canons, Oklab quantization, or Sel-Out → `docs/02_PIXEL_ART_RIGGING_PIPELINE.md`
 - BBW/Green Coordinates math, LBS volume preservation, or amodal specs → `docs/research/02_pixel_rigging_deep_research_raw.md`
 
 ## 3. Web App Constraints

@@ -1,0 +1,14 @@
+The attached image is a finished character. Take it apart into separate cutout pieces for 2D skeletal animation, like a paper puppet kit laid out on a table. Draw exactly these 12 separate pieces, each once, in this order from left to right and top to bottom:
+1. the right bat wing in the picture, whole, with its root
+2. the left bat wing in the picture, whole, with its root
+3. the two long twin tails of hair with their ribbons, each complete from the ribbon to the tip, the same distance apart as in the picture and joined at the top by the back of the hair, without the face
+4. the dragon tail, whole, with its bow and its thick root
+5. the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: white puffy sleeve and hand
+6. the right leg in the picture, whole, straight, from the hip down: bare thigh and knee, frilled sock and black shoe
+7. the left leg in the picture, whole, straight, from the hip down: bare thigh and knee, frilled sock and black shoe
+8. the long skirt alone, complete from the waistband to the hem
+9. the torso with the neck: vest with badge, blouse collar and body, no arms, no head, no skirt
+10. the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, both horns and the beret; without the long twin tails; it ends at the chin with no neck
+11. the same head again, identical in every way and the same size, but with both eyes gently closed
+12. the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: white puffy sleeve and hand
+Rules: every piece keeps the same angle, colors, line art, shading and relative size as in the attached image, as if it was cut out of it and moved. Do not turn, mirror, restyle or redesign anything. Every piece is complete: paint the areas that were hidden behind other pieces, and give each limb a rounded end that reaches well past the joint, so the pieces overlap when put back together. No piece includes any part of another piece. Pieces never touch or overlap each other; leave a wide gap of background between them. Use the whole image so the pieces are as large as possible. Do not draw the assembled character. No labels, numbers, lines or arrows. Background: one flat solid pure green #00FF00 everywhere, with no shadow, no ground line, no gradient, no texture, no frame and no text. Square image.

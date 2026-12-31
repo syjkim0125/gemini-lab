@@ -1,0 +1,12 @@
+The attached image is a finished character. Take it apart into separate cutout pieces for 2D skeletal animation, like a paper puppet kit laid out on a table. Draw exactly these 10 separate pieces, each once, in this order from left to right and top to bottom:
+1. the right wing membrane in the picture, whole, with its root
+2. the left wing membrane in the picture, whole, with its root
+3. the thin lizard tail, whole, with its root
+4. the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: teal parka sleeve, cream cuff and hand
+5. the right leg in the picture, whole, straight, from the hip down: its own leg of the green shorts, dark tights and brown boot
+6. the left leg in the picture, whole, straight, from the hip down: its own leg of the green shorts, dark tights and brown boot
+7. the torso: turtleneck, pendant, belt, top of the shorts and the open parka body with its hood and pockets, no arms, no head, no legs
+8. the head on its own, seen from the same angle: face with eyes open, all of the front and side hair, and the crest horn; it ends at the chin with no neck
+9. the same head again, identical in every way and the same size, but with both eyes gently closed
+10. the left arm in the picture, whole, straight, from the rounded shoulder to the fingertips: teal parka sleeve, cream cuff and hand
+Rules: every piece keeps the same angle, colors, line art, shading and relative size as in the attached image, as if it was cut out of it and moved. Do not turn, mirror, restyle or redesign anything. Every piece is complete: paint the areas that were hidden behind other pieces, and give each limb a rounded end that reaches well past the joint, so the pieces overlap when put back together. No piece includes any part of another piece. Pieces never touch or overlap each other; leave a wide gap of background between them. Use the whole image so the pieces are as large as possible. Do not draw the assembled character. No labels, numbers, lines or arrows. Background: one flat solid pure magenta #FF00FF everywhere, with no shadow, no ground line, no gradient, no texture, no frame and no text. Square image.
