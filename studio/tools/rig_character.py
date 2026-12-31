@@ -285,10 +285,11 @@ def keep_original(parts, layers, base):
 
 # ---------------------------------------------------------------- skeleton
 
+# A leg lands when cycle + phase is whole. Walk: hind foot, then the front foot on the same side a quarter cycle later.
 LEGS = {
     "biped": ["near", "far"],
-    "quadruped": [{"id": "bn", "bend": -1, "phase": {"walk": 0, "run": 0}}, {"id": "fn", "parent": "chest", "phase": {"walk": 0.25, "run": 0.5}},
-                  {"id": "bf", "bend": -1, "phase": {"walk": 0.5, "run": 0.12}}, {"id": "ff", "parent": "chest", "phase": {"walk": 0.75, "run": 0.62}}],
+    "quadruped": [{"id": "bn", "bend": -1, "phase": {"walk": 0, "run": 0}}, {"id": "fn", "parent": "chest", "phase": {"walk": 0.75, "run": 0.5}},
+                  {"id": "bf", "bend": -1, "phase": {"walk": 0.5, "run": 0.12}}, {"id": "ff", "parent": "chest", "phase": {"walk": 0.25, "run": 0.62}}],
     "floating": []
 }
 
@@ -539,7 +540,7 @@ def build(folder):
             del parts[-1]["from_y"]
     ys = np.nonzero(body.any(1))[0]
     head = next(b for b in bones if b["id"] == "head")
-    rig = {"version": 1, "name": spec["name"], "title": spec.get("title", spec["name"]), "plan": spec.get("plan", "biped"), "size": [W, H],
+    rig = {"version": 1, "name": spec["name"], "title": spec.get("title", spec["name"]), "plan": spec.get("plan", "biped"), "mood": spec.get("mood", "calm"), "size": [W, H],
            "ground": int(ys.max()), "face": spec.get("face", [int(head["b"][0] - 0.16 * H), int(head["b"][1]), int(0.32 * H)]),
            "notes": spec.get("analysis", {}), "bones": bones, "legs": legs, "arms": arms, "chains": chains, "wings": wings,
            "parts": parts, "atlas": [int(atlas.shape[1]), int(atlas.shape[0])]}

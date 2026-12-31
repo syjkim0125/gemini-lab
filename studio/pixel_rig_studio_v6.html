@@ -344,6 +344,10 @@
         <label for="rngSpring">🎐 머리카락·꼬리 흔들림</label>
         <input type="range" id="rngSpring" min="0" max="200" value="100" />
       </div>
+      <div class="row">
+        <label for="selMood">🎭 기분 (걸음걸이·자세)</label>
+        <select id="selMood"></select>
+      </div>
     </div>
 
     <div class="card">
@@ -371,7 +375,7 @@
 <script src="./assets/rigs/index.js"></script>
 <script>
 (() => {
-  const { Rig, Painter, MOTIONS } = window.RigEngine;
+  const { Rig, Painter, MOODS, MOTIONS } = window.RigEngine;
   const el = (id) => document.getElementById(id);
   const stageCanvas = el('stageCanvas'), stageCtx = stageCanvas.getContext('2d');
   const pipCanvas = el('pipCanvas'), pipCtx = pipCanvas.getContext('2d');
@@ -473,6 +477,7 @@
     painter.use(rig);
     Object.assign(rigs, { cur: rig, original: bundle.rig, name: bundle.rig.name, source, fadeFrom: null, fade: 1, palette: {}, drag: null, t: 0 });
     rigs.hidden.clear();
+    el('selMood').value = rig.mood;
     const d = bundle.rig, plan = { biped: '두 발', quadruped: '네 발', floating: '떠다님' }[d.plan] || d.plan;
     const limbs = [`다리 ${rig.legs.length}`, `팔 ${rig.arms.length}`, rig.wings.length && `날개 ${rig.wings.length}`, rig.chains.length && `흔들리는 부위 ${rig.chains.length}`].filter(Boolean).join(' · ');
     rigMessage([d.title, `체형: ${plan} · ${limbs}`, ...Object.entries(d.notes || {}).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)].join('\n'));
@@ -708,6 +713,7 @@
     const [px, py] = stagePoint(e);
     for (const p of rigs.drag) { p[0] = Math.round(px); p[1] = Math.round(py); }
     const next = new Rig(rigs.cur.data, rigs.cur.atlas);
+    next.setMood(rigs.cur.mood);
     rigs.cur = next;
     painter.use(next);
   });
@@ -723,7 +729,7 @@
     const cols = [], anims = {};
     for (const [name, n] of motions) {
       anims[name] = [];
-      for (let i = 0; i < n; i++) { anims[name].push(cols.length); cols.push([name, i / n * MOTIONS[name].loop]); }
+      for (let i = 0; i < n; i++) { anims[name].push(cols.length); cols.push([name, i / n * rig.loop(name)]); }
     }
     const pose = ([m, t]) => visible(rig.pose(rig.params(m, t, { spring: state.spring })));
     if (!box) { // measure first, then draw
@@ -769,8 +775,8 @@
     const count = {}, per = Object.fromEntries(plan);
     const meta = {
       name: `${rigs.name}_${res}px`, frame_size: [s.fw, s.fh], rows: ['E', 'W'], cols: s.cols.map(([m]) => `${m}${count[m] = (count[m] || 0) + 1}`), mirrored: { W: 'E' }, anims: s.anims,
-      ms: Object.fromEntries(plan.map(([m]) => [m, Math.round(MOTIONS[m].loop * 1000 / per[m])])),
-      strides: Object.fromEntries(['walk', 'run'].map(m => [m, rig.speed(m) * MOTIONS[m].loop * k])), palette: rigs.palette[res].map(c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''))
+      ms: Object.fromEntries(plan.map(([m]) => [m, Math.round(rig.loop(m) * 1000 / per[m])])),
+      strides: Object.fromEntries(['walk', 'run'].map(m => [m, rig.speed(m) * rig.loop(m) * k])), palette: rigs.palette[res].map(c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''))
     };
     const png = sheet.toDataURL('image/png');
     if (setSprite(await loadImage(png), meta, rigs.source ? { any: rigs.source } : null)) { sprite.png = png; sprite.dir = state.flipX ? 'W' : 'E'; setMode('sprite'); }
@@ -1081,6 +1087,14 @@
   el('rngStress').oninput = (e) => { state.stress = parseInt(e.target.value, 10); };
   el('rngSpring').oninput = (e) => { state.spring = parseInt(e.target.value, 10) / 100; };
   el('rngRigSpeed').oninput = (e) => { rigs.speed = parseInt(e.target.value, 10) / 100; el('rigSpeedLabel').textContent = `${e.target.value}%`; };
+  for (const [id, m] of Object.entries(MOODS)) el('selMood').add(new Option(m.label, id));
+  el('selMood').onchange = (e) => {
+    if (!rigs.cur) return;
+    const at = rigs.t / rigs.cur.loop(rigs.motion);
+    rigs.fadeFrom = rigParams(); rigs.fade = rigs.playing ? 0 : 1;
+    rigs.cur.setMood(e.target.value);
+    rigs.t = at * rigs.cur.loop(rigs.motion); // the same foot stays in front
+  };
   el('btnRigPlay').onclick = () => { rigs.playing = !rigs.playing; el('btnRigPlay').textContent = rigs.playing ? '⏸ 일시정지' : '▶ 재생'; };
   for (const [id, m] of Object.entries(MOTIONS)) {
     const b = document.createElement('button');

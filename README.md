@@ -12,6 +12,7 @@ gemini-lab/
 │   ├── 01_GAME_DESIGN_BIBLE.md                        # 실무용 5계층 재미 검증 체크리스트 요약본
 │   ├── 02_PIXEL_ART_RIGGING_PIPELINE.md               # 실무용 등신대 비율·아모달·3트랙 픽셀 리깅 요약본
 │   ├── 03_ART_TO_RIG_WORKFLOW.md                      # 원화 → 리깅 워크플로의 근거와 한계
+│   ├── 04_MOTION_AND_ART_RESEARCH.md                  # 움직임·원화 강조점 리서치 (GDC 발표, 유튜브, 논문)
 │   └── research/
 │       ├── 01_game_design_deep_research_raw.md        # [리서치 원본 1] 장르 불문 게임 재미 설계 통합 가이드 (10회 반복)
 │       └── 02_pixel_rigging_deep_research_raw.md      # [리서치 원본 2] 원화·도트 변환·2D 스켈레탈 리깅 통합 가이드 (10회 반복)

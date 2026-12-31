@@ -28,7 +28,10 @@ Look at the image and write `character.json`. Decide, in this order:
    Horns, hats, badges and glasses do not move: they stay in the part they sit on.
 4. **What is held**: a prop that is always hugged (a pillow) is drawn together with the arms as one part on `chest`, with
    `"arms": []`. A prop that is only carried in the picture (a lantern) goes in `leave_out`.
-5. **Key color** `bg`: green `#00FF00`, or magenta `#FF00FF` when the character is green or teal. Never a color the character wears.
+5. **Where the eye goes**: face first, then hands and what they hold, then the chest. Those parts must match the art most closely;
+   accept small differences in legs and back hair before a changed face.
+6. **Mood** (optional) `"mood": "happy" | "sad" | "angry"`: the gait and posture that fit the personality. Sleepy or tired → `sad`. Default `calm`.
+7. **Key color** `bg`: green `#00FF00`, or magenta `#FF00FF` when the character is green or teal. Never a color the character wears.
 
 ```json
 {

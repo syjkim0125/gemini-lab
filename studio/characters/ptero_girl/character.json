@@ -2,6 +2,7 @@
  "name": "ptero_girl",
  "title": "익룡 바람 소녀",
  "plan": "biped",
+ "mood": "happy",
  "source": "source.png",
  "base": "base.png",
  "bg": "#FF00FF",

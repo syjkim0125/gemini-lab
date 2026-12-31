@@ -28,13 +28,22 @@
   // stride and lift are in leg lengths; bob (hip rise and fall, in body heights) and its phase are ranges the rig picks from; pitch is the foot angle in degrees over the cycle (contact at 0, toe-off at duty).
   const GAITS = {
     walk: {
-      cycle: 1.0, duty: 0.60, stride: 0.76, lift: 0.12, bob: [0, 0.04], bobPhase: [0.01, 0.07], lean: 2.5, armSwing: 24, elbow: 14, elbowSwing: 10, twist: 0.022,
+      cycle: 1.0, duty: 0.60, stride: 0.76, lift: 0.12, bob: [0.011, 0.04], bobPhase: [0.01, 0.07], lean: 2.5, armSwing: 24, elbow: 14, elbowSwing: 10, twist: 0.022,
       pitch: [[0, -15], [0.09, 0], [0.4, 0], [0.6, 34], [0.74, 20], [0.9, -12]]
     },
     run: {
       cycle: 0.62, duty: 0.36, stride: 0.9, lift: 0.42, bob: [0.035, 0.035], bobPhase: [0.18, 0.18], lean: 11, armSwing: 44, elbow: 82, elbowSwing: 18, twist: 0.035,
       pitch: [[0, -6], [0.08, 0], [0.2, 0], [0.36, 40], [0.55, 62], [0.82, 4]]
     }
+  };
+
+  // How a mood changes the gait. Happy: long strides, a bounce, more arm. Angry: the same but faster. Sad: slow, short, slouched,
+  // arms still (Halovic & Kroos 2018). The sizes are ours. Factors, except lean, head and elbow (degrees) and bob (body heights).
+  const MOODS = {
+    calm: { label: '보통' },
+    happy: { label: '신남', cycle: 0.94, stride: 1.1, lift: 1.35, arm: 1.45, bob: 0.012, lean: -2, head: -4, elbow: 8 },
+    sad: { label: '축 처짐', cycle: 1.35, stride: 0.7, lift: 0.6, arm: 0.35, bob: -0.004, lean: 4, head: 11, elbow: -6 },
+    angry: { label: '화남', cycle: 0.76, stride: 1.1, lift: 1.3, arm: 1.4, bob: 0.004, lean: 4, head: 4, elbow: 22 }
   };
 
   const MOTIONS = {
@@ -62,15 +71,26 @@
         const mates = this.legs.filter(o => this.bone[o.bones[0]].parent === this.bone[l.bones[0]].parent);
         return mates.reduce((s, o) => s + this.bone[o.bones[0]].a[0], 0) / mates.length;
       });
-      this.gait = {};
-      this.gaits = {};
-      for (const [name, g] of Object.entries(GAITS)) {
-        const four = data.plan === 'quadruped'; // a level back: hardly any lean or twist, shorter steps
-        this.gaits[name] = four ? { ...g, lean: g.lean * 0.12, stride: g.stride * 0.85, bob: g.bob.map(b => b * 0.6) } : g;
-        this.gait[name] = this.fitHips(this.gaits[name], name);
-      }
+      this.setMood(data.mood);
       this.meshes = data.parts.map(p => this.buildMesh(p));
     }
+
+    setMood(name) {
+      this.mood = MOODS[name] ? name : 'calm';
+      const m = { cycle: 1, stride: 1, lift: 1, arm: 1, bob: 0, lean: 0, head: 0, elbow: 0, ...MOODS[this.mood] }, four = this.data.plan === 'quadruped';
+      this.posture = { lean: four ? 0 : m.lean, head: m.head };
+      this.gait = {};
+      this.gaits = {};
+      for (const [id, g] of Object.entries(GAITS)) {
+        const k = four ? { lean: 0.12, stride: 0.85, bob: 0.6 } : { lean: 1, stride: 1, bob: 1 }; // four legs: a level back, shorter steps
+        this.gaits[id] = { ...g, cycle: g.cycle * m.cycle, stride: g.stride * k.stride * m.stride, lift: g.lift * m.lift, lean: g.lean * k.lean,
+          bob: g.bob.map(b => Math.max(0, b + m.bob) * k.bob), armSwing: g.armSwing * m.arm, elbowSwing: g.elbowSwing * m.arm, elbow: Math.max(2, g.elbow + m.elbow) };
+        this.gait[id] = this.fitHips(this.gaits[id], id);
+      }
+    }
+
+    /** Length of a motion in seconds. */
+    loop(motion) { return this.gaits[motion] ? this.gaits[motion].cycle : MOTIONS[motion].loop; }
 
     // ---------------------------------------------------------------- feet
 
@@ -133,7 +153,7 @@
     params(motion, t, o = {}) {
       const H = this.height, P = { root: [0, 0], hips: 0, chest: 0, head: 0, chestY: 0, headY: 0, eyes: 0, arms: {}, legs: {}, chains: {}, wings: {}, wind: 0 };
       const spring = o.spring ?? 1, g = this.gaits[motion];
-      const loop = MOTIONS[motion].loop, w = TAU * t / loop, ph = t / loop;
+      const loop = this.loop(motion), w = TAU * t / loop, ph = t / loop;
       const armTo = (arm, fromVertical, elbow) => {
         const ub = this.bone[arm.bones[0]], fb = this.bone[arm.bones[1]];
         const upper = 90 * DEG + fromVertical;
@@ -153,8 +173,8 @@
         for (const leg of this.legs) P.legs[leg.id] = this.foot(leg, g, ph + this.phase(leg, motion));
         for (const a of this.arms) {
           if (a.hold) { P.arms[a.id] = [0, 0]; continue; }
-          const s = Math.cos(TAU * (ph + a.phase)); // the arm is forward when the opposite foot lands
-          const [u, f] = armTo(a, -g.armSwing * DEG * s + side(a) * 5 * DEG, (g.elbow + g.elbowSwing * Math.cos(TAU * (ph + a.phase) - 0.5)) * DEG);
+          const late = ph + a.phase - 0.06, s = Math.cos(TAU * late); // forward just after the opposite foot lands: arms trail the legs, forearms trail the arms
+          const [u, f] = armTo(a, -g.armSwing * DEG * s + side(a) * 5 * DEG, (g.elbow + g.elbowSwing * Math.cos(TAU * late - 0.5)) * DEG);
           P.arms[a.id] = [u, f, g.twist * H * s];
         }
         P.wind = motion === 'run' ? 1 : 0.35;
@@ -185,6 +205,8 @@
           P.eyes = keyed([[0, 0.3], [0.25, 1], [0.72, 1], [0.78, 0], [0.9, 0]], ph);
         } else P.eyes = Math.max(0, 1 - Math.abs(ph % 1 - 0.71) / 0.022); // one blink per loop
       }
+
+      if (motion !== 'stand') { P.chest += this.posture.lean * DEG; P.head += (this.posture.head - this.posture.lean) * DEG; }
 
       // Overlapping action: each link follows the one before it a little later. Whole harmonics keep the loop closed.
       const amp = { stand: 0, idle: 1, tell: 0.8, nod: 0.7, walk: 1.5, run: 2.1 }[motion];
@@ -459,5 +481,5 @@
     }
   }
 
-  window.RigEngine = { Rig, Painter, GAITS, MOTIONS };
+  window.RigEngine = { Rig, Painter, GAITS, MOODS, MOTIONS };
 })();

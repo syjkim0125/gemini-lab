@@ -2,6 +2,7 @@
  "name": "saber_curator",
  "title": "졸린 검치호 관장",
  "plan": "biped",
+ "mood": "sad",
  "source": "source.png",
  "base": "base.png",
  "bg": "#FF00FF",
