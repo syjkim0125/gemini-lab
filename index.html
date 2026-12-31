@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Lab — Game R&D & Pixel Rig Studio v4</title>
+  <style>
+    :root { --bg:#0d1017; --card:#151a26; --line:#283147; --txt:#eef2ff; --sub:#9aa5c4; --acc:#8b5cf6; --mint:#34d399; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:radial-gradient(circle at 20% 0%,#1d233a 0%,var(--bg) 60%); color:var(--txt); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 18px; }
+    .wrap { max-width:960px; width:100%; }
+    .badge { display:inline-block; padding:5px 12px; border-radius:999px; background:rgba(139,92,246,.18); border:1px solid rgba(139,92,246,.45); color:#c4b5fd; font-size:12px; font-weight:700; letter-spacing:.04em; }
+    h1 { margin:14px 0 8px; font-size:32px; line-height:1.25; }
+    p.lead { margin:0 0 28px; color:var(--sub); font-size:15px; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; transition:transform .16s ease,border-color .16s ease; }
+    .card:hover { transform:translateY(-3px); border-color:var(--acc); }
+    .card h2 { margin:0 0 8px; font-size:19px; }
+    .card p { margin:0 0 18px; color:var(--sub); font-size:13.5px; line-height:1.55; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; padding:11px 16px; border-radius:10px; font-weight:700; font-size:14px; background:var(--acc); color:#fff; }
+    .btn.sec { background:#1e2638; border:1px solid var(--line); color:var(--txt); }
+    .btn.sec:hover { border-color:var(--mint); color:var(--mint); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">GEMINI LAB · R&D ARCHIVE</span>
+    <h1>Game Fun Architecture &amp; Pixel Rig Studio v4</h1>
+    <p class="lead">10회 반복 학술·실무 딥리서치 원본 2종(게임 재미 설계 5계층 모델 &amp; 캐릭터 원화→도트→2D 리깅 파이프라인)과 차세대 웹 리깅 스튜디오 패키지입니다.</p>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h2>🎨 Pixel Rig Studio v4</h2>
+          <p>다중 포즈 시트 자동 분리, 3.5H/4.3H 해부학 팔 비율 교정, 아모달 몸통 복원, 이중 주파수 PixelOE 도트화, 3트랙 픽셀 스냅 &amp; 8~12 FPS 스텝 리깅 스튜디오</p>
+        </div>
+        <a class="btn" href="./studio/pixel_rig_studio_v4.html">스튜디오 v4 바로 실행 →</a>
+      </div>
+      <div class="card">
+        <div>
+          <h2>📘 리서치 원본 1: 게임 재미 설계</h2>
+          <p>장르 불문 5계층 재미 모델, 불확실성 11종, 동기 충돌 방지, 무작위성 계약 반례, 손맛·페이싱 튜닝 및 7대 증상 진단 프로토콜 전문</p>
+        </div>
+        <a class="btn sec" href="./docs/research/01_game_design_deep_research_raw.md">원본 마크다운 보기</a>
+      </div>
+      <div class="card">
+        <div>
+          <h2>🦴 리서치 원본 2: 원화→도트→리깅</h2>
+          <p>등신대별 관절 비율 캐논, 다중 턴어라운드 파싱, SDPose·아모달 복원, PixelOE·도트 미학, BBW/Green 메시 및 3트랙 래스터화 전문</p>
+        </div>
+        <a class="btn sec" href="./docs/research/02_pixel_rigging_deep_research_raw.md">원본 마크다운 보기</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
