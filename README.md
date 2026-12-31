@@ -1,6 +1,6 @@
-# 🧪 Gemini Lab — Game Design R&D & Pixel Rig Studio v4
+# 🧪 Gemini Lab — Game Design R&D & Pixel Rig Studio v5
 
-10회 반복 학술·실무 리서치를 통해 정립한 **장르 불문 게임 재미 설계 아키텍처**와 **캐릭터 원화 → 도트 변환 → 2D 스켈레탈 리깅 통합 파이프라인(`Pixel Rig Studio v4`)** 레포지토리입니다.
+10회 반복 학술·실무 리서치를 통해 정립한 **장르 불문 게임 재미 설계 아키텍처**와 **캐릭터 원화 → 도트 변환 → 2D 스켈레탈 리깅 통합 파이프라인(`Pixel Rig Studio v5`)** 레포지토리입니다.
 
 ## 📂 디렉터리 구조
 
@@ -8,8 +8,6 @@
 gemini-lab/
 ├── index.html                                         # GitHub Pages 메인 런처
 ├── README.md                                          # 프로젝트 개요 및 문서 색인
-├── GAME_FUN_DESIGN_SKILL.md                           # AI 에이전트용 게임 재미 진단·재설계 스킬 (v1.0)
-├── CHARACTER_PIXEL_RIG_SKILL.md                       # AI 에이전트용 원화→도트→2D 리깅 파이프라인 스킬 (v1.0)
 ├── docs/
 │   ├── 01_GAME_DESIGN_BIBLE.md                        # 실무용 5계층 재미 검증 체크리스트 요약본
 │   ├── 02_PIXEL_ART_RIGGING_PIPELINE.md               # 실무용 등신대 비율·아모달·3트랙 픽셀 리깅 요약본
@@ -18,14 +16,28 @@ gemini-lab/
 │       └── 02_pixel_rigging_deep_research_raw.md      # [리서치 원본 2] 원화·도트 변환·2D 스켈레탈 리깅 통합 가이드 (10회 반복)
 └── studio/
     ├── pixel_rig_studio_v5.html                       # 차세대 Pixel Rig Studio v5 (단일 파일 웹 스튜디오)
-    └── assets/
-        └── sleepy_ammonite_curator_sheet.png          # 다중 포즈(정면 + 3/4 측면) 3.5등신 테스트 원화 시트
+    ├── assets/
+    │   ├── sleepy_ammonite_curator_sheet.png          # 다중 포즈(정면 + 3/4 측면) 3.5등신 테스트 원화 시트
+    │   ├── sleepy_ammonite_curator_sheet.js           # 위 원화의 데이터 URL 사본 (HTML을 더블클릭해 열 때만 사용)
+    │   └── sprites/                                   # 픽셀 스프라이트 시트와 스튜디오용 번들
+    └── tools/
+        ├── bundle_artwork.py                          # 원화 PNG를 바꾼 뒤 .js 사본을 다시 만듦
+        └── bundle_sprite.py                           # pixelbanana-anim 결과를 sprites/로 가져옴
 ```
 
 ## 🚀 빠른 실행 (GitHub Pages / 로컬)
 
 - **GitHub Pages 배포 시:** `Settings → Pages → Deploy from a branch (main / root)` 설정 후 배포 URL 접속 시 `index.html` 런처에서 **`Pixel Rig Studio v5`**와 리서치 문서를 바로 열람할 수 있습니다.
 - **로컬 실행:** 별도 빌드 도구 없이 `studio/pixel_rig_studio_v5.html`을 브라우저에서 바로 열면 작동합니다.
+
+## 👾 픽셀 스프라이트 모드 (v5.2)
+
+스튜디오 상단의 **[원화 리깅] / [픽셀 스프라이트]** 탭으로 전환합니다. 픽셀 모드는 [pixelbanana-anim](https://github.com/pkid9212/pixelbanana-skills)이 만든 8방향 × (대기 2 + 걷기 4) 시트를 리샘플링 없이 정수 배율로 재생합니다.
+
+- 방향 버튼 또는 방향키·WASD로 이동, 8방향 동시 보기, 프레임 단위 확인, 재생 속도 조절
+- 원본 원화 비교, 얼굴 클로즈업, 심박 스트레스, PNG·JSON 내보내기는 두 모드에서 함께 사용
+- 새 결과 가져오기: `python3 studio/tools/bundle_sprite.py <pixelbanana 결과 폴더(out/eight/이름)>`
+- 저장소에 넣지 않고 볼 때는 1x 시트 PNG와 `sheet.json`을 스튜디오에 드래그 앤 드롭
 
 ## ✨ Pixel Rig Studio v5 핵심 업그레이드
 

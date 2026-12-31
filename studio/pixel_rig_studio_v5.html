@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PIXEL RIG STUDIO v5.1 — Authentic Iris & High-Res Seamless Mesh</title>
+<title>PIXEL RIG STUDIO v5.2 — Mesh Rig + Pixel Sprite Preview</title>
 <style>
   :root {
     --bg: #0d1017;
@@ -210,40 +210,69 @@
   .tag-warn { color: var(--warn); font-weight: 700; }
   .ecg-bar { height: 8px; border-radius: 99px; background: #0d1017; overflow: hidden; border: 1px solid var(--border); }
   .ecg-fill { height: 100%; width: 22%; background: linear-gradient(90deg, #10b981, #f59e0b, #f43f5e); transition: width 0.12s; }
+  /* Pixel sprite mode: each mode shows only its own controls */
+  body[data-mode="rig"] [data-only="sprite"], body[data-mode="sprite"] [data-only="rig"] { display: none; }
+  body[data-mode="sprite"] #stageCanvas, body[data-mode="sprite"] #pipCanvas, #spFrames { image-rendering: pixelated; }
+  #spLog { white-space: pre-line; }
+  body[data-mode="sprite"].sprite-all .pip-box { display: none; }
+  .mode-tabs { display: flex; gap: 4px; }
+  .dir-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .dir-pad button { padding: 7px 0; }
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; }
+  #spFrames { width: 100%; background: #0f131d; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; }
 </style>
 </head>
-<body>
+<body data-mode="rig">
 
 <header>
   <div class="brand">
     <span>🦴 PIXEL RIG STUDIO</span>
-    <span class="badge">v5.1 · 원화 홍채 보존 & 384px 연속 메시</span>
+    <span class="badge">v5.2 · 원화 리깅 + 픽셀 스프라이트</span>
+  </div>
+  <div class="mode-tabs">
+    <button id="btnModeRig" class="active">🦴 원화 리깅</button>
+    <button id="btnModeSprite">👾 픽셀 스프라이트</button>
   </div>
   <div class="toolbar">
     <button id="btnCompare" title="좌측에 무변형 원본 원화, 우측에 리깅 결과를 나란히 비교">🔍 원본 비교: OFF</button>
-    <button id="btnEyeTrack" class="active" title="원화 홍채 픽셀 조각만 미세 이동 (끄면 원화 얼굴 100% 고정)">👁️ 동공 모션: ON</button>
-    <button id="btnAutoView" class="active" title="측면 걷기/도주 시 3/4 측면 뷰로 자동 전환">🔄 멀티뷰 자동전환: ON</button>
-    <button id="btnFlipDir" title="좌/우 방향 반전">↔ 방향: 우(▶)</button>
-    <button id="btnSelOut" title="이미 선화가 있는 일러스트는 OFF 권장, 저해상도 도트에서만 ON">🎨 외곽 색선: OFF</button>
-    <button id="btnShowMesh" title="연속 가중치 삼각 메시 와이어프레임 확인">🕸️ 메시 보기: OFF</button>
-    <button id="btnShowSeam" title="DP 선화 분할선 및 뼈대 피벗 확인">🦴 본/분할선: OFF</button>
-    <select id="selRes" title="렌더링 해상도 모드">
+    <button data-only="rig" id="btnEyeTrack" class="active" title="원화 홍채 픽셀 조각만 미세 이동 (끄면 원화 얼굴 100% 고정)">👁️ 동공 모션: ON</button>
+    <button data-only="rig" id="btnAutoView" class="active" title="측면 걷기/도주 시 3/4 측면 뷰로 자동 전환">🔄 멀티뷰 자동전환: ON</button>
+    <button data-only="rig" id="btnFlipDir" title="좌/우 방향 반전">↔ 방향: 우(▶)</button>
+    <button data-only="rig" id="btnSelOut" title="이미 선화가 있는 일러스트는 OFF 권장, 저해상도 도트에서만 ON">🎨 외곽 색선: OFF</button>
+    <button data-only="rig" id="btnShowMesh" title="연속 가중치 삼각 메시 와이어프레임 확인">🕸️ 메시 보기: OFF</button>
+    <button data-only="rig" id="btnShowSeam" title="DP 선화 분할선 및 뼈대 피벗 확인">🦴 본/분할선: OFF</button>
+    <select data-only="rig" id="selRes" title="렌더링 해상도 모드">
       <option value="384" selected>✨ 원화 고화질 2.5D (384px)</option>
       <option value="192">💎 HD 도트 (192px)</option>
       <option value="128">🟩 표준 도트 (128px)</option>
       <option value="96">👾 레트로 도트 (96px)</option>
     </select>
-    <select id="selFps" title="프레임 보간 속도">
+    <select data-only="rig" id="selFps" title="프레임 보간 속도">
       <option value="60" selected>부드러운 60 FPS (2.5D 권장)</option>
       <option value="12">스텝 보간 12 FPS (도트 권장)</option>
       <option value="8">스텝 보간 8 FPS (클래식)</option>
     </select>
+    <button data-only="sprite" id="btnSpAll">🧭 8방향 모두 보기: OFF</button>
   </div>
 </header>
 
 <main>
   <aside class="sidebar">
-    <div class="card">
+    <div class="card" data-only="sprite">
+      <div class="card-title"><span>1. 픽셀 스프라이트 시트 입력</span></div>
+      <div id="spDrop" class="dropzone">
+        <strong>👾 sheet.png + sheet.json 드래그 앤 드롭</strong>
+        <p>pixelbanana-anim 결과(8방향 × 대기 2 · 걷기 4)를<br/>그대로 재생합니다</p>
+        <input type="file" id="spFile" accept="image/png,application/json,.json" multiple style="display:none" />
+      </div>
+      <button id="btnSpReload">🐚 저장소 스프라이트 다시 불러오기</button>
+    </div>
+    <div class="card" data-only="sprite">
+      <div class="card-title"><span>2. 스프라이트 정보</span></div>
+      <div id="spLog" class="status-log"></div>
+    </div>
+    <div class="card" data-only="rig">
       <div class="card-title">
         <span>1. 멀티포즈 원화 시트 입력</span>
         <span style="font-size:10px;color:var(--ok)">CCA 홍채 보호</span>
@@ -256,7 +285,7 @@
       <button id="btnReloadAsset">🐚 studio/assets 원화 시트 다시 불러오기</button>
     </div>
 
-    <div class="card">
+    <div class="card" data-only="rig">
       <div class="card-title">
         <span>2. 감지된 캐릭터 뷰 (Turnaround)</span>
         <span id="viewCountBadge" style="font-size:11px;color:var(--muted)">-</span>
@@ -272,7 +301,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-only="rig">
       <div class="card-title"><span>3. 파이프라인 검수 로그</span></div>
       <div id="statusLog" class="status-log"></div>
     </div>
@@ -291,7 +320,28 @@
   </section>
 
   <aside class="sidebar right">
-    <div class="card">
+    <div class="card" data-only="sprite">
+      <div class="card-title"><span>3. 모션 · 방향</span><span style="font-size:10px;color:var(--muted)">방향키 / WASD로 이동</span></div>
+      <div class="seg">
+        <button data-sp-motion="idle" class="active">😌 대기</button>
+        <button data-sp-motion="walk">🚶 걷기</button>
+      </div>
+      <div class="dir-pad" id="spPad"></div>
+    </div>
+    <div class="card" data-only="sprite">
+      <div class="card-title"><span>4. 프레임 검수</span><span id="spFrameLabel" style="font-size:11px;color:var(--muted)">-</span></div>
+      <canvas id="spFrames" width="270" height="80" title="프레임을 클릭하면 멈춰서 보여줍니다"></canvas>
+      <div class="seg">
+        <button id="btnSpPrev" aria-label="이전 프레임">◀</button>
+        <button id="btnSpPlay">⏸ 일시정지</button>
+        <button id="btnSpNext" aria-label="다음 프레임">▶</button>
+      </div>
+      <div class="row">
+        <label>재생 속도 <span id="spSpeedLabel">100%</span></label>
+        <input type="range" id="rngSpSpeed" min="25" max="200" step="5" value="100" />
+      </div>
+    </div>
+    <div class="card" data-only="rig">
       <div class="card-title"><span>4. 뷰 인지 애니메이션 프리셋</span></div>
       <div class="anim-grid">
         <button class="anim-btn active" data-anim="idle">
@@ -331,15 +381,15 @@
         <label>💓 심박 스트레스 (C안)</label>
         <input type="range" id="rngStress" min="0" max="100" value="18" />
       </div>
-      <div class="row">
+      <div class="row" data-only="rig">
         <label>🎐 곱슬머리 스프링 탄성</label>
         <input type="range" id="rngSpring" min="0" max="200" value="100" />
       </div>
-      <div class="row">
+      <div class="row" data-only="rig">
         <label>🧸 베개 허그 바운스</label>
         <input type="range" id="rngPillow" min="0" max="200" value="100" />
       </div>
-      <div class="row">
+      <div class="row" data-only="rig">
         <label>😑 추가 눈꺼풀 덮기</label>
         <input type="range" id="rngEyelid" min="0" max="100" value="0" />
       </div>
@@ -347,8 +397,8 @@
 
     <div class="card">
       <div class="card-title"><span>6. 에셋 내보내기 (Export)</span></div>
-      <button class="primary" id="btnExportSheet">🎞️ 현재 모션 8프레임 스프라이트 시트 PNG</button>
-      <button id="btnExportJson">📄 멀티뷰 리깅 메타데이터 JSON</button>
+      <button class="primary" id="btnExportSheet">🎞️ 현재 모션 스프라이트 시트 PNG</button>
+      <button id="btnExportJson">📄 메타데이터 JSON</button>
     </div>
   </aside>
 </main>
@@ -372,6 +422,7 @@
   const outCtx = outBuf.getContext('2d');
 
   const state = {
+    mode: 'rig', // 'rig' = mesh-deformed artwork, 'sprite' = pixelbanana sprite sheet
     views: [],
     selectedViewIdx: 0,
     activeViewIdx: 0,
@@ -1017,6 +1068,7 @@
         if (topY > 0) {
           const sampleY = Math.min(BASE_H - 1, topY + 4);
           const si = (sampleY * baseW + x) * 4;
+          if (arr[si + 3] <= 128) continue; // a thin seam leftover: its sample is transparent black, not skin
           const sr = arr[si], sg = arr[si + 1], sb = arr[si + 2];
           for (let y = Math.max(Math.floor(BASE_H * 0.63), topY - extPx); y <= topY; y++) {
             const di = (y * baseW + x) * 4;
@@ -1130,8 +1182,8 @@
 
     const a = (x0 * (v1 - v2) - v0 * (x1 - x2) + (x1 * v2 - x2 * v1)) / det;
     const b = (y0 * (v1 - v2) - v0 * (y1 - y2) + (y1 * v2 - y2 * v1)) / det;
-    const c = (u0 * (x1 - x2) - x0 * (u1 - x2) + (u1 * x2 - u2 * x1)) / det;
-    const d = (u0 * (y1 - y2) - y0 * (u1 - y2) + (u1 * y2 - u2 * y1)) / det;
+    const c = (u0 * (x1 - x2) - x0 * (u1 - u2) + (u1 * x2 - u2 * x1)) / det;
+    const d = (u0 * (y1 - y2) - y0 * (u1 - u2) + (u1 * y2 - u2 * y1)) / det;
     const e = (u0 * (v1 * x2 - v2 * x1) - v0 * (u1 * x2 - u2 * x1) + x0 * (u1 * v2 - u2 * v1)) / det;
     const f = (u0 * (v1 * y2 - v2 * y1) - v0 * (u1 * y2 - u2 * y1) + y0 * (u1 * v2 - u2 * v1)) / det;
 
@@ -1393,12 +1445,17 @@
   // =========================================================================
   // VIEW-AWARE KINEMATICS (Scaled for BASE_H = 384)
   // =========================================================================
-  function evaluatePose(tSec, dt, view) {
-    const stressNorm = state.stress / 100;
-    const bpm = Math.round(68 + stressNorm * 78 + (state.anim === 'lie_tell' ? 24 : 0));
+  function showBpm(extra) {
+    const bpm = Math.round(68 + (state.stress / 100) * 78 + extra);
     document.getElementById('bpmLabel').textContent = `${bpm} BPM`;
     document.getElementById('bpmLabel').style.color = bpm > 115 ? 'var(--warn)' : 'var(--ok)';
     document.getElementById('ecgFill').style.width = `${Math.min(100, Math.round((bpm - 60) / 1.1))}%`;
+    return bpm;
+  }
+
+  function evaluatePose(tSec, dt, view) {
+    const stressNorm = state.stress / 100;
+    showBpm(state.anim === 'lie_tell' ? 24 : 0);
 
     const quantT = state.stepFps >= 60 ? tSec : Math.floor(tSec * state.stepFps) / state.stepFps;
     const isFront = view.viewType === 'FRONT';
@@ -1853,6 +1910,7 @@
   }
 
   function tryAutoLoadRepoAsset() {
+    if (location.protocol === 'file:') return loadArtworkBundle();
     const candidates = [
       './assets/sleepy_ammonite_curator_sheet.png',
       '../studio/assets/sleepy_ammonite_curator_sheet.png'
@@ -1871,6 +1929,20 @@
       im.src = candidates[idx];
     };
     tryNext();
+  }
+
+  // Opened as a local file: Chrome blocks reading file:// image pixels, so use the data URL copy of the artwork
+  function loadArtworkBundle() {
+    const s = document.createElement('script');
+    s.src = './assets/sleepy_ammonite_curator_sheet.js'; // written by studio/tools/bundle_artwork.py
+    s.onload = () => {
+      s.remove();
+      const im = new Image();
+      im.onload = () => loadFromSource(im);
+      im.src = window.RIG_ARTWORK;
+    };
+    s.onerror = () => { s.remove(); loadFromSource(generateCleanPlaceholderSheet()); };
+    document.head.appendChild(s);
   }
 
   // UI Handlers
@@ -1899,6 +1971,7 @@
   document.getElementById('btnReloadAsset').onclick = () => tryAutoLoadRepoAsset();
   document.getElementById('btnCompare').onclick = (e) => {
     state.compareOriginal = !state.compareOriginal;
+    sprite.x = sprite.y = 0;
     e.currentTarget.classList.toggle('active', state.compareOriginal);
     e.currentTarget.textContent = `🔍 원본 비교: ${state.compareOriginal ? 'ON' : 'OFF'}`;
   };
@@ -1964,6 +2037,7 @@
   stageWrap.onmouseleave = () => { state.mouseInside = false; };
 
   document.getElementById('btnExportSheet').onclick = () => {
+    if (state.mode === 'sprite') return exportSpriteStrip();
     const frames = 8, fw = 260, fh = 320;
     const sheet = document.createElement('canvas');
     sheet.width = fw * frames; sheet.height = fh;
@@ -1982,6 +2056,7 @@
   };
 
   document.getElementById('btnExportJson').onclick = () => {
+    if (state.mode === 'sprite') return exportSpriteJson();
     const meta = {
       studioVersion: '5.1-authentic-iris-384px',
       targetHeight: state.targetRes,
@@ -2002,12 +2077,315 @@
     a.click();
   };
 
+  // =========================================================================
+  // PIXEL SPRITE MODE — plays a pixelbanana-anim sheet (rows = directions, cols = frames) without resampling
+  // =========================================================================
+  const SPRITE_BUNDLE = './assets/sprites/sleepy_ammonite.js'; // written by studio/tools/bundle_sprite.py
+  const DEFAULT_SHEET = {
+    rows: ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'],
+    cols: ['idle1', 'idle2', 'walk1', 'walk2', 'walk3', 'walk4'],
+    anims: { idle: [0, 1], walk: [2, 3, 4, 5] },
+    ms: { idle: 400, walk: 140 },
+    mirrored: { SW: 'SE', W: 'E', NW: 'NE' }
+  };
+  const DIR_LABEL = { S: '↓ 정면', SE: '↘', E: '→ 우', NE: '↗', N: '↑ 뒤', NW: '↖', W: '← 좌', SW: '↙' };
+  const BASE_BPM = 82; // BPM at the default stress slider value: idle plays at its own speed there
+  const sprite = { img: null, meta: null, motion: 'idle', dir: 'S', frame: 0, clock: 0, playing: true, speed: 1, all: false, x: 0, y: 0 };
+  const heldKeys = new Set();
+  const KEY_VEC = {
+    ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1],
+    ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0]
+  };
+  const el = (id) => document.getElementById(id);
+
+  function setMode(mode) {
+    state.mode = mode;
+    document.body.dataset.mode = mode;
+    el('btnModeRig').classList.toggle('active', mode === 'rig');
+    el('btnModeSprite').classList.toggle('active', mode === 'sprite');
+    heldKeys.clear();
+    if (mode === 'rig') document.querySelector('.anim-btn.active').click(); // restore the rig HUD text
+  }
+
+  function spriteMessage(text, isError) {
+    el('spLog').textContent = text;
+    el('spLog').style.color = isError ? 'var(--warn)' : '';
+  }
+
+  function setSprite(img, rawMeta) {
+    const meta = { ...DEFAULT_SHEET, ...(rawMeta || {}) };
+    const nc = meta.cols.length, nr = meta.rows.length;
+    const [fw, fh] = meta.frame_size || [img.width / nc, img.height / nr];
+    const tooBig = !(rawMeta && rawMeta.frame_size) && Math.max(fw, fh) > 128; // artwork or an enlarged preview, not a 1x sheet
+    if (tooBig || img.width !== fw * nc || img.height !== fh * nr || !Number.isInteger(fw) || !Number.isInteger(fh)) {
+      spriteMessage(`시트 크기가 맞지 않습니다. 이미지 ${img.width}×${img.height}px, 필요한 크기는 ${nc}열 × ${nr}행의 배수입니다. 확대본(_x8)이 아닌 1x 시트와 sheet.json을 함께 넣어 주세요.`, true);
+      return false;
+    }
+    meta.frame_size = [fw, fh];
+    sprite.img = img;
+    sprite.meta = meta;
+    if (!meta.rows.includes(sprite.dir)) sprite.dir = meta.rows[0];
+    sprite.frame = 0;
+    sprite.clock = 0;
+    buildDirPad();
+    const colors = meta.palette ? ` · ${meta.palette.length}색` : '';
+    spriteMessage(`${meta.name || '이름 없음'} · 프레임 ${fw}×${fh}px${colors}\n대기 ${meta.anims.idle.length}프레임 · 걷기 ${meta.anims.walk.length}프레임\n좌우반전 방향: ${Object.keys(meta.mirrored).join(', ') || '없음'}`);
+    return true;
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error('이미지를 열 수 없습니다.'));
+      im.src = src;
+    });
+  }
+
+  function loadRepoSprite(openWhenFound) {
+    const s = document.createElement('script');
+    s.src = SPRITE_BUNDLE;
+    s.onload = async () => {
+      s.remove();
+      if (setSprite(await loadImage(window.PIXEL_SPRITE.png), window.PIXEL_SPRITE.meta) && openWhenFound) setMode('sprite');
+    };
+    s.onerror = () => {
+      s.remove();
+      if (!sprite.img) spriteMessage('저장소에 아직 스프라이트가 없습니다. pixelbanana-anim 결과의 1x 시트 PNG와 sheet.json을 위 상자에 넣어 주세요.');
+    };
+    document.head.appendChild(s);
+  }
+
+  async function handleSpriteFiles(files) {
+    const list = [...files];
+    const png = list.find(f => f.type === 'image/png');
+    const json = list.find(f => f.name.endsWith('.json'));
+    if (!png) return spriteMessage('시트 PNG가 필요합니다.', true);
+    const url = URL.createObjectURL(png);
+    try {
+      const meta = json ? JSON.parse(await json.text()) : null;
+      setSprite(await loadImage(url), meta);
+    } catch (err) {
+      spriteMessage(`불러오지 못했습니다: ${err.message}`, true);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function buildDirPad() {
+    const pad = el('spPad');
+    pad.innerHTML = '';
+    for (const d of ['NW', 'N', 'NE', 'W', null, 'E', 'SW', 'S', 'SE']) {
+      const b = document.createElement(d ? 'button' : 'span');
+      if (d) {
+        b.textContent = DIR_LABEL[d];
+        b.dataset.dir = d;
+        b.disabled = !sprite.meta.rows.includes(d);
+        b.onclick = () => { sprite.dir = d; sprite.x = sprite.y = 0; };
+      }
+      pad.appendChild(b);
+    }
+  }
+
+  function setPlaying(on) {
+    sprite.playing = on;
+    el('btnSpPlay').textContent = on ? '⏸ 일시정지' : '▶ 재생';
+  }
+
+  function stepFrame(delta) {
+    if (!sprite.meta) return;
+    const n = sprite.meta.anims[sprite.motion].length;
+    setPlaying(false);
+    sprite.frame = (sprite.frame + delta + n) % n;
+  }
+
+  function drawFrame(ctx, dir, motion, frame, dx, dy, scale) {
+    const [fw, fh] = sprite.meta.frame_size;
+    const col = sprite.meta.anims[motion][frame % sprite.meta.anims[motion].length];
+    ctx.drawImage(sprite.img, col * fw, sprite.meta.rows.indexOf(dir) * fh, fw, fh, dx, dy, fw * scale, fh * scale);
+  }
+
+  function drawShadow(ctx, cx, y, r) {
+    ctx.fillStyle = 'rgba(8, 10, 18, 0.52)';
+    ctx.beginPath();
+    ctx.ellipse(cx, y, r, r * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function renderSprite(dt, ctx, sw, sh) {
+    const bpm = showBpm(0);
+    ctx.clearRect(0, 0, sw, sh);
+    pipCtx.clearRect(0, 0, pipCanvas.width, pipCanvas.height);
+    if (!sprite.img) {
+      ctx.fillStyle = '#93a0bd';
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('왼쪽 상자에 픽셀 스프라이트 시트를 넣어 주세요', sw / 2, sh / 2);
+      el('hudViewInfo').textContent = '스프라이트 없음';
+      el('hudAnimInfo').textContent = '-';
+      return;
+    }
+
+    // Arrow keys / WASD drive the character; releasing them returns to the selected motion
+    let vx = 0, vy = 0;
+    for (const k of heldKeys) { vx += KEY_VEC[k][0]; vy += KEY_VEC[k][1]; }
+    vx = Math.sign(vx); vy = Math.sign(vy);
+    const moving = vx !== 0 || vy !== 0;
+    if (moving) sprite.dir = (vy < 0 ? 'N' : vy > 0 ? 'S' : '') + (vx > 0 ? 'E' : vx < 0 ? 'W' : '');
+    const motion = moving ? 'walk' : sprite.motion;
+    const n = sprite.meta.anims[motion].length;
+    if (sprite.playing || moving) {
+      const heart = motion === 'idle' ? bpm / BASE_BPM : 1; // a stressed heart breathes faster
+      sprite.clock += dt * 1000 * sprite.speed * heart;
+      const ms = sprite.meta.ms[motion];
+      while (sprite.clock >= ms) { sprite.clock -= ms; sprite.frame++; }
+    }
+    sprite.frame %= n;
+
+    const [fw, fh] = sprite.meta.frame_size;
+    ctx.imageSmoothingEnabled = false;
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 12px sans-serif';
+    if (sprite.all) {
+      const cols = 4, rows = Math.ceil(sprite.meta.rows.length / cols);
+      const cw = sw / cols, ch = (sh - 60) / rows;
+      const k = Math.max(1, Math.floor(Math.min((cw - 12) / fw, (ch - 34) / fh)));
+      sprite.meta.rows.forEach((d, i) => {
+        const cx = Math.round((i % cols + 0.5) * cw), top = Math.round(50 + Math.floor(i / cols) * ch);
+        drawShadow(ctx, cx, top + fh * k - k, fw * k * 0.3);
+        drawFrame(ctx, d, motion, sprite.frame, cx - Math.round(fw * k / 2), top, k);
+        ctx.fillStyle = d === sprite.dir ? '#c4b5fd' : '#93a0bd';
+        ctx.fillText(DIR_LABEL[d] + (sprite.meta.mirrored[d] ? ' (반전)' : ''), cx, top + fh * k + 20);
+      });
+    } else {
+      const view = state.compareOriginal && state.views.length
+        ? (state.views.find(v => (v.viewType === 'FRONT') === (sprite.dir === 'S')) || state.views[0]) : null;
+      const area = view ? sw / 2 : sw;
+      const k = Math.max(1, Math.floor(Math.min(area * 0.9 / fw, sh * (view ? 0.68 : 0.8) / fh)));
+      const w = fw * k, h = fh * k;
+      if (moving) {
+        const v = (k * 14 * sprite.speed * dt) / Math.hypot(vx, vy); // about one body width per walk cycle
+        sprite.x += vx * v; sprite.y += vy * v;
+        const limX = Math.max(0, (area - w) / 2), limY = Math.max(0, (sh - h) / 2 - 24);
+        sprite.x = Math.max(-limX, Math.min(limX, sprite.x));
+        sprite.y = Math.max(-limY, Math.min(limY, sprite.y));
+      }
+      const cx = Math.round(sw - area / 2 + sprite.x);
+      const top = Math.round((sh - h) / 2 + sprite.y);
+      drawShadow(ctx, cx, top + h - k, w * 0.3);
+      drawFrame(ctx, sprite.dir, motion, sprite.frame, cx - Math.round(w / 2), top, k);
+      if (view) {
+        const oh = h, ow = Math.round(view.baseW * oh / BASE_H);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(view.origCleanCanvas, Math.round(sw / 4 - ow / 2), Math.round((sh - oh) / 2), ow, oh);
+        ctx.fillStyle = '#93c5fd';
+        ctx.fillText('원본 원화', sw / 4, Math.round((sh + oh) / 2) + 24);
+      }
+    }
+
+    // Face close-up: the top part of the current frame at a whole-number scale
+    pipCtx.imageSmoothingEnabled = false;
+    const crop = Math.min(fw, Math.ceil(fh * 0.55));
+    const pk = Math.max(1, Math.floor(pipCanvas.width / crop));
+    drawFrame(pipCtx, sprite.dir, motion, sprite.frame, Math.round((pipCanvas.width - fw * pk) / 2), 2, pk);
+
+    el('hudViewInfo').textContent = `방향: ${DIR_LABEL[sprite.dir]}${sprite.meta.mirrored[sprite.dir] ? ` · ${sprite.meta.mirrored[sprite.dir]} 좌우반전` : ''} · ${fw}×${fh}px`;
+    el('hudAnimInfo').textContent = `모션: ${motion === 'idle' ? '대기' : '걷기'} ${sprite.frame + 1}/${n}`;
+    el('spFrameLabel').textContent = `${sprite.frame + 1} / ${n}`;
+    el('spPad').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.dir === sprite.dir));
+    drawFrameStrip(motion, n);
+  }
+
+  function drawFrameStrip(motion, n) {
+    const c = el('spFrames'), g = c.getContext('2d');
+    const [fw, fh] = sprite.meta.frame_size;
+    const cw = c.width / n, k = Math.max(1, Math.floor(Math.min((cw - 6) / fw, 140 / fh)));
+    if (c.height !== fh * k + 8) c.height = fh * k + 8;
+    g.clearRect(0, 0, c.width, c.height);
+    g.imageSmoothingEnabled = false;
+    for (let i = 0; i < n; i++) {
+      if (i === sprite.frame) { g.fillStyle = 'rgba(124, 106, 255, 0.35)'; g.fillRect(i * cw, 0, cw, c.height); }
+      drawFrame(g, sprite.dir, motion, i, Math.round((i + 0.5) * cw - fw * k / 2), 4, k);
+    }
+  }
+
+  function download(name, href) {
+    const a = document.createElement('a');
+    a.download = name;
+    a.href = href;
+    a.click();
+  }
+
+  function exportSpriteStrip() {
+    if (!sprite.img) return spriteMessage('내보낼 스프라이트가 없습니다.', true);
+    const [fw, fh] = sprite.meta.frame_size, n = sprite.meta.anims[sprite.motion].length;
+    const c = document.createElement('canvas');
+    c.width = fw * n; c.height = fh;
+    for (let i = 0; i < n; i++) drawFrame(c.getContext('2d'), sprite.dir, sprite.motion, i, i * fw, 0, 1);
+    download(`${sprite.meta.name || 'sprite'}_${sprite.dir}_${sprite.motion}_${n}f.png`, c.toDataURL('image/png'));
+  }
+
+  function exportSpriteJson() {
+    if (!sprite.meta) return spriteMessage('내보낼 스프라이트가 없습니다.', true);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(sprite.meta, null, 2)], { type: 'application/json' }));
+    download(`${sprite.meta.name || 'sprite'}_sheet.json`, url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  el('btnModeRig').onclick = () => setMode('rig');
+  el('btnModeSprite').onclick = () => setMode('sprite');
+  el('btnSpReload').onclick = () => loadRepoSprite(false);
+  el('btnSpAll').onclick = (e) => {
+    sprite.all = !sprite.all;
+    e.currentTarget.classList.toggle('active', sprite.all);
+    e.currentTarget.textContent = `🧭 8방향 모두 보기: ${sprite.all ? 'ON' : 'OFF'}`;
+    document.body.classList.toggle('sprite-all', sprite.all); // the close-up box would cover the last direction
+    sprite.x = sprite.y = 0;
+  };
+  document.querySelectorAll('[data-sp-motion]').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('[data-sp-motion]').forEach(o => o.classList.toggle('active', o === b));
+      sprite.motion = b.dataset.spMotion;
+      sprite.frame = 0;
+      sprite.clock = 0;
+    };
+  });
+  el('btnSpPlay').onclick = () => setPlaying(!sprite.playing);
+  el('btnSpPrev').onclick = () => stepFrame(-1);
+  el('btnSpNext').onclick = () => stepFrame(1);
+  el('spFrames').onclick = (e) => {
+    if (!sprite.meta) return;
+    const r = e.currentTarget.getBoundingClientRect(), n = sprite.meta.anims[sprite.motion].length;
+    setPlaying(false);
+    sprite.frame = Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n));
+  };
+  el('rngSpSpeed').oninput = (e) => {
+    sprite.speed = parseInt(e.target.value, 10) / 100;
+    el('spSpeedLabel').textContent = `${e.target.value}%`;
+  };
+  const spDrop = el('spDrop'), spFile = el('spFile');
+  spDrop.onclick = () => spFile.click();
+  spFile.onclick = (e) => e.stopPropagation();
+  spDrop.ondragover = (e) => { e.preventDefault(); spDrop.classList.add('dragover'); };
+  spDrop.ondragleave = () => spDrop.classList.remove('dragover');
+  spDrop.ondrop = (e) => { e.preventDefault(); spDrop.classList.remove('dragover'); handleSpriteFiles(e.dataTransfer.files); };
+  spFile.onchange = () => { if (spFile.files.length) handleSpriteFiles(spFile.files); spFile.value = ''; };
+  window.addEventListener('keydown', (e) => {
+    if (state.mode !== 'sprite' || !KEY_VEC[e.code] || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input, select')) return;
+    e.preventDefault();
+    heldKeys.add(e.code);
+  });
+  window.addEventListener('keyup', (e) => heldKeys.delete(e.code));
+  window.addEventListener('blur', () => heldKeys.clear());
+
   tryAutoLoadRepoAsset();
+  loadRepoSprite(true);
   let lastT = performance.now();
   function tick(now) {
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
-    renderSceneAtTime(now / 1000, dt, stageCtx, stageCanvas.width, stageCanvas.height, true);
+    if (state.mode === 'sprite') renderSprite(dt, stageCtx, stageCanvas.width, stageCanvas.height);
+    else renderSceneAtTime(now / 1000, dt, stageCtx, stageCanvas.width, stageCanvas.height, true);
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);

@@ -1,6 +1,6 @@
 # 01. Game Design Bible — 실무 핵심 체크리스트
 
-> 상세 학술 근거와 10회 반복 리서치 전문은 [`docs/research/01_game_design_deep_research_raw.md`](./research/01_game_design_deep_research_raw.md) 및 루트의 [`GAME_FUN_DESIGN_SKILL.md`](../GAME_FUN_DESIGN_SKILL.md)를 참조하세요.
+> 상세 학술 근거와 10회 반복 리서치 전문은 [`docs/research/01_game_design_deep_research_raw.md`](./research/01_game_design_deep_research_raw.md)를 참조하세요.
 
 ## 1. 5계층 재미 진단 체크리스트 (프로토타입 출시/수정 전 필수 점검)
 

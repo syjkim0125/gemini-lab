@@ -20,7 +20,7 @@ Keep context lean. Do **NOT** preload `docs/` files unless the task explicitly r
 ## 2. Progressive Disclosure Router (Read On-Demand Only)
 Open these files **only** when working on the corresponding subsystem:
 - Core loop redesign or playtest debugging → `docs/01_GAME_DESIGN_BIBLE.md`
-- Empirical citations, uncertainty matrix, or pacing FSM → `docs/research/01_game_design_deep_research.md`
+- Empirical citations, uncertainty matrix, or pacing FSM → `docs/research/01_game_design_deep_research_raw.md`
 - Sheet parser, Oklab quantization, or Sel-Out shader → `docs/02_PIXEL_ART_RIGGING_PIPELINE.md`
 - BBW/Green Coordinates math, LBS volume preservation, or amodal specs → `docs/research/02_pixel_rigging_deep_research_raw.md`
 

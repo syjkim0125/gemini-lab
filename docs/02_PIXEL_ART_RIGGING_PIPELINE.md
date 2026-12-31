@@ -1,6 +1,6 @@
 # 02. Pixel Art & 2D Skeletal Rigging Pipeline — 실무 핵심 규격
 
-> 상세 학술 근거·수식 및 10회 반복 리서치 전문은 [`docs/research/02_pixel_rigging_deep_research_raw.md`](./research/02_pixel_rigging_deep_research_raw.md) 및 루트의 [`CHARACTER_PIXEL_RIG_SKILL.md`](../CHARACTER_PIXEL_RIG_SKILL.md)를 참조하세요.
+> 상세 학술 근거·수식 및 10회 반복 리서치 전문은 [`docs/research/02_pixel_rigging_deep_research_raw.md`](./research/02_pixel_rigging_deep_research_raw.md)를 참조하세요.
 
 ## 1. 5단계 표준 파이프라인 요약 (`Pixel Rig Studio v4`)
 
