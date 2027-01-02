@@ -117,12 +117,29 @@ Open hands look like flailing at a run. Once the rig is built, have the hands dr
 
 1. `PY TOOL hands <scratch>/hands.png <folder> [<folder> ...]` lays the lower arms of all these characters on one sheet and writes the request
    next to it (`hands.prompt.txt`). One image serves five characters; do them together, image limits are small.
-2. Attach `hands.png` in Gemini as in step 2. Accept it only if every cuff is where it was and every hand is a fist. The bottom strip stays empty:
-   that is where Gemini puts its mark.
+2. Attach `hands.png` in Gemini as in step 2. Accept it only if every cuff is where it was and every hand is a fist. Top row: back of the hand.
+   Bottom row: curled fingers and palm. **In both rows the thumb is on the right**, or the palm looks at the floor once the arm is raised. One wrong
+   hand: ask for that hand again in the same chat. The bottom strip stays empty: that is where Gemini puts its mark.
 3. `PY TOOL fists <scratch>/hands.json <drawn.png>` writes `fist_near.png` and `fist_far.png` into each folder; build each folder again.
    `cuff_error` in the report above 0.09 means the sleeve was redrawn too: look at `review.png`, ask again if it shows.
 
 Skip it for characters that hug or hold something. Without the files the open hand is used.
+
+### Shoes that point the way the character walks
+
+A standing figure is drawn with its toes apart: the near shoe looks at the viewer, which is wrong as soon as the character moves sideways.
+
+1. `PY TOOL shoes <scratch>/shoes.png <folder> [<folder> ...]` lays all feet on one sheet, four per row. One image serves six characters.
+2. Attach it in Gemini as in step 2. Accept it only if every shoe points right with its whole sole visible and the legs are where they were.
+3. `PY TOOL fists <scratch>/shoes.json <drawn.png>` writes `shoe_near.png` and `shoe_far.png`; build again. Heel and toe of the new sole are found by
+   the build. `leg_error` above 0.09 means the leg was redrawn too.
+
+The drawn shoes stay in the standing motions; the turned ones show in 걷기 and 뛰기.
+
+### Blemishes
+
+Options of a part in `character.json`, in base pixels: `"mark": [x, y]` takes Gemini's pale star off at that center, `"pale": [x0, y0, x1, y1]` does it on
+skin (the box must have clean skin above it), `"trim": [[[x, y], ...]]` cuts off leftovers of a neighbour.
 
 ### Faces: gaze, expressions, a talking mouth
 
@@ -144,6 +161,8 @@ Open `studio/pixel_rig_studio_v6.html`, pick the character, and look at every mo
 - 기본 자세 equals the base; no gap opens at shoulders, hips or neck in 뛰기; the near arm passes in front of the body, the far arm behind;
 - 대기, for at least 20 seconds: the feet do not move, the weight shifts, the eyes lead the head, blinks do not pull the fringe down;
 - 뛰기: the hands are fists and the shoes bend at the ball; wrists and shoe bends are found from the drawing, there is no joint to place;
+- 걷기 and 뛰기, paused and **zoomed in** on each hand and foot at ten points of the cycle, beside a 3D figure doing the same (docs/05): thumb up, palm to
+  the body, far elbow close to the body, both shoes pointing forward, no fold in the shoe, no crumbs floating beside the clothes;
 - the tail and hair bend, they do not swing like a board; the face close-up has no seam.
 - pixel mode: at 96px the face of a tall character (head under a fifth of the height) turns to mush; use 128px or more.
 

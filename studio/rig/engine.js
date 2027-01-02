@@ -11,6 +11,9 @@
   const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   const frac = (x) => x - Math.floor(x);
   const wrap = (a) => { a = (a + Math.PI) % TAU; return (a < 0 ? a + TAU : a) - Math.PI; };
+  const mean = (keys) => keys.reduce((s, k) => s + k[1], 0) / keys.length;
+  /** Shorten a vector along one direction: a limb that points toward the viewer looks shorter, not thinner. */
+  const shorten = (x, y, along, k) => { if (k === 1) return [x, y]; const c = Math.cos(along), s = Math.sin(along), d = (x * c + y * s) * (k - 1); return [x + d * c, y + d * s]; };
   const rot = (x, y, a) => { const c = Math.cos(a), s = Math.sin(a); return [c * x - s * y, s * x + c * y]; };
 
   /** Closed curve through [phase, value] keys, eased between keys. */
@@ -50,19 +53,36 @@
   // short legs with a human bounce per leg length would look stiff. twist (shoulder travel, body heights) and sway (degrees) turn the trunk.
   // pelvis: how far a hip joint travels with its own leg (leg lengths). flex: how far a shoe bends over the ball of the foot (degrees).
   // bob: body heights. A runner rises and falls by about 5% of the height on legs of half the height; these legs are a quarter of it.
-  // near, far: [forward, back] swing of each arm in degrees; elbow: [arm back, arm forward]; tuck: extra bend of the far elbow.
   const GAITS = {
     walk: {
-      cycle: 1.0, duty: 0.60, stride: 1, lift: 1, meet: [0.8, 0.45], bob: [0.01, 0.016], bobPhase: [0.04, 0.09], lean: 4, near: [18, 24], far: [15, 15], elbow: [10, 40], tuck: -16, twist: 0.02, sway: 1.5, pelvis: 0.03, flex: 30,
+      cycle: 1.0, duty: 0.60, stride: 1, lift: 1, meet: [0.8, 0.45], bob: [0.01, 0.016], bobPhase: [0.04, 0.09], lean: 4, twist: 0.02, sway: 1.5, pelvis: 0.03, flex: 30,
       thigh: [[0, 28], [0.1, 25], [0.2, 12], [0.3, -2], [0.4, -15], [0.5, -22], [0.6, -16], [0.7, 8], [0.8, 25], [0.9, 30]],
       knee: [[0, 4], [0.05, 9], [0.12, 16], [0.2, 14], [0.3, 6], [0.4, 4], [0.5, 11], [0.6, 37], [0.66, 55], [0.72, 65], [0.8, 52], [0.9, 16], [0.97, 3]],
-      pitch: [[0, -19], [0.08, 0], [0.32, 0], [0.44, 13], [0.6, 56], [0.67, 68], [0.8, 27], [0.9, -10], [0.96, -21]]
+      pitch: [[0, -20], [0.08, 0], [0.34, 0], [0.46, 12], [0.6, 48], [0.67, 56], [0.77, 32], [0.87, -2], [0.95, -22]]
     },
     run: {
-      cycle: 0.66, duty: 0.35, stride: 0.88, lift: 1, meet: [0.6, 0.35], bob: [0.013, 0.021], bobPhase: [0.15, 0.18], lean: 14, near: [4, 54], far: [16, 44], elbow: [78, 104], tuck: 16, twist: 0.028, sway: 1, pelvis: 0.03, flex: 34,
+      cycle: 0.66, duty: 0.35, stride: 0.88, lift: 1, meet: [0.6, 0.35], bob: [0.013, 0.021], bobPhase: [0.15, 0.18], lean: 14, twist: 0.028, sway: 1, pelvis: 0.03, flex: 34,
       thigh: [[0, 33], [0.08, 29], [0.16, 15], [0.26, -8], [0.35, -24], [0.41, -26], [0.5, -14], [0.6, 14], [0.7, 41], [0.79, 54], [0.9, 44]],
       knee: [[0, 18], [0.07, 33], [0.15, 45], [0.22, 39], [0.3, 27], [0.36, 24], [0.43, 40], [0.5, 64], [0.6, 98], [0.68, 110], [0.76, 97], [0.86, 52], [0.94, 21]],
-      pitch: [[0, -6], [0.06, 0], [0.17, 0], [0.27, 22], [0.35, 50], [0.46, 78], [0.6, 88], [0.72, 48], [0.84, 6], [0.94, -10]]
+      pitch: [[0, -9], [0.06, 0], [0.17, 0], [0.26, 20], [0.35, 48], [0.45, 75], [0.55, 86], [0.65, 62], [0.75, 24], [0.85, -9], [0.94, -18]]
+    }
+  };
+  // The arms as they look on screen from our three-quarter view: [phase, upper arm, its length, forearm, its length]. Degrees from hanging
+  // straight down, forward is positive; a length below 1 is an arm that points toward or away from the viewer. Phase 0 = the near foot is
+  // furthest forward, which is `ahead` of a cycle before the gait starts. Averages of two motion-captured figures (Mixamo's walk and run on
+  // the Soldier and Xbot of three.js), turned 38 degrees. Where a forearm points at the viewer it is kept at half its length: a flat
+  // drawing cannot show more. Without this the far arm sticks out in front of the body like a wing.
+  const columns = (rows) => [1, 2, 3, 4].map(i => rows.map(r => [r[0], r[i]]));
+  const ARMS = {
+    walk: {
+      ahead: 0.035,
+      near: columns([[0, -22, 0.97, -9, 0.98], [0.1, -22, 0.95, -11, 1], [0.2, -21, 0.96, -6, 0.99], [0.3, -18, 0.98, 6, 0.94], [0.4, -13, 0.94, 20, 0.88], [0.5, -9, 0.89, 30, 0.85], [0.6, -9, 0.89, 30, 0.84], [0.7, -11, 0.94, 23, 0.84], [0.8, -15, 0.98, 10, 0.88], [0.9, -18, 0.99, -2, 0.94]]),
+      far: columns([[0, 30, 0.97, 21, 0.64], [0.1, 29, 0.97, 25, 0.66], [0.2, 19, 0.97, 24, 0.82], [0.3, 9, 0.97, 15, 0.95], [0.4, -3, 0.93, 7, 0.98], [0.5, -11, 0.9, 0, 0.97], [0.6, -11, 0.9, 1, 0.98], [0.7, -1, 0.92, 9, 0.99], [0.8, 10, 0.96, 15, 0.95], [0.9, 21, 0.97, 18, 0.79]])
+    },
+    run: {
+      ahead: 0.07,
+      near: columns([[0, -62, 0.97, 46, 0.84], [0.1, -47, 1, 56, 0.88], [0.2, -14, 0.92, 75, 0.95], [0.3, 19, 0.83, 89, 1], [0.4, 29, 0.78, 97, 0.98], [0.5, 20, 0.77, 92, 0.98], [0.6, -1, 0.84, 72, 0.99], [0.7, -26, 0.92, 55, 0.95], [0.8, -48, 0.98, 50, 0.92], [0.9, -61, 0.99, 47, 0.88]]),
+      far: columns([[0, 23, 0.98, 104, 0.5], [0.1, 5, 0.87, 70, 0.55], [0.2, -20, 0.7, 36, 0.83], [0.3, -38, 0.61, 25, 0.98], [0.4, -54, 0.59, 27, 0.98], [0.5, -50, 0.62, 33, 0.96], [0.6, -23, 0.72, 46, 0.9], [0.7, 2, 0.92, 64, 0.73], [0.8, 12, 0.98, 84, 0.58], [0.9, 21, 0.99, 100, 0.5]])
     }
   };
   // Four legs: a plain foot path (stride and lift in leg lengths, bob in body heights). Human joint angles do not apply.
@@ -78,7 +98,7 @@
     calm: { label: '보통' },
     happy: { label: '신남', cycle: 0.94, stride: 1.1, lift: 1.35, arm: 1.45, bob: 0.008, lean: -2, head: -4, elbow: 8, breath: 0.78, shift: 1.5 },
     sad: { label: '축 처짐', cycle: 1.35, stride: 0.7, lift: 0.6, arm: 0.35, bob: -0.003, lean: 4, head: 11, elbow: -6, breath: 1.3, shift: 0.6 },
-    angry: { label: '화남', cycle: 0.76, stride: 1.1, lift: 1.3, arm: 1.4, bob: 0.003, lean: 4, head: 4, elbow: 22, breath: 0.7, shift: 0.5 }
+    angry: { label: '화남', cycle: 0.76, stride: 1.1, lift: 1.3, arm: 1.4, bob: 0.003, lean: 4, head: 4, elbow: 10, breath: 0.7, shift: 0.5 }
   };
 
   // Standing still. One breath is the loop that gets exported; the live studio plays IDLE.breaths of them, with a shift of weight, two looks
@@ -170,7 +190,7 @@
         for (const [d, px, py] of seen) if (d > 0.4 * far) { mx += px; my += py; n++; }
         const way = Math.atan2(my / n - f.b[1], mx / n - f.b[0]);
         add({ id: arm.hand, parent: f.id, a: f.b, b: [f.b[0] + Math.cos(way) * far, f.b[1] + Math.sin(way) * far] });
-        arm.loose = -0.6 * clamp(wrap(way - f.ang), -40 * DEG, 40 * DEG); // a hand drawn bent at the wrist hangs straighter once the arm moves
+        arm.loose = (arm.id === 'near' ? -0.6 : -0.9) * clamp(wrap(way - f.ang), -40 * DEG, 40 * DEG); // a hand drawn bent at the wrist hangs straighter once the arm moves
       }
       if (this.data.plan !== 'quadruped') for (const leg of this.legs) if (leg.bones[2]) { leg.ball = `ball_${leg.id}`; add({ id: leg.ball, parent: leg.bones[2], a: leg.toe, b: leg.toe, sole: true }); }
       this.placeBalls();
@@ -195,9 +215,8 @@
       this.gaits = {};
       for (const [id, g] of Object.entries(four ? GAITS4 : GAITS)) {
         const k = four ? { lean: 0.12, stride: 0.85, bob: 0.6 } : { lean: 1, stride: 1, bob: 1 }; // four legs: a level back, shorter steps
-        const swing = (a) => a.map(v => v * m.arm);
         const G = this.gaits[id] = { ...g, cycle: g.cycle * m.cycle, stride: g.stride * k.stride * m.stride, lift: g.lift * m.lift, lean: g.lean * k.lean,
-          bob: g.bob.map((b, i) => (Math.max(0, b + m.bob) * k.bob) * this.height * (four || i ? 1 : Math.min(1, m.stride) ** 1.5)), near: swing(g.near), far: swing(g.far), elbow: g.elbow.map(e => Math.max(2, e + m.elbow)) };
+          bob: g.bob.map((b, i) => (Math.max(0, b + m.bob) * k.bob) * this.height * (four || i ? 1 : Math.min(1, m.stride) ** 1.5)), arm: m.arm, bend: m.elbow };
         this.fitStride(G);
         G.hip = this.gait[id] = this.fitHips(G, id);
       }
@@ -366,7 +385,7 @@
 
     /** Pose parameters for one motion. Everything is a plain number so two poses can be cross-faded. */
     params(motion, t, o = {}) {
-      const H = this.height, P = { root: [0, 0], hips: 0, chest: 0, head: 0, chestY: 0, headY: 0, squash: 0, yaw: 0, turn: 0, tilt: 0, gaze: 0, gazeY: 0, mouth: 0, wide: 1, talking: 0, eyes: 0, breath: 0, fist: 0, hair: [0, 0], hem: [0, 0], arms: {}, legs: {}, chains: {}, wings: {}, wind: 0 };
+      const H = this.height, P = { root: [0, 0], hips: 0, chest: 0, head: 0, chestY: 0, headY: 0, squash: 0, yaw: 0, turn: 0, tilt: 0, gaze: 0, gazeY: 0, mouth: 0, wide: 1, talking: 0, eyes: 0, breath: 0, fist: 0, step: 0, hair: [0, 0], hem: [0, 0], arms: {}, legs: {}, chains: {}, wings: {}, wind: 0 };
       const spring = o.spring ?? 1, g = this.gaits[motion];
       const loop = this.loop(motion), w = TAU * t / loop, ph = t / loop;
       const armTo = (arm, fromVertical, elbow) => {
@@ -377,7 +396,7 @@
       const side = (arm) => arm.id === 'near' ? 1 : -1;
 
       if (motion === 'stand') {
-        for (const a of this.arms) P.arms[a.id] = [0, 0, 0, 0];
+        for (const a of this.arms) P.arms[a.id] = [0, 0, 0, 0, 1, 1];
       } else if (g) {
         const hips = this.gait[motion];
         P.root = [0, hips.drop + this.bob(hips, ph)];
@@ -387,24 +406,22 @@
         P.headY = -0.35 * this.bob(hips, ph - 0.05);
         for (const leg of this.legs) P.legs[leg.id] = this.foot(leg, g, ph + this.phase(leg, motion));
         if (g.thigh) { // the trunk turns with the arms: 1 = near shoulder forward, half a cycle after the near foot lands
-          P.yaw = -Math.cos(w - 0.3) * g.twist * H * (g.near[0] + g.near[1]) / (GAITS[motion].near[0] + GAITS[motion].near[1]);
+          P.yaw = -Math.cos(w - 0.3) * g.twist * H * g.arm;
           P.chest += (g.sway || 0) * DEG * Math.cos(w - 0.9);
           P.head -= (g.sway || 0) * 0.7 * DEG * Math.cos(w - 1.1);
         }
         for (const a of this.arms) {
-          if (a.hold) { P.arms[a.id] = [0, 0, 0, 0]; continue; }
-          // Forward just after the opposite foot lands: arms trail the legs, forearms trail the arms. The far arm swings less: in a
-          // three-quarter view it would stick out in front of the body while the near one sticks out behind, and the arms would flap.
-          const swing = (late) => {
-            const s = Math.cos(TAU * late), [fore, back] = a.id === 'near' ? g.near : g.far, e = 0.5 + 0.5 * Math.cos(TAU * late - 0.5);
-            return armTo(a, ((back - fore) / 2 - (back + fore) / 2 * s) * DEG, (mix(g.elbow[0], g.elbow[1], e) + (a.id === 'near' ? 0 : g.tuck || 0) * e) * DEG);
-          };
-          const late = ph + a.phase - 0.05, [u, f] = swing(late), drag = wrap(swing(late - 0.07)[1] - f); // the hand is where the forearm was a moment ago
-          P.arms[a.id] = [u, f, g.thigh ? P.yaw * side(a) : g.twist * H * Math.cos(TAU * late), (motion === 'run' ? 0 : a.loose || 0) + 20 * DEG * Math.tanh(drag / (20 * DEG))];
+          if (a.hold) { P.arms[a.id] = [0, 0, 0, 0, 1, 1]; continue; }
+          const A = ARMS[motion], [up, upLen, fore, foreLen] = a.id === 'near' ? A.near : A.far, more = a.id === 'near' ? g.arm : Math.min(g.arm, 1.2);
+          const swing = (p) => [[up, 0], [fore, g.bend]].map(([k, extra]) => { const mid = mean(k); return 90 * DEG - (mid + (curve(k, p) - mid) * more + extra) * DEG; });
+          const at = ph + A.ahead, [us, fs] = swing(at), drag = wrap(swing(at - 0.07)[1] - fs); // the hand is where the forearm was a moment ago
+          const u = wrap(us - this.bone[a.bones[0]].ang), f = wrap(fs - this.bone[a.bones[1]].ang);
+          P.arms[a.id] = [u, f, g.thigh ? P.yaw * side(a) : g.twist * H * Math.cos(TAU * at), (motion === 'run' ? 0 : a.loose || 0) + 20 * DEG * Math.tanh(drag / (20 * DEG)), curve(upLen, at), curve(foreLen, at)];
         }
         P.squash = (this.data.plan === 'quadruped' ? 1.6 : SQUASH) * (o.bounce ?? 1) * this.bob(hips, ph - 0.02) / H; // pressed down as the hips sink, just after them; stretched in the air
         P.wind = motion === 'run' ? 1 : 0.35;
         P.fist = motion === 'run' ? 1 : 0;
+        P.step = 1; // shoes drawn the way the character walks
         P.tilt = -0.4 * this.bob(hips, ph - 0.03) / (hips.amp || 1); // the gaze holds a point ahead: the nose dips as the head rises (Hirasaki 1999)
         const rounds = Math.max(3, Math.round(5.2 / loop)); // blinks come every few strides, never in the first one: that is the loop that gets exported
         P.eyes = this.blink(t, rounds * loop, [0.46, 0.9]);
@@ -425,9 +442,9 @@
         }
         this.stand(P, 0.011 * H * lean);
         for (const a of this.arms) {
-          if (a.hold) { P.arms[a.id] = [0, 0, 0, 0]; continue; }
+          if (a.hold) { P.arms[a.id] = [0, 0, 0, 0, 1, 1]; continue; }
           const [u, f] = armTo(a, side(a) * (9 + 1.4 * air) * DEG - 0.6 * P.chest, (7 + 2 * air) * DEG);
-          P.arms[a.id] = [u, f, 0, (a.loose || 0) - 3 * DEG * air];
+          P.arms[a.id] = [u, f, 0, (a.loose || 0) - 3 * DEG * air, 1, 1];
         }
         if (motion === 'tell') { // a flinch, then a look away that slowly gives in
           const flinch = keyed([[0, 0], [0.12, 0], [0.17, 1], [0.6, 0.55], [0.85, 0]], ph);
@@ -581,9 +598,9 @@
 
     /** World transform of every bone: turn (added rotation) and at (where the bone's own start has moved to). */
     solve(P) {
-      const W = {}, at = (b, x, y) => { const w = W[b], h = this.bone[b].a, r = rot(x - h[0], y - h[1], w.turn); return [w.at[0] + r[0], w.at[1] + r[1]]; };
+      const W = {}, at = (b, x, y) => { const w = W[b], h = this.bone[b].a, r = rot(...shorten(x - h[0], y - h[1], this.bone[b].ang, w.len ?? 1), w.turn); return [w.at[0] + r[0], w.at[1] + r[1]]; };
       this.pointAt = at;
-      const local = {}, offset = {};
+      const local = {}, offset = {}, length = {};
       const set = (id, a) => { if (this.bone[id]) local[id] = (local[id] || 0) + a; };
       set('hips', P.hips); set('chest', P.chest - P.hips); set('head', P.head);
       offset.hips = P.root; offset.chest = [0, P.chestY]; offset.head = [0, P.headY];
@@ -592,7 +609,7 @@
       for (const a of this.arms) {
         const v = P.arms[a.id]; if (!v) continue;
         if (a.hold) continue;
-        absolute[a.bones[0]] = v[0]; absolute[a.bones[1]] = v[1];
+        absolute[a.bones[0]] = v[0]; absolute[a.bones[1]] = v[1]; length[a.bones[0]] = v[4] ?? 1; length[a.bones[1]] = v[5] ?? 1;
         offset[a.bones[0]] = [v[2] || 0, -0.002 * this.height * (P.breath || 0)]; // shoulders rise with the breath
         if (a.hand) set(a.hand, v[3] || 0);
       }
@@ -605,7 +622,7 @@
         const p = b.parent && W[b.parent], o = offset[b.id] || [0, 0];
         const pos = p ? at(b.parent, b.a[0], b.a[1]) : b.a;
         const turn = absolute[b.id] !== undefined ? absolute[b.id] : (p ? p.turn : 0) + (local[b.id] || 0);
-        W[b.id] = { turn: b.hang ? mix(turn, local[b.id] || 0, b.hang) : turn, at: [pos[0] + o[0], pos[1] + o[1]] };
+        W[b.id] = { turn: b.hang ? mix(turn, local[b.id] || 0, b.hang) : turn, at: [pos[0] + o[0], pos[1] + o[1]], len: length[b.id] ?? 1 };
       }
       for (const leg of this.legs) this.solveLeg(leg, P.legs[leg.id], W, at);
       return W;
@@ -647,7 +664,7 @@
       const bones = part.bones.map(id => { if (!this.bone[id]) throw new Error(`part ${part.id}: no bone "${id}"`); return this.bone[id]; });
       const last = bones[bones.length - 1].id, more = this.arms.find(a => a.hand && a.bones[1] === last)?.hand || this.legs.find(l => l.ball && l.bones[2] === last)?.ball;
       if (more) bones.push(this.bone[more]);
-      step = step || Math.max(10, Math.min(28, Math.max(w, h) / 14));
+      step = step || Math.max(10, Math.min([...this.arms, ...this.legs].some(l => l.bones[1] === bones[1]?.id) ? 10 : 28, Math.max(w, h) / 14)); // a coarse mesh gives an elbow corners
       const nx = Math.max(1, Math.round(w / step)), ny = Math.max(1, Math.round(h / step));
       const verts = [], uvs = [], tris = [], skin = [];
       for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
@@ -692,7 +709,9 @@
       if (tip.sole) { // the shoe folds along a line across it, not around a point: only the way along the sole counts
         const rest = this.weigh(bones.slice(0, -1), px, py);
         if (rest[0] < bones.length - 2 || rest[1] < 1) return rest;
-        const w = smooth(0.5 + ((px - tip.a[0]) * Math.cos(tip.ang) + (py - tip.a[1]) * Math.sin(tip.ang)) / (0.9 * tip.len));
+        const c = Math.cos(tip.ang), s = Math.sin(tip.ang), dx = px - tip.a[0], dy = py - tip.a[1], above = Math.max(0, dx * s - dy * c);
+        // A tall instep needs more room, or its two halves fold over each other; and where the ankle still bends, the ball does not.
+        const w = smooth(0.5 + (dx * c + dy * s) / (0.9 * tip.len + above)) * smooth((this.ankle(bones[bones.length - 3], bones[bones.length - 2], px, py) - 1) / 0.33);
         return w > 0 ? [bones.length - 1, w] : rest;
       }
       let best = Infinity, k = 0, s = 0;
@@ -706,6 +725,7 @@
       if (near === 0) return [0, 0];
       if (near === bones.length) return [bones.length - 1, 1];
       const J = bones[near].a, a = bones[near - 1], b = bones[near];
+      if (this.legs.some(l => l.bones[2] === b.id)) return [near, smooth(this.ankle(a, b, px, py))];
       const r = 0.42 * Math.min(a.len, b.len) || 1, signed = (s < 0.5 ? s * b.len : (s - 1) * a.len);
       let along = signed;
       if (along === 0) { // points beside the joint: use the bisector so the bend is not a hard fold
@@ -713,6 +733,13 @@
         along = ((px - J[0]) * ux + (py - J[1]) * uy) / n;
       }
       return [near, smooth(0.5 + along / (2 * r))];
+    }
+
+    /** Where a point lies in the bend of the ankle: 0 still leg, 1 foot. Shin and foot meet at an angle, so "the nearest bone" jumps from one to
+     * the other in front of the joint and the tongue of a shoe would fold; the line halfway between the two bones does not jump. */
+    ankle(a, b, px, py) {
+      const ux = Math.cos(a.ang) + Math.cos(b.ang), uy = Math.sin(a.ang) + Math.sin(b.ang), half = (ux * ux + uy * uy) / 2 || 1; // |u| * cos(half the angle)
+      return 0.5 + ((px - b.a[0]) * ux + (py - b.a[1]) * uy) / half / (0.84 * Math.min(a.len, b.len));
     }
 
     /** Bend by interpolating the angle around the joint: keeps the limb's thickness where matrix blending would pinch it. */
@@ -734,12 +761,12 @@
         }
         let X, Y;
         if (j === 0) {
-          const b = bones[0], q = W[b.id], r = rot(x - b.a[0], y - b.a[1], q.turn);
+          const b = bones[0], q = W[b.id], r = rot(...shorten(x - b.a[0], y - b.a[1], b.ang, q.len ?? 1), q.turn);
           X = q.at[0] + r[0]; Y = q.at[1] + r[1];
         } else {
           const a = bones[j - 1], b = bones[j], A = W[a.id], B = W[b.id];
-          const e = rot(b.a[0] - a.a[0], b.a[1] - a.a[1], A.turn), jx = mix(A.at[0] + e[0], B.at[0], w), jy = mix(A.at[1] + e[1], B.at[1], w);
-          const r = rot(x - b.a[0], y - b.a[1], A.turn + wrap(B.turn - A.turn) * w);
+          const e = rot(...shorten(b.a[0] - a.a[0], b.a[1] - a.a[1], a.ang, A.len ?? 1), A.turn), jx = mix(A.at[0] + e[0], B.at[0], w), jy = mix(A.at[1] + e[1], B.at[1], w);
+          const r = rot(...shorten(x - b.a[0], y - b.a[1], a.ang + wrap(b.ang - a.ang) * w, mix(A.len ?? 1, B.len ?? 1, w)), A.turn + wrap(B.turn - A.turn) * w);
           X = jx + r[0]; Y = jy + r[1];
         }
         if (pull) {
@@ -880,7 +907,7 @@
         if (give) for (let k = 0; k < m.pos.length; k += 2) [m.pos[k], m.pos[k + 1]] = give(m.pos[k], m.pos[k + 1]);
         const show = m.part.show;
         m.alpha = show === 'face' ? this.shown(P, m.part.face) : 1;
-        m.hidden = m.alpha < 0.01 || (show === 'eyes' ? P.eyes < 0.62 || (P.look ? P.look.squint : 0) > 0.5 : show === 'fist' ? !(P.fist > 0.5) : show === 'open' ? P.fist > 0.5 : false);
+        m.hidden = m.alpha < 0.01 || (show === 'eyes' ? P.eyes < 0.62 || (P.look ? P.look.squint : 0) > 0.5 : show === 'fist' ? !(P.fist > 0.5) : show === 'open' ? P.fist > 0.5 : show === 'step' ? !(P.step > 0.5) : show === 'stand' ? P.step > 0.5 : false);
         if (explode) {
           const [x, y, w, h] = m.part.rect, dx = (x + w / 2 - this.width / 2) * explode, dy = (y + h / 2 - this.height / 2) * explode * 0.7;
           for (let k = 0; k < m.pos.length; k += 2) { m.pos[k] += dx; m.pos[k + 1] += dy; }

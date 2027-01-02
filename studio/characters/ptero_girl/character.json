@@ -198,6 +198,7 @@
   },
   {
    "id": "arm_far",
+   "mark": [632.9, 531.9],
    "bones": [
     "uarm_far",
     "farm_far"

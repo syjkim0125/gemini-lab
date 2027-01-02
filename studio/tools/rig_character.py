@@ -6,7 +6,8 @@
   rig_character.py prompts <folder>                            write the two image requests from character.json
   rig_character.py parts <folder>                              number the drawings on the parts sheet(s)
   rig_character.py hands <out.png> <folder> [<folder> ...]     lay the built hands out on one sheet, to be redrawn as fists
-  rig_character.py fists <out.json> <drawn.png>                cut the redrawn sheet into fist_near.png / fist_far.png; then build again
+  rig_character.py shoes <out.png> <folder> [<folder> ...]     lay the built feet out on one sheet, to be redrawn pointing the way they walk
+  rig_character.py fists <out.json> <drawn.png>                cut a redrawn sheet into fist_near.png, shoe_near.png ...; then build again
   rig_character.py faces <out.png> <folder>                    lay the built face out four times, to be redrawn without eyes and with other mouths
   rig_character.py face  <folder> <drawn.png>                  take the redrawn sheet in as faces.png; then build again
   rig_character.py build <folder>                              fit the parts, check them, write rig.json + the studio bundle
@@ -398,7 +399,7 @@ def follow_outline(parts, layers, base):
         share = ndi.uniform_filter((owner == i).astype(float), 5)
         mean = np.dstack([ndi.uniform_filter(solid[..., c], 5) for c in range(3)]) / np.maximum(share, 0.04)[..., None]
         d, (y, x) = ndi.distance_transform_edt(owner != i, return_indices=True)
-        cost = np.where(free & (d <= reach), d * 12 + np.minimum(np.abs(mean[y, x] - base[..., :3]).mean(-1), 60), np.inf)
+        cost = np.where(free & (d <= reach), d * 12 + np.minimum(np.abs(mean[y, x] - base[..., :3]).mean(-1) * 2.5, 200), np.inf)
         near, best = np.where(cost < best, i, near), np.minimum(cost, best)
     for i, (p, im) in enumerate(zip(parts, layers)):
         k = near == i
@@ -482,7 +483,7 @@ def skeleton(spec):
 
 HAND_CELL, HAND_ZOOM = (134, 186), 3  # on a figure 1024 high
 
-HAND_PROMPT = """Edit the attached image. It shows {n} separate lower arms on a flat green background, in 2 rows of {cols}. Redraw exactly the same image with one change only: every open hand becomes a loosely closed running fist. Each fist is relaxed and compact, about half as long as the open hand was, comes out of its own cuff in the same place and continues in the direction of the forearm. In the top row we see the back of the hand with the curled knuckles and the thumb resting on the side of the index finger, thumb on the right side. In the bottom row we see the thumb resting across the curled fingers, thumb on the left side. Keep each hand in its own art style, outline, skin color and shading. Keep every sleeve and cuff exactly the same: same position, same size, same colors. Keep the flat pure green #00FF00 background, the empty strip at the bottom, the same layout and the same aspect ratio. No text, no borders, no extra objects, no shadows on the background."""
+HAND_PROMPT = """Edit the attached image. It shows {n} separate lower arms on a flat green background, in 2 rows of {cols}. Redraw exactly the same image with one change only: every open hand becomes a loosely closed running fist. Each fist is relaxed and compact, about half as long as the open hand was, comes out of its own cuff in the same place and continues in the direction of the forearm. In the top row we see the back of the hand with the curled knuckles and the thumb resting on the side of the index finger, thumb on the right side. In the bottom row we see the other side of the fist, the palm side: the four curled fingers with their fingertips tucked into the palm face us, and the thumb is on the RIGHT side, lying along the index finger; the back of the hand is not visible. The fists are closed, with no gap between thumb and fingers. Keep each hand in its own art style, outline, skin color and shading. Keep every sleeve and cuff exactly the same: same position, same size, same colors. Keep the flat pure green #00FF00 background, the empty strip at the bottom, the same layout and the same aspect ratio. No text, no borders, no extra objects, no shadows on the background."""
 
 
 def hands(out, folders):
@@ -520,13 +521,81 @@ def hands(out, folders):
     print(f"attach {out} with {out.with_suffix('.prompt.txt')}; then: rig_character.py fists {out.with_suffix('.json')} <drawn.png>")
 
 
+SHOE_CELL, SHOE_ZOOM = (200, 215), 2
+
+SHOE_PROMPT = """Edit the attached image. It shows {n} separate lower legs with shoes on a flat green background, in {rows} rows of {cols}. Each neighbouring pair is the two feet of one character. Redraw exactly the same image with one change only: turn every foot so that the shoe points to the RIGHT of the picture, in the direction the character walks. All {n} shoes point the same way: a three-quarter side view from the front left, like a sneaker in a shop catalogue, with the heel at the left, the toe cap at the right and a little nearer to us, the long side of the shoe and the whole length of the sole visible. No shoe points toward the viewer. The soles stand flat on the same level as before. The heel stays where it was, the toe reaches further to the right, without leaving its own cell. Keep each shoe's own design, colors, laces, buckle, sole, size, art style, outline and shading. Keep the leg, the sock and the ankle above the shoe exactly the same: same position, same width, same colors. Keep the flat pure green #00FF00 background, the empty strip at the bottom, the same layout and the same aspect ratio. No text, no borders, no extra objects, no shadows on the background."""
+
+
+def shoes(out, folders):
+    """The feet of built characters on one green sheet, so that both point the way the character walks. Standing figures are drawn with their
+    toes apart, and a near foot that points at the viewer looks wrong as soon as the character moves sideways."""
+    cells, tiles, cols = [], [], 4
+    for folder in folders:
+        rig = json.loads((folder / "rig.json").read_text(encoding="utf-8"))
+        text = (ASSETS / f"{rig['name']}.js").read_text(encoding="utf-8").split("] = ", 1)[1].rstrip(";\n")
+        atlas = Image.open(io.BytesIO(base64.b64decode(json.loads(text)["atlas"].split(",")[1]))).convert("RGBA")
+        q = rig["size"][1] / 1024
+        w, h = round(SHOE_CELL[0] * q), round(SHOE_CELL[1] * q)
+        for leg in rig["legs"]:
+            p = next(p for p in rig["parts"] if p["bones"][-1] == leg["bones"][2] and p.get("show") != "step")
+            (x, y, pw, ph), (u, v) = p["rect"], p["uv"]
+            x0, y0 = int(leg["heel"][0] - 32 * q), int(y + ph - h + 14 * q)
+            full = Image.new("RGBA", (w, h), (0, 255, 0, 255))
+            full.alpha_composite(atlas.crop((u, v, u + pw, v + ph)), (max(0, x - x0), max(0, y - y0)), (max(0, x0 - x), max(0, y0 - y)))
+            cw, ch = SHOE_CELL[0] * SHOE_ZOOM, SHOE_CELL[1] * SHOE_ZOOM
+            at = [len(cells) % cols * cw, len(cells) // cols * ch]
+            tiles.append((full.resize((cw, ch), Image.LANCZOS).convert("RGB"), at))
+            cells.append({"folder": str(folder.resolve()), "side": leg["id"], "file": f"shoe_{leg['id']}.png", "at": at, "size": [cw, ch], "x0": x0, "y0": y0, "w": w, "h": h})
+    rows = -(-len(cells) // cols)
+    wide = cols * SHOE_CELL[0] * SHOE_ZOOM
+    size = (wide, max(wide, rows * SHOE_CELL[1] * SHOE_ZOOM + 130))  # the image model signs the bottom right corner: keep it empty
+    sheet = Image.new("RGB", size, (0, 255, 0))
+    for im, at in tiles:
+        sheet.paste(im, tuple(at))
+    sheet.save(out)
+    out.with_suffix(".json").write_text(json.dumps({"size": size, "cells": cells}, indent=1), encoding="utf-8")
+    out.with_suffix(".prompt.txt").write_text(SHOE_PROMPT.format(n=len(cells), cols=cols, rows=rows) + "\n", encoding="utf-8")
+    print(f"attach {out} with {out.with_suffix('.prompt.txt')}; then: rig_character.py fists {out.with_suffix('.json')} <drawn.png>")
+
+
+def unpale(im, x0, y0, x1, y1):
+    """The same mark on a small area of skin, where its outline cannot be told from the fingers: white takes away the difference between red
+    and blue, so each pixel in the box shows by itself how much white to take off to be as warm as the skin above the box."""
+    H = im.shape[0]
+    warm = im[..., 0].astype(float) - im[..., 2]
+    above = np.s_[max(0, y0 - (y1 - y0) // 2):y0, x0:x1]
+    skin = np.percentile(warm[above][im[above][..., 3] > 250], 80)
+    box = np.zeros(warm.shape)
+    box[y0:y1, x0:x1] = 1
+    w = np.clip(1 - warm / skin, 0, 0.45) * box
+    solid = (im[..., 3] > 200).astype(float)
+    w = ndi.gaussian_filter(w * solid, 1.5 * H / 1024) / np.maximum(ndi.gaussian_filter(solid, 1.5 * H / 1024), 0.2)
+    im[..., :3] = np.clip((im[..., :3] - 255 * w[..., None]) / (1 - w[..., None]), 0, 255).round()
+
+
+def unspill(im):
+    """Edges and thin laces keep a green tinge of the background: give them no more green than the solid paint around them has."""
+    C, solid = im[..., :3].astype(float), ndi.distance_transform_edt(im[..., 3] > 250)
+    other = C[..., [0, 2]].mean(-1) + 8
+    share = (C[..., 1] + 8) / other
+    inner = (solid > 4) & (share < 1.6)
+    around = ndi.gaussian_filter(np.where(inner, share, 0), 9) / np.maximum(ndi.gaussian_filter(inner.astype(float), 9), 1e-3)
+    far = ndi.gaussian_filter(inner.astype(float), 9) < 0.02
+    most = np.where(far, 1.04, around) * 1.04
+    k = np.clip((6.5 - solid) / 2.5, 0, 1) * (im[..., 3] > 0)
+    out = im.copy()
+    out[..., 1] = np.clip(C[..., 1] - np.maximum(C[..., 1] - (most * other - 8), 0) * k, 0, 255).round()
+    return out
+
+
 def fists(layout, drawn):
-    """Put every redrawn hand back where it was: one full-size picture per arm, next to character.json."""
+    """Put every redrawn hand or shoe back where it was: one full-size picture per limb, next to character.json."""
     L, im = json.loads(layout.read_text(encoding="utf-8")), rgba(drawn)
     kx, ky = im.shape[1] / L["size"][0], im.shape[0] / L["size"][1]
     if abs(kx / ky - 1) > 0.02:
         die(f"the drawing is {im.shape[1]}x{im.shape[0]}, another shape than the sheet {L['size'][0]}x{L['size'][1]}: ask again for the same aspect ratio")
     cut = Image.fromarray(bleed(cut_background(im, hexrgb("#00FF00"))))
+    cut = Image.fromarray(unspill(np.array(cut)))
     for c in L["cells"]:
         (x, y), (w, h), folder = c["at"], c["size"], Path(c["folder"])
         inset = 2 / kx  # the neighbour cell must not leak in
@@ -534,8 +603,9 @@ def fists(layout, drawn):
         W, H = json.loads((folder / "rig.json").read_text(encoding="utf-8"))["size"]
         full = Image.new("RGBA", (W, H))
         full.paste(tile, (c["x0"], c["y0"]))
-        full.save(folder / f"fist_{c['side']}.png")
-        print("wrote", folder / f"fist_{c['side']}.png")
+        file = folder / c.get("file", f"fist_{c['side']}.png")
+        full.save(file)
+        print("wrote", file)
 
 
 def fist_layer(arm, fist, elbow, wrist):
@@ -564,9 +634,75 @@ def fist_layer(arm, fist, elbow, wrist):
     left = np.maximum(1 - green, 0.05)
     g = np.minimum((F[..., 1] - green) / left, np.maximum(F[..., 0], F[..., 2]) / left)
     F = np.clip(np.dstack([F[..., 0] / left, g, F[..., 2] / left, F[..., 3] * np.clip(1 - 1.5 * green, 0, 1)]), 0, 1)
+    solid = ndi.binary_opening(F[..., 3] > 0.5, iterations=1)
+    gap, n = ndi.label(ndi.binary_fill_holes(solid) & (F[..., 3] < 0.97) & (d > -10 * q))  # a fist is closed: the inside of the hand shows behind the thumb
+    for k in range(1, n + 1):
+        hole = gap == k
+        if 6 < hole.sum() < 700 * q * q:
+            near = ndi.binary_dilation(hole, iterations=max(2, round(7 * q))) & (F[..., 3] > 0.97)
+            skin = near & (F[..., :3].sum(-1) >= np.median(F[near][:, :3].sum(-1)))
+            under = np.median(F[skin][:, :3], 0) * (0.84, 0.72, 0.70)
+            alpha = F[..., 3:][hole]
+            F[hole] = np.hstack([F[hole][:, :3] * alpha + under * (1 - alpha), np.ones((hole.sum(), 1))])
     a = A[..., 3:] * (1 - t) + F[..., 3:] * t
     rgb = (A[..., :3] * A[..., 3:] * (1 - t) + F[..., :3] * F[..., 3:] * t) / np.maximum(a, 1e-6)
     return (np.dstack([rgb, a]) * 255).round().astype(np.uint8), best
+
+
+def shoe_layer(leg, shoe):
+    """The leg with its shoe exchanged, the sole at the same height, and where the heel and the toe of the new sole are."""
+    H, W = leg.shape[:2]
+    q = H / 1024
+    A, F = leg / 255.0, shoe / 255.0
+    top = np.nonzero((F[..., 3] > 0.9).any(1))[0][0]
+    yy, xx = np.mgrid[:H, :W]
+    band = (yy > top + 4 * q) & (yy < top + 44 * q) & (A[..., 3] > 0.9) & (F[..., 3] > 0.9)
+    y, x = np.nonzero(band)
+    best, seen = (9.0, 0, 0), A[y, x]
+    for sy in range(-8, 9):
+        for sx in range(-10, 11):
+            there = F[np.clip(y - sy, 0, H - 1), np.clip(x - sx, 0, W - 1)]
+            best = min(best, (float(np.abs(there - seen).mean()) + 1e-3 * np.hypot(sx, sy), sx, sy))
+    lowest = lambda im: np.nonzero((im[..., 3] > 0.5).any(1))[0][-1]
+    F = np.roll(F, (best[2], best[1]), (0, 1))
+    drop = lowest(A) - lowest(F)  # the floor stays where it was: what is missing comes off or onto the leg under the knee
+    F = np.roll(F, drop, 0)
+    at = top + best[2] + drop
+    # The drawn leg is a few pixels wider or narrower than ours: stretch its rows to our width at the seam, less and less down to the shoe.
+    low, high, middle = at + 2 * q, at + 20 * q, int(x.mean())
+    first, last = int(at), min(int(at + 56 * q), H)
+    def sides(im):
+        gone = [np.nonzero(line < 0.5)[0] for line in im[first:last, :, 3]]
+        edge = np.array([(g[g < middle].max(initial=-1) + 0.5, g[g > middle].min(initial=W) - 0.5) for g in gone])
+        return ndi.gaussian_filter1d(ndi.median_filter(edge, (7, 1)), 2, axis=0)
+    flat = F.copy()
+    ours, theirs = sides(A), sides(flat)
+    for row in range(first, last):
+        k = int(np.clip(row, low, high)) - first
+        (al, ar), (bl, br), (l, r) = ours[k], theirs[k], theirs[row - first]
+        w = np.clip((at + 56 * q - row) / (36 * q), 0, 1)
+        w = w * w * (3 - 2 * w)
+        nl, nr = l + np.clip(al - bl, -20 * q, 20 * q) * w, r + np.clip(ar - br, -20 * q, 20 * q) * w
+        src = np.clip(l + (np.arange(W) - nl) * (r - l) / max(nr - nl, 1), 0, W - 1)
+        F[row] = np.column_stack([np.interp(src, np.arange(W), flat[row, :, c]) for c in range(4)])
+    t = np.clip((yy - at - 8 * q) / (12 * q), 0, 1)[..., None]
+    t = t * t * (3 - 2 * t)
+    a = A[..., 3:] * (1 - t) + F[..., 3:] * t
+    rgb = (A[..., :3] * A[..., 3:] * (1 - t) + F[..., :3] * F[..., 3:] * t) / np.maximum(a, 1e-6)
+    y, x = np.nonzero((a[..., 0] > 0.5) & (yy > lowest(F) - 60 * q))
+    heel, toe = np.argmax(y - 0.6 * x), np.argmax(y + 0.6 * x)
+    return (np.dstack([rgb, a]) * 255).round().astype(np.uint8), (*best, int(drop)), [int(x[heel]), int(y[heel])], [int(x[toe]), int(y[toe])]
+
+
+def unmark(im, cx, cy, r=24.5, white=0.303):
+    """Take the image model's pale four-pointed star off a part. It is white mixed in at one strength, so the colors under it come back."""
+    yy, xx = np.mgrid[:im.shape[0], :im.shape[1]]
+    near = (np.abs(xx - cx) / r) ** 0.64 + (np.abs(yy - cy) / r) ** 0.64
+    w = white * np.clip((1.07 - near) * 14, 0, 1)[..., None]
+    im[..., :3] = np.clip((im[..., :3] - 255 * w) / (1 - w), 0, 255).round()
+    edge = np.abs(near - 1.05) < 0.12  # the star's rim was blurred: what stays of it is a thin line
+    calm = ndi.median_filter(im[..., :3], (7, 7, 1))
+    im[edge, :3] = np.minimum(im[..., :3], calm)[edge]
 
 
 # ---------------------------------------------------------------- faces
@@ -998,6 +1134,23 @@ def build(folder):
             soft = ndi.gaussian_filter(polygon([[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], W, H), max(1.5, H / 400))
             im[..., 3] = (im[..., 3] * soft).round().astype(np.uint8)
     layers = keep_original(spec["parts"], layers, base)
+    for p, im in zip(spec["parts"], layers):  # threads of a neighbour's outline left on the trunk float in the air once that neighbour moves
+        if set(p["bones"]) <= {"hips", "chest"} and "from" in p:
+            r = max(1, round(2.5 * H / 1024))
+            disk = np.hypot(*np.mgrid[-r:r + 1, -r:r + 1]) <= r + 0.3
+            body = ndi.binary_dilation(ndi.binary_opening(im[..., 3] > 100, disk), disk, iterations=1)
+            im[..., 3] = np.where(ndi.binary_dilation(body), im[..., 3], 0)
+    for p, im in zip(spec["parts"], layers):
+        if p.get("mark"):
+            unmark(im, *p["mark"])
+        if p.get("pale"):
+            unpale(im, *p["pale"])
+        if p.get("trim"):  # leftovers of a neighbour, outlined by hand
+            im[..., 3] = (im[..., 3] * (1 - polygon(p["trim"], W, H))).round().astype(np.uint8)
+        if "from" in p:  # a yellowish green rim is background that shone into the edge; teal and dark green cloth is not
+            c, edge = im[..., :3].astype(float), ndi.distance_transform_edt(im[..., 3] > 250) < 4 * H / 1024
+            tint = edge & (c[..., 1] > 1.04 * c[..., 0]) & (c[..., 2] < 0.85 * c[..., 1])
+            im[tint, 1] = np.maximum(c[..., 0], c[..., 2])[tint].round().astype(np.uint8)
     for p in list(spec["parts"]):  # a second drawing of the hand, shown while the character runs
         side = p["bones"][-1].removeprefix("farm_")
         if p["bones"][-1].startswith("farm_") and (folder / f"fist_{side}.png").exists():
@@ -1009,6 +1162,20 @@ def build(folder):
             spec["parts"].insert(i + 1, {"id": p["id"], "bones": p["bones"], "show": "fist"})
             layers.insert(i + 1, im)
             report.insert(i + 1, {"id": p["id"], "fist": {"cuff_error": round(err, 3), "moved": [sx, sy]}})
+
+    for leg in legs:  # a second drawing of the shoe, turned the way the character walks, shown in the gaits
+        if (folder / f"shoe_{leg['id']}.png").exists():
+            i, p = next((i, p) for i, p in enumerate(spec["parts"]) if p["bones"][-1] == leg["bones"][2])
+            im, (err, sx, sy, drop), heel, toe = shoe_layer(layers[i], rgba(folder / f"shoe_{leg['id']}.png"))
+            if err > 0.09:
+                notes.append(f"shoe_{leg['id']}.png: its leg does not match ({err:.2f}), check review.png")
+            if not (folder / "joints.json").exists():
+                leg["heel"], leg["toe"] = heel, toe
+                by_id[leg["bones"][2]]["b"] = toe
+            p["show"] = "stand"
+            spec["parts"].insert(i + 1, {**{k: p[k] for k in ("id", "bones", "mode", "follow", "from_y", "shade") if k in p}, "show": "step"})
+            layers.insert(i + 1, im)
+            report.insert(i + 1, {"id": p["id"], "shoe": {"leg_error": round(err, 3), "moved": [sx, sy, drop], "heel": heel, "toe": toe}})
 
     expr = None
     if (folder / "faces.png").exists():  # eyes that look around, brows, and mouths for talking and for moods
@@ -1040,7 +1207,7 @@ def build(folder):
     # restack in the bind pose and compare with the base drawing
     stack = np.zeros((H, W, 4))
     for p, im in zip(spec["parts"], layers):
-        if p.get("show") not in ("eyes", "fist") and p.get("face", "mouth") in AT_REST:
+        if p.get("show") not in ("eyes", "fist", "step") and p.get("face", "mouth") in AT_REST:
             stack = over(stack, im / 255.0)
     B = base / 255.0
     fa, sa = B[..., 3], stack[..., 3]
@@ -1115,7 +1282,7 @@ def review(folder, spec, base, stack, diff, layers, bones):
         d.ellipse([b["a"][0] - 7, b["a"][1] - 7, b["a"][0] + 7, b["a"][1] + 7], fill=(255, 255, 255), outline=(0, 0, 0))
     heat = np.dstack([np.clip(diff * 2.5, 0, 1) * 255, np.zeros_like(diff), 60 * (base[..., 3] > 128), np.full_like(diff, 255)]).astype(np.uint8)
     cells = [cell(Image.fromarray(base), "base"), cell(st, "restacked"), cell(Image.fromarray(heat), "difference"), cell(sk, "skeleton")]
-    cells += [cell(Image.fromarray(im), p["id"] + (" (fist)" if p.get("show") == "fist" else "")) for p, im in zip(spec["parts"], layers)]
+    cells += [cell(Image.fromarray(im), p["id"] + ({"fist": " (fist)", "step": " (walking)"}.get(p.get("show"), ""))) for p, im in zip(spec["parts"], layers)]
     cols = min(len(cells), max(4, 2200 // (size[0] + 6)))
     rows = -(-len(cells) // cols)
     out = Image.new("RGB", (cols * (size[0] + 6), rows * 566), (20, 22, 30))
@@ -1191,6 +1358,7 @@ def main():
     p = sub.add_parser("prompts"); p.add_argument("folder", type=Path)
     p = sub.add_parser("parts"); p.add_argument("folder", type=Path)
     p = sub.add_parser("hands"); p.add_argument("out", type=Path); p.add_argument("folders", type=Path, nargs="+")
+    p = sub.add_parser("shoes"); p.add_argument("out", type=Path); p.add_argument("folders", type=Path, nargs="+")
     p = sub.add_parser("fists"); p.add_argument("layout", type=Path); p.add_argument("drawn", type=Path)
     p = sub.add_parser("faces"); p.add_argument("out", type=Path); p.add_argument("folder", type=Path)
     p = sub.add_parser("face"); p.add_argument("folder", type=Path); p.add_argument("drawn", type=Path)
@@ -1207,6 +1375,8 @@ def main():
         number_parts(a.folder)
     elif a.cmd == "hands":
         hands(a.out, a.folders)
+    elif a.cmd == "shoes":
+        shoes(a.out, a.folders)
     elif a.cmd == "fists":
         fists(a.layout, a.drawn)
     elif a.cmd == "faces":
