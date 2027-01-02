@@ -23,6 +23,9 @@
 | **고개 돌리기** | 얼굴은 많이, 윤곽은 조금, 뒷머리는 반대로 움직임. 회전만 시키면 갸웃거리는 것으로 보임 | [Live2D 얼굴 XY](https://docs.live2d.com/en/cubism-editor-tutorials/xy/) | `P.turn`, `face()` |
 | **시선** | 눈이 먼저, 머리가 나중에 | [Andrist 외 2012](https://pages.cs.wisc.edu/~bilge/pubs/2012/ICMI12-W-Andrist.pdf)(초록) | `P.gaze`가 0.13초 먼저 |
 | **깜빡임** | 닫히는 쪽이 40~47% 빠름. 분당 11~19회, 간격은 불규칙. 고개를 돌릴 때 같이 깜빡임. 눈꺼풀이 내려오는 중간 단계를 넣되 **눈 상자 안에서만** 움직임(앞머리까지 끌려 내려오면 안 됨) | [Sforza 2008](https://pubmed.ncbi.nlm.nih.gov/18565090/)(초록), [Blink](https://en.wikipedia.org/wiki/Blink). 고개 돌림과 함께: [12원칙](https://www.gamedeveloper.com/game-platforms/12-principles-for-game-animation) | `blink()` 0.08초 닫힘, 0.05초 유지, 0.14초 열림 |
+| **눈동자** | 눈꺼풀·속눈썹은 두고 **눈동자만** 흰자 위에서 움직임. 좌우는 반지름의 34%, 위아래는 22%까지. 놀라면 작아짐 | [mbuild-live2d](https://github.com/junsoul1972-del/mbuild-live2d)의 방식. 이동 폭은 임의 | `feature()`, `faces.png` |
+| **눈썹** | 안쪽과 바깥쪽 높이로 감정을 나눔. 안쪽이 내려가면 언짢음, 올라가면 슬픔. 비틀면 굵은 눈썹에 톱니가 생기므로 **통째로 돌림** | 표정 수치는 mbuild-live2d에서 출발해 눈으로 조정 | `LOOKS`의 `inner`, `outer` |
+| **입** | 입 모양 4장(기본·말하기·웃음·언짢음)을 바꿔 끼우고, 벌린 크기와 폭만 조절. 음절 약 0.14초. 소리와 맞추지는 않음 | 박자는 임의 | `talk()`, `shown()` |
 | **팔** | 3/4 시점에서 양팔을 똑같이 흔들지 않음. 먼 팔은 앞으로 덜 나가게 | [문서 04](./04_MOTION_AND_ART_RESEARCH.md) | `near`, `far`, `tuck` |
 | **손목** | 팔뚝보다 늦게 따라옴. 옆으로 벌어지게 그려진 손은 힘을 빼고 늘어뜨림 | 조깅에서 손목이 팔뚝을 뒤따름(관찰) | `hand_*`(자동), `loose` |
 | **손 모양** | 뛸 때는 가볍게 쥔 주먹. 편 손은 허우적대는 것처럼 보임 | 조깅, 신난 걸음(관찰) | `fist_near.png`, `fist_far.png` |

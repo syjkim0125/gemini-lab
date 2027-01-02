@@ -7,6 +7,8 @@
   rig_character.py parts <folder>                              number the drawings on the parts sheet(s)
   rig_character.py hands <out.png> <folder> [<folder> ...]     lay the built hands out on one sheet, to be redrawn as fists
   rig_character.py fists <out.json> <drawn.png>                cut the redrawn sheet into fist_near.png / fist_far.png; then build again
+  rig_character.py faces <out.png> <folder>                    lay the built face out four times, to be redrawn without eyes and with other mouths
+  rig_character.py face  <folder> <drawn.png>                  take the redrawn sheet in as faces.png; then build again
   rig_character.py build <folder>                              fit the parts, check them, write rig.json + the studio bundle
 
 Needs numpy, scipy and pillow. The folder holds character.json (see .claude/skills/rig-character/SKILL.md) and its images.
@@ -567,6 +569,244 @@ def fist_layer(arm, fist, elbow, wrist):
     return (np.dstack([rgb, a]) * 255).round().astype(np.uint8), best
 
 
+# ---------------------------------------------------------------- faces
+
+# Gaze, expressions and a talking mouth, after the face parts of mbuild-live2d (MIT, (c) 2026 Mbuild_Live2d contributors, see THIRD_PARTY.md,
+# https://github.com/junsoul1972-del/mbuild-live2d). There: four drawings, one per request. Here: four faces on one sheet, one request.
+FACE_CELL = 512
+FACES = ("blank", "talk", "joy", "cold")
+AT_REST = ("white", "iris0", "iris1", "mouth", "brow0", "brow1")  # with the head these add up to the untouched face
+
+FACE_PROMPT = """Edit the attached image. It shows the same close-up of one character's face four times, in 2 rows of 2. Redraw exactly the same image and change only the eyes, eyebrows and mouth as told here.
+Top left: remove both eyebrows completely, leaving clean skin and hair; remove the mouth completely, leaving clean smooth skin; inside both eyes remove the irises, pupils and highlights, leaving plain empty off-white eye whites. The eyelashes, eyelid lines and eye outlines stay exactly as they are.
+Top right: change only the mouth: it is open while speaking a soft "ah", {talk}. Eyes and eyebrows stay exactly as they are.
+Bottom left: change only the eyes and the mouth: both eyes are closed in a happy smile, each one a single upward curved arc of lashes with clean eyelid skin and no iris; the mouth is {joy}. Eyebrows stay exactly as they are.
+Bottom right: change only the mouth: {cold}. Eyes and eyebrows stay exactly as they are.
+In all four, everything else stays exactly the same: the position, size and tilt of the head, the hair, the nose, the sticker on the cheek, the face outline, the colors, the line work and the art style. Each new mouth sits where the old mouth was. Keep the same 2 by 2 layout, the same flat background and the same aspect ratio. No text, no borders, no extra objects."""
+
+FACE_WORDS = {"talk": "small, with a thin lip line, a dark warm red inside and a simple tongue shape, about as wide as the present mouth",
+              "joy": "a wide delighted open smile with raised corners", "cold": "closed and displeased, a small thin line with both corners turned down"}
+
+
+def face_box(rig):
+    """The square around the eyes and the mouth that is drawn again, in rig pixels."""
+    e = next((p["rect"] for p in rig["parts"] if p.get("show") == "eyes"), None)
+    if not e:
+        die(f"{rig['name']}: no closed eyes part, the face cannot be found")
+    r = round(0.74 * e[2])
+    return [round(e[0] + e[2] / 2 - r), round(e[1] + e[3] / 2 + 0.2 * e[2] - r), 2 * r]
+
+
+def face_crop(head, box, flat=(150, 150, 160)):
+    """The head layer inside the box, on a flat color, enlarged to one cell."""
+    x, y, s = box
+    im = Image.new("RGBA", head.size, (*flat, 255))
+    im.alpha_composite(head)
+    return im.crop((x, y, x + s, y + s)).resize((FACE_CELL,) * 2, Image.LANCZOS).convert("RGB")
+
+
+def faces(out, folder):
+    """The face of a built character four times on one sheet, with the request to redraw it."""
+    rig, spec = (json.loads((folder / n).read_text(encoding="utf-8")) for n in ("rig.json", "character.json"))
+    text = (ASSETS / f"{rig['name']}.js").read_text(encoding="utf-8").split("] = ", 1)[1].rstrip(";\n")
+    atlas = Image.open(io.BytesIO(base64.b64decode(json.loads(text)["atlas"].split(",")[1]))).convert("RGBA")
+    head = Image.new("RGBA", tuple(rig["size"]))
+    for p in rig["parts"]:
+        if p["bones"] == ["head"] and (not p.get("show") or p.get("face") in AT_REST):
+            (x, y, w, h), (u, v) = p["rect"], p["uv"]
+            head.alpha_composite(atlas.crop((u, v, u + w, v + h)), (x, y))
+    cell = face_crop(head, face_box(rig))
+    sheet = Image.new("RGB", (2 * FACE_CELL,) * 2)
+    for i in range(4):
+        sheet.paste(cell, (i % 2 * FACE_CELL, i // 2 * FACE_CELL))
+    sheet.save(out)
+    out.with_suffix(".prompt.txt").write_text(FACE_PROMPT.format(**{**FACE_WORDS, **spec.get("expressions", {})}) + "\n", encoding="utf-8")
+    print(f"attach {out} with {out.with_suffix('.prompt.txt')}; then: rig_character.py face {folder} <drawn.png>")
+
+
+def face(folder, drawn):
+    im = Image.open(drawn).convert("RGB")
+    if abs(im.width / im.height - 1) > 0.02:
+        die(f"the drawing is {im.width}x{im.height}, not square: ask again for the same aspect ratio")
+    im.resize((2 * FACE_CELL,) * 2, Image.LANCZOS).save(folder / "faces.png")
+    print(f"wrote {folder / 'faces.png'}; now build {folder} again")
+
+
+def register(a, src, steps=12):
+    """Lay a redrawn face over the original: shift and scale by least squares over everything that did not change."""
+    Z = src.shape[0]
+    g, yy, xx = src.mean(-1), *np.mgrid[:Z, :Z].astype(float)
+    gy, gx = np.gradient(ndi.gaussian_filter(g, 1.5))
+    k, dx, dy, c = 1.0, 0.0, 0.0, Z / 2
+    moved = lambda ch: ndi.map_coordinates(ch, [(yy - c) * k + c + dy, (xx - c) * k + c + dx], order=1, mode="nearest")
+    for _ in range(steps):
+        d = ndi.gaussian_filter(moved(a.mean(-1)) - g, 1.5)
+        ok = (np.abs(d) < 25).ravel()
+        A = np.stack([gx, gy, gx * (xx - c) + gy * (yy - c)], -1).reshape(-1, 3)[ok]
+        ux, uy, uk = np.linalg.lstsq(A, -d.ravel()[ok], rcond=None)[0]
+        dx, dy, k = dx + ux, dy + uy, k + uk
+    return np.dstack([moved(a[..., i]) for i in range(3)]), (dx, dy, k)
+
+
+def face_layers(head, eyes, box, sheet, notes):
+    """Cut the four redrawn faces into moving parts: eye whites and irises for behind the head, which gets holes for the eyes; mouths, brows and
+    laughing eyes for in front. What was visible stays the original drawing; the new drawing shows only where something moved away."""
+    Z = FACE_CELL
+    H, W = head.shape[:2]
+    f = Z / box[2]
+    src = np.asarray(face_crop(Image.fromarray(head), box), float)
+    G, off = {}, {}
+    for i, n in enumerate(FACES):
+        x, y = i % 2 * Z, i // 2 * Z
+        G[n], (dx, dy, k) = register(np.asarray(sheet.crop((x, y, x + Z, y + Z)), float), src)
+        if np.median(np.abs(G[n] - src).max(-1)) > 12:
+            die(f"faces.png: the {n} face is not this character or not in its place (the parts that should be the same differ)")
+        off[n] = round(float(np.hypot(dx, dy) / f + abs(k - 1) * 60), 2)
+        if off[n] > 4:
+            notes.append(f"faces.png: the {n} face was drawn {off[n]} px off its place, check the mouth and eyes")
+    yy, xx = np.mgrid[:Z, :Z]
+    blur = lambda m, s: ndi.gaussian_filter(np.asarray(m, float), (s, s, 0) if np.ndim(m) == 3 else s)
+    ball = lambda n: np.hypot(*np.mgrid[-n:n + 1, -n:n + 1]) <= n + 0.3
+    grow = lambda m, n: ndi.distance_transform_edt(~m) <= n
+    shrink = lambda m, n: ndi.distance_transform_edt(m) > n
+    opened, closed = (lambda m, n: grow(shrink(m, n), n)), (lambda m, n: shrink(grow(m, n), n))
+    diff = lambda a, b=src: blur(np.abs(a - b).max(-1), 1.2)
+
+    def blobs(m, least):
+        lab, n = ndi.label(m)
+        size = ndi.sum_labels(m, lab, np.arange(1, n + 1)) if n else []
+        return [lab == i + 1 for i in np.argsort(size)[::-1] if size[i] >= least]
+
+    def spread(rgb, ok):  # colors continue from the nearest good pixel
+        i = ndi.distance_transform_edt(~ok, return_distances=False, return_indices=True)
+        return rgb[i[0], i[1]]
+
+    def match(a, m):  # the new drawing takes on the colors around the place it goes to
+        near = (grow(m, 5 * f) & ~grow(m, 0.8 * f) & (np.abs(a - src).max(-1) < 40)).astype(float)
+        r = np.log((src + 8) / (a + 8)).clip(-0.3, 0.3)
+        return ((a + 8) * np.exp(blur(r * near[..., None], 3 * f) / (blur(near, 3 * f)[..., None] + 0.01)) - 8).clip(0, 255)
+
+    # the eyes: where the irises were wiped out, the eye white of the blank face shows
+    B, d = G["blank"], diff(G["blank"])
+    ex, ey, ew, eh = ((eyes[0] - box[0]) * f, (eyes[1] - box[1]) * f, eyes[2] * f, eyes[3] * f)
+    inside = (xx > ex) & (xx < ex + ew) & (yy > ey) & (yy < ey + eh)
+    b = blur(B, 1)
+    sat, light = b.max(-1) - b.min(-1), b.mean(-1)
+    seeds = sorted(blobs(opened(inside & (d > 30) & (light > 170) & (sat < 60), 3), 60), key=np.sum)[::-1][:2]
+    if len(seeds) < 2:
+        die("faces.png, top left: the wiped irises of both eyes were not found. Ask again for empty eye whites")
+    seeds.sort(key=lambda m: xx[m].mean())
+    mid = [np.array([xx[m].mean(), yy[m].mean()]) for m in seeds]
+    gap = float(np.hypot(*(mid[1] - mid[0])))
+    white, wa, holes, irises, E = src.copy(), np.zeros((Z, Z)), np.zeros((Z, Z), bool), [], []
+    for m, c in zip(seeds, mid):
+        area, most = inside & (np.abs(xx - c[0]) < 0.42 * gap) & (light > 150), float(np.median(sat[m]))
+        for more in (26, 20, 15, 11, 8, 5):  # tighten until the white no longer runs into the skin
+            hole = [q for q in blobs(shrink(area & (sat < most + more), 1), 40) if (q & m).sum() > 0.3 * m.sum()]
+            if hole and hole[0].sum() < 3.5 * m.sum():
+                break
+        hole = ndi.binary_fill_holes(closed(grow(hole[0] if hole else m, 1) | m, 4))
+        iris = blobs(opened(hole & (d > 30), 3), 40)
+        iris = iris[0] if iris else m
+        x0, x1, y0, y1 = np.quantile(xx[iris], 0.005), np.quantile(xx[iris], 0.995), yy[iris].min(), yy[iris].max()
+        rx, cx = (x1 - x0) / 2 + 1, (x0 + x1) / 2
+        ry = max((y1 - y0) / 2 + 1, 1.12 * rx)  # lids hide the top and bottom of most irises
+        row = np.array([np.ptp(xx[iris & (yy == r)]) if (iris & (yy == r)).any() else 0 for r in range(y0, y1 + 1)])
+        cy = (y0 + y1) / 2 if (y1 - y0) / 2 + 1 >= 1.1 * rx else y0 + float(np.median(np.nonzero(row >= 0.94 * row.max())[0]))
+        disc = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
+        seen = hole & (disc < 1.05)
+        rgb = spread(src, shrink(seen, 3) if shrink(seen, 3).sum() > 50 else seen)
+        edge = blur(~seen, 2)[..., None]
+        irises.append((src * (1 - edge) + blur(rgb, 2) * edge, blur(disc < 1, 1.3)))
+        # eye white: the original beside the iris, the new drawing under it
+        ring = hole & (disc > 1.25)
+        tone = (np.median(src[ring], 0) + 4) / (np.median(B[ring], 0) + 4) if ring.sum() > 60 else np.ones(3)
+        new = spread((B * tone).clip(0, 255), shrink(hole, 2) if shrink(hole, 2).any() else hole)
+        under = blur(grow(disc < 1, 4), 2)[..., None]
+        w = np.where(shrink(hole, 1)[..., None], new * under + src * (1 - under), new)
+        reach = grow(hole, 6)
+        white = np.where(reach[..., None], w, white)
+        wa = np.maximum(wa, blur(grow(hole, 4), 1.2))
+        holes |= shrink(hole, 0.5)
+        E.append({"c": [round(box[0] + cx / f, 1), round(box[1] + cy / f, 1)], "r": round(float(rx / f), 1)})
+
+    # mouth and brows: where the wiped face differs from the original
+    below = (yy > max(c[1] for c in mid) + 0.3 * gap) & (np.abs(xx - (mid[0][0] + mid[1][0]) / 2) < 0.75 * gap) & (yy < mid[0][1] + 1.5 * gap)
+    lips = blobs(closed(below & (d > 12), 3), 60)
+    if not lips:
+        die("faces.png, top left: the mouth was not wiped out. Ask again")
+    lips = np.any([q for q in lips if np.hypot(*(np.array([xx[q].mean() - xx[lips[0]].mean(), yy[q].mean() - yy[lips[0]].mean()]))) < 0.5 * gap], axis=0)  # a thin line breaks up
+    mc = np.array([xx[lips].mean(), yy[lips].mean()])
+    mouths = {}
+    for n in ("talk", "joy", "cold"):
+        m = np.any([q for q in blobs(closed((below & (diff(G[n]) > 12)) | lips, 3), 60) if (q & lips).any()], axis=0)
+        mouths[n] = m & (np.hypot(xx - mc[0], yy - mc[1]) < 0.8 * gap)
+    brows = []
+    for i, c in enumerate(mid):
+        top = yy[holes & (np.abs(xx - c[0]) < 0.3 * gap)].min()
+        m = blobs((d > 14) & (np.abs(xx - c[0]) < 0.48 * gap) & (yy < top - 0.06 * gap) & (yy > c[1] - 1.05 * gap) & ~grow(wa > 0.1, 3), 30)
+        # strands of hair cut a brow into pieces; the crease of the eyelid below and what sits in the hair above are not among them
+        brows.append(np.any([q for q in m if abs(yy[q].mean() - yy[m[0]].mean()) < 0.13 * gap], axis=0) if m else np.zeros((Z, Z), bool))
+    if not all(m.any() for m in brows):
+        notes.append("faces.png: an eyebrow was not found, it stays still")
+    wipe = grow(lips | brows[0] | brows[1], 1.2 * f)
+    soft = blur(wipe, 2.5)[..., None]
+    plain = src * (1 - soft) + match(B, wipe) * soft
+
+    def matte(a, m):  # a shape on skin: as solid as it differs from the bare face
+        df = blur(np.abs(a - plain).max(-1), 0.8)
+        k = ((df - 7) / 19).clip(0, 1)
+        k = k * k * (3 - 2 * k) * blur(grow(m, 2 * f), 2)
+        k = np.maximum(k, blur(shrink(ndi.binary_fill_holes(closed((df > 22) & m, 2 * f)), 2), 1.3))
+        return (plain + (a - plain) / np.maximum(k, 0.15)[..., None]).clip(0, 255), k
+
+    out = {"white": (white, wa), "iris0": irises[0], "iris1": irises[1], "mouth": matte(src, lips)}
+    for n, m in mouths.items():
+        out[n] = matte(match(G[n], m), m)
+    for i, m in enumerate(brows):
+        if m.any():
+            out[f"brow{i}"] = matte(src, m)
+    ink = np.maximum(*(out.get(f"brow{i}", (0, np.zeros((Z, Z))))[1] for i in (0, 1)))
+    pad = (xx > ex - 0.12 * ew) & (xx < ex + 1.12 * ew) & (yy > ey - 0.2 * eh) & (yy < ey + 1.1 * eh)
+    laugh = closed((grow(holes, 2.5 * f) | (diff(G["joy"]) > 14)) & pad, 3 * f)
+    laugh = np.any([q for q in blobs(laugh, 60) if (q & holes).any()], axis=0)
+    glad, raised = G["joy"], np.zeros((Z, Z), bool)
+    for c in mid:  # a laughing face may come with raised brows: skin goes there, the character's own brows are drawn on top
+        top = yy[holes & (np.abs(xx - c[0]) < 0.3 * gap)].min()
+        for q in blobs((src.mean(-1) - G["joy"].mean(-1) > 18) & (np.abs(xx - c[0]) < 0.5 * gap), 12):
+            raised |= q if yy[q].max() < top + 0.04 * gap else False
+    if raised.any():
+        glad = spread(glad, ~grow(raised | (ink > 0.1), 2.5 * f))
+    out["laugh"] = (np.where((ink > 0.1)[..., None], plain, match(glad, laugh)), blur(grow(laugh, 2), 2.5))
+
+    def back(rgb, a):  # from the enlarged cell to the full drawing
+        s = box[2]
+        a = np.asarray(a, float)
+        small = lambda q: np.asarray(Image.fromarray(q.astype(np.float32)).resize((s, s), Image.BOX))
+        al = small(a)
+        col = np.dstack([small(rgb[..., i] * a) for i in range(3)]) / np.maximum(al, 1e-4)[..., None]
+        full = np.zeros((H, W, 4), np.uint8)
+        x0, y0, x1, y1 = max(0, box[0]), max(0, box[1]), min(W, box[0] + s), min(H, box[1] + s)
+        cut = (slice(y0 - box[1], y1 - box[1]), slice(x0 - box[0], x1 - box[0]))
+        full[y0:y1, x0:x1] = np.dstack([col.clip(0, 255), al.clip(0, 1) * 255])[cut].round().astype(np.uint8)
+        full[..., 3][full[..., 3] < 4] = 0
+        return full
+
+    layers = {n: back(*v) for n, v in out.items()}
+    for n, im in layers.items():  # nothing beyond the head's own outline
+        im[..., 3] = np.minimum(im[..., 3], head[..., 3])
+    bare, gone = back(plain, blur(wipe, 2.5) > 0.002), back(plain, blur(holes, 1.0))[..., 3] / 255.0
+    new = head.copy()
+    use = bare[..., 3] > 250
+    new[use, :3] = bare[use, :3]
+    new[..., 3] = (head[..., 3] * (1 - gone)).round().astype(np.uint8)
+    inkf = back(plain, grow(ink > 0.08, 2))[..., 3] / 255.0
+    lean = float(np.arctan2(*(np.array(E[1]["c"]) - E[0]["c"])[::-1]))
+    at = lambda m: [round(float(box[0] + xx[m].mean() / f), 1), round(float(box[1] + yy[m].mean() / f), 1)]
+    expr = {"lean": round(lean, 3), "gap": round(gap / f, 1), "eyes": E, "brows": [at(m) if m.any() else None for m in brows], "mouth": at(lips), "half": round(float(np.ptp(xx[lips]) / 2 / f), 1)}
+    return new, layers, expr, inkf, off
+
+
 # ---------------------------------------------------------------- build
 
 def cut_part(p, base):
@@ -770,10 +1010,37 @@ def build(folder):
             layers.insert(i + 1, im)
             report.insert(i + 1, {"id": p["id"], "fist": {"cuff_error": round(err, 3), "moved": [sx, sy]}})
 
+    expr = None
+    if (folder / "faces.png").exists():  # eyes that look around, brows, and mouths for talking and for moods
+        h, e = (next(i for i, p in enumerate(spec["parts"]) if p["bones"] == ["head"] and p.get("show") == s) for s in (None, "eyes"))
+        x0, y0, x1, y1 = bbox(layers[e][..., 3] > 6, 3)
+        box = face_box({"name": spec["name"], "parts": [{"show": "eyes", "rect": [int(x0), int(y0), int(x1 - x0), int(y1 - y0)]}]})
+        whole = layers[h]
+        layers[h], cut, expr, ink, off = face_layers(whole, [x0, y0, x1 - x0, y1 - y0], box, Image.open(folder / "faces.png").convert("RGB"), notes)
+        layers[e][..., 3] = (layers[e][..., 3] * (1 - ink)).round().astype(np.uint8)  # the closed eyes were drawn with the brows
+        rest = np.zeros((H, W, 4))
+        for n in ("white", "iris0", "iris1", None, "mouth", "brow0", "brow1"):
+            if n is None or n in cut:
+                rest = over(rest, (layers[h] if n is None else cut[n]) / 255.0)
+        on = whole[..., 3] > 250
+        off["changed_px"] = int((np.abs(rest[..., :3] - whole[..., :3] / 255.0).max(-1)[on] > 0.13).sum())
+        report.append({"id": "face", "off": off, **expr})
+        front = max(h, e)
+        for n in ("brow1", "brow0", "laugh"):
+            if n in cut:
+                spec["parts"].insert(front + 1, {"id": n, "bones": ["head"], "show": "face", "face": n})
+                layers.insert(front + 1, cut[n])
+        for n in ("joy", "cold", "talk", "mouth"):
+            spec["parts"].insert(h + 1, {"id": n, "bones": ["head"], "show": "face", "face": n})
+            layers.insert(h + 1, cut[n])
+        for n in ("iris1", "iris0", "white"):
+            spec["parts"].insert(h, {"id": n, "bones": ["head"], "show": "face", "face": n})
+            layers.insert(h, cut[n])
+
     # restack in the bind pose and compare with the base drawing
     stack = np.zeros((H, W, 4))
     for p, im in zip(spec["parts"], layers):
-        if p.get("show") not in ("eyes", "fist"):
+        if p.get("show") not in ("eyes", "fist") and p.get("face", "mouth") in AT_REST:
             stack = over(stack, im / 255.0)
     B = base / 255.0
     fa, sa = B[..., 3], stack[..., 3]
@@ -790,7 +1057,7 @@ def build(folder):
     atlas, pos = pack(crops)
     parts = []
     for p, r, xy in zip(spec["parts"], rects, pos):
-        parts.append({"id": p["id"], "bones": p["bones"], "rect": r, "uv": list(xy), **{k: p[k] for k in ("mode", "follow", "from_y", "shade", "show") if k in p}})
+        parts.append({"id": p["id"], "bones": p["bones"], "rect": r, "uv": list(xy), **{k: p[k] for k in ("mode", "follow", "from_y", "shade", "show", "face") if k in p}})
         if "from_y" in p:
             parts[-1]["from"] = p["from_y"]
             del parts[-1]["from_y"]
@@ -799,7 +1066,7 @@ def build(folder):
     rig = {"version": 1, "name": spec["name"], "title": spec.get("title", spec["name"]), "plan": spec.get("plan", "biped"), "mood": spec.get("mood", "calm"), "hat": hat, "size": [W, H],
            "ground": int(ys.max()), "face": spec.get("face", [int(head["b"][0] - 0.16 * H), int(head["b"][1]), int(0.32 * H)]),
            "notes": spec.get("analysis", {}), "bones": bones, "legs": legs, "arms": arms, "chains": chains, "wings": wings,
-           "parts": parts, "atlas": [int(atlas.shape[1]), int(atlas.shape[0])]}
+           "parts": parts, "atlas": [int(atlas.shape[1]), int(atlas.shape[0])], **({"expr": expr} if expr else {})}
     (folder / "rig.json").write_text(json.dumps(rig, ensure_ascii=False, indent=1), encoding="utf-8")
     src = Image.open(folder / spec["source"]).convert("RGB") if spec.get("source") else None
     if src:
@@ -925,6 +1192,8 @@ def main():
     p = sub.add_parser("parts"); p.add_argument("folder", type=Path)
     p = sub.add_parser("hands"); p.add_argument("out", type=Path); p.add_argument("folders", type=Path, nargs="+")
     p = sub.add_parser("fists"); p.add_argument("layout", type=Path); p.add_argument("drawn", type=Path)
+    p = sub.add_parser("faces"); p.add_argument("out", type=Path); p.add_argument("folder", type=Path)
+    p = sub.add_parser("face"); p.add_argument("folder", type=Path); p.add_argument("drawn", type=Path)
     p = sub.add_parser("build"); p.add_argument("folder", type=Path)
     a = ap.parse_args()
     if a.cmd == "key":
@@ -940,6 +1209,10 @@ def main():
         hands(a.out, a.folders)
     elif a.cmd == "fists":
         fists(a.layout, a.drawn)
+    elif a.cmd == "faces":
+        faces(a.out, a.folder)
+    elif a.cmd == "face":
+        face(a.folder, a.drawn)
     else:
         build(a.folder)
 

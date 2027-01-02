@@ -98,6 +98,21 @@
     ribbon: { hz: 1.9, damp: 0.3, give: 1 }, cloth: { hz: 2, damp: 0.4, give: 0.8 }, wing: { hz: 2.4, damp: 0.5, give: 0.6 }
   };
 
+  // Faces (after the expression table of mbuild-live2d, MIT, (c) 2026 Mbuild_Live2d contributors, see THIRD_PARTY.md): smile and frown choose the mouth, squint shuts the eyes
+  // in a laugh, inner and outer raise the ends of the brows (1/57 of the distance between the eyes), lid lowers the lids, iris sizes the iris,
+  // gape opens the mouth, down lowers the gaze. Without a look of its own a character wears the face of the mood it is put in.
+  const CALM = { smile: 0, squint: 0, frown: 0, inner: 0, outer: 0, lid: 0, iris: 1, gape: 0, down: 0 };
+  const LOOKS = {
+    auto: { label: '기분 따라' },
+    normal: { label: '기본', ...CALM },
+    joy: { label: '기쁨', ...CALM, smile: 1, squint: 1, inner: 1.5, outer: 2.5 },
+    smile: { label: '미소', ...CALM, smile: 1, inner: 2, outer: 2.5 },
+    angry: { label: '언짢음', ...CALM, frown: 1, inner: -8, outer: 3, lid: 0.18, iris: 0.94 },
+    sad: { label: '슬픔', ...CALM, frown: 1, inner: 7, outer: -5, lid: 0.24, down: 0.5 },
+    surprise: { label: '놀람', ...CALM, inner: 4.5, outer: 4.5, iris: 0.84, gape: 0.6 }
+  };
+  const MOOD_LOOK = { happy: 'smile', sad: 'sad', angry: 'angry' };
+
   const SQUASH = 1.9; // how much the body gives, per body height of hip bounce: a run about 5%, a calm walk about 2%
 
   const MOTIONS = {
@@ -108,6 +123,8 @@
     tell: { label: '😳 거짓말 텔', hint: '움찔 · 시선 회피', loop: 3.2 },
     nod: { label: '😴 꾸벅 졸기', hint: '고개 떨굼 · 눈 감김', loop: 4 }
   };
+
+  const AT_REST = /^(white|iris|brow|mouth)/; // the face parts that show when a rig is not told what face to make
 
   const TURN = 0.016; // how far the face slides across the head at a full look aside, in body heights
 
@@ -132,6 +149,7 @@
       });
       const slack = this.legs.map(l => { const [a, b] = l.bones.map(id => this.bone[id]); return a.len + b.len - (b.b[1] - a.a[1]); }), least = Math.min(...slack);
       this.legs.forEach((l, i) => { l.raise = data.plan === 'quadruped' ? 0 : Math.min(0.06 * this.legLen, slack[i] - least); }); // the leg drawn longer would stay bent: its hip sits higher, under the clothes
+      this.look = 'auto';
       this.setMood(data.mood);
       this.meshes = data.parts.map(p => this.buildMesh(p, atlas, p.bones[0] === 'head' ? Math.min(12, this.height / 85) : 0)); // a face needs a fine mesh to turn and blink
     }
@@ -348,7 +366,7 @@
 
     /** Pose parameters for one motion. Everything is a plain number so two poses can be cross-faded. */
     params(motion, t, o = {}) {
-      const H = this.height, P = { root: [0, 0], hips: 0, chest: 0, head: 0, chestY: 0, headY: 0, squash: 0, yaw: 0, turn: 0, tilt: 0, gaze: 0, eyes: 0, breath: 0, fist: 0, hair: [0, 0], hem: [0, 0], arms: {}, legs: {}, chains: {}, wings: {}, wind: 0 };
+      const H = this.height, P = { root: [0, 0], hips: 0, chest: 0, head: 0, chestY: 0, headY: 0, squash: 0, yaw: 0, turn: 0, tilt: 0, gaze: 0, gazeY: 0, mouth: 0, wide: 1, talking: 0, eyes: 0, breath: 0, fist: 0, hair: [0, 0], hem: [0, 0], arms: {}, legs: {}, chains: {}, wings: {}, wind: 0 };
       const spring = o.spring ?? 1, g = this.gaits[motion];
       const loop = this.loop(motion), w = TAU * t / loop, ph = t / loop;
       const armTo = (arm, fromVertical, elbow) => {
@@ -429,6 +447,19 @@
         } else P.eyes = motion === 'idle' ? this.blink(t, IDLE.breaths * loop, IDLE.blinks) : this.blink(t, loop, [0.14, 0.7]);
       }
 
+      if (this.data.expr) {
+        const L = P.look = {}, from = o.look || this.lookNow();
+        for (const k in CALM) L[k] = from[k];
+        P.gazeY += L.down;
+        [P.mouth, P.wide] = o.talk ? this.talk(t, loop) : [L.gape, 1 - 0.6 * L.gape];
+        if (o.talk) P.talking = 1;
+      }
+      if (o.aim) { // look at a point: the eyes first, the head after them and less far. aim = { on, eyes: [x, y], head: [x, y] }, each -1..1
+        const { on, eyes, head } = o.aim;
+        P.gaze = mix(P.gaze, eyes[0], on); P.gazeY = mix(P.gazeY, eyes[1], on); P.turn = mix(P.turn, head[0], on); P.tilt = mix(P.tilt, head[1], on);
+        P.head += 2.2 * DEG * head[0] * on;
+      }
+
       if (motion !== 'stand') { P.chest += this.posture.lean * DEG; P.head += (this.posture.head - this.posture.lean) * DEG; }
 
       // Overlapping action: each link follows the one before it a little later. Whole harmonics keep the loop closed.
@@ -449,6 +480,17 @@
         P.wings[wing.id] = a * (trail ? 0.6 : 1) * Math.sin(beat * w - 0.7) + (P.wind > 0.9 ? 6 * DEG : 0) + (trail ? spring * trail.at(wing.id, 0, t) * (wing.side ?? 1) : 0);
       }
       return P;
+    }
+
+    /** The numbers of the face worn now. */
+    lookNow() { return LOOKS[this.look] && this.look !== 'auto' ? LOOKS[this.look] : this.mood !== this.data.mood && LOOKS[MOOD_LOOK[this.mood]] || CALM; } // in its own mood it keeps the face it was drawn with
+
+    /** A mouth that talks: [how far open, how wide] at time t. Syllables of about 0.14 s with uneven sizes and short closures; they repeat
+     * with the loop, so a talking loop closes too. It imitates speech, it does not follow a sound. */
+    talk(t, loop) {
+      const n = Math.max(4, Math.round(loop / 0.14)), u = frac(t / loop) * n, i = Math.floor(u), any = (k, s) => frac(Math.sin((k % n + 1) * 12.9898 + s * 78.233) * 43758.5453);
+      const open = (k) => any(k, 1) < 0.28 ? 0.06 : 0.35 + 0.65 * any(k, 2), wide = (k) => 0.76 + 0.28 * any(k, 3), e = smooth((u - i) * 1.5);
+      return [mix(open(i), open(i + 1), e), mix(wide(i), wide(i + 1), e)];
     }
 
     /** How far the lids are down (0..1) at time t, for blinks that start at the given shares of `every` seconds. Lids fall faster than
@@ -677,10 +719,11 @@
     deform(mesh, W, P) {
       const { verts, pos, skin, bones, part } = mesh, n = skin.length;
       const pull = part.mode === 'skirt' ? this.skirtPull(mesh, W) : null, trunk = bones.every(b => b.id === 'hips' || b.id === 'chest'), yaw = trunk ? P.yaw || 0 : 0;
-      const face = bones.length === 1 && bones[0].id === 'head' ? this.face(P, part) : null, [hx, hy] = trunk && P.hem ? P.hem : [0, 0], loose = part.mode === 'skirt' ? 1 : 0.4, foot = part.rect[1] + part.rect[3], breath = trunk ? P.breath || 0 : 0;
+      const face = bones.length === 1 && bones[0].id === 'head' ? this.face(P, part) : null, feature = part.face && P.look ? this.feature(P, part.face) : null, [hx, hy] = trunk && P.hem ? P.hem : [0, 0], loose = part.mode === 'skirt' ? 1 : 0.4, foot = part.rect[1] + part.rect[3], breath = trunk ? P.breath || 0 : 0;
       for (let i = 0; i < n; i++) {
         const [j, w] = skin[i];
         let x = verts[i * 2], y = verts[i * 2 + 1];
+        if (feature) [x, y] = feature(x, y);
         if (face) [x, y] = face(x, y);
         else if (trunk) {
           const { mid, half, top, low } = this.torso(), x0 = x, y0 = y, v = (low - y0) / (low - top);
@@ -729,14 +772,14 @@
     /** The head as a round thing drawn on a flat sheet: looking aside slides the face across it while what lies further back goes the other
      * way; the lids come down over the eyes; the hair beside the face trails behind. Returns null when nothing of that happens. */
     face(P, part) {
-      const { turn = 0, tilt = 0, gaze = 0, hair = [0, 0] } = P, lid = part.show === 'eyes' ? 0 : smooth((P.eyes || 0) / 0.62);
+      const { turn = 0, tilt = 0, gaze = 0, hair = [0, 0] } = P, lid = part.show === 'eyes' || part.face === 'laugh' ? 0 : smooth(this.shut(P) / 0.62) * (P.look ? 1 - smooth((P.look.squint - 0.5) / 0.25) : 1); // the drawn laughing eyes lie on a face at rest
       if (!turn && !tilt && !gaze && !lid && !hair[0] && !hair[1]) return null;
       const b = this.bone.head, eyes = this.data.parts.find(p => p.show === 'eyes' && p.rect[2] < 0.9 * b.len && p.rect[3] < 0.6 * b.len), R = 0.6 * b.len;
       const [ex, ey, ew, eh] = eyes ? eyes.rect : [mix(b.a[0], b.b[0], 0.4) - 0.3 * b.len, mix(b.a[1], b.b[1], 0.4) - 0.12 * b.len, 0.6 * b.len, 0.24 * b.len];
       const cx = ex + ew / 2, cy = ey + eh / 2, A = TURN * this.height, low = ey + 0.7 * eh;
       return (x, y) => {
         const dx = x - cx, dy = y - cy, near = smooth(1.15 - Math.hypot(dx / (1.35 * R), (dy - 0.1 * R) / (1.35 * R))) * 1.2 - 0.2, eye = Math.exp(-((dx / (0.62 * ew)) ** 4) - (dy / (0.75 * eh)) ** 4);
-        let X = x + A * (turn * near + 0.3 * gaze * eye), Y = y + 0.7 * A * tilt * near;
+        let X = x + A * (turn * near + (this.data.expr ? 0 : 0.3 * gaze * eye)), Y = y + 0.7 * A * tilt * near;
         if (eyes && lid) { // only inside the eye box: the fringe and the brow stay where they are
           const box = smooth((ew / 2 - Math.abs(dx)) / (0.12 * ew)) * smooth((y - ey) / (0.3 * eh)) * smooth((ey + eh - y) / (0.2 * eh));
           Y += (low - y) * (y < low ? 0.6 : 0.25) * lid * box;
@@ -745,6 +788,37 @@
         X += hair[0] * side; Y += hair[1] * side;
         return [X, Y];
       };
+    }
+
+    /** How far the lids are down: blink, heavy lids of a sad or angry face, or the start of a laugh, whichever is most. */
+    shut(P) { return Math.max(P.eyes || 0, P.look ? Math.max(P.look.lid, 0.6 * smooth(P.look.squint / 0.5)) : 0); }
+
+    /** How an eye, a brow or a mouth moves on the face, before the face itself turns. u runs along the line between the eyes, v down. */
+    feature(P, name) {
+      const X = this.data.expr, L = P.look, unit = X.gap / 57, cs = Math.cos(X.lean), sn = Math.sin(X.lean);
+      const at = (c, f) => c && ((x, y) => { const dx = x - c[0], dy = y - c[1], [u, v] = f(dx * cs + dy * sn, dy * cs - dx * sn); return [c[0] + u * cs - v * sn, c[1] + u * sn + v * cs]; });
+      const i = +name.slice(-1);
+      if (name.startsWith('iris')) {
+        const far = Math.max(1, Math.hypot(P.gaze, P.gazeY)), r = X.eyes[i].r, gx = P.gaze / far * 0.34 * r, gy = P.gazeY / far * 0.22 * r;
+        return gx || gy || L.iris !== 1 ? at(X.eyes[i].c, (u, v) => [u * L.iris + gx, v * L.iris + gy]) : null;
+      }
+      if (name.startsWith('brow')) {
+        const s = i ? 1 : -1, all = (P.talking ? 0.8 * P.mouth : 0) - 0.8 * (P.eyes || 0) * (1 - L.squint);
+        // turned, not sheared: a shear leaves saw teeth on a thick slanted brow
+        const a = s * Math.atan((L.inner - L.outer) * unit / (0.8 * X.gap)), ca = Math.cos(a), sa = Math.sin(a), up = ((L.inner + L.outer) / 2 + all) * unit;
+        return a || up ? at(X.brows[i], (u, v) => [u * ca - v * sa, u * sa + v * ca - up]) : null;
+      }
+      if (name === 'talk') return at(X.mouth, (u, v) => [u * P.wide, v * (0.22 + 0.86 * P.mouth)]);
+      if (name === 'joy') return at(X.mouth, (u, v) => [u * (0.85 + 0.15 * L.smile), v * (P.talking ? 0.4 + 0.65 * P.mouth : 1) * (0.3 + 0.7 * L.smile) * (0.7 + 0.3 * L.squint)]);
+      return null;
+    }
+
+    /** How solid an eye, brow or mouth is (0..1): one mouth gives way to the next. */
+    shown(P, name) {
+      const L = P.look;
+      if (!L) return AT_REST.test(name) ? 1 : 0;
+      const ramp = (a, b, v) => smooth((v - a) / (b - a)), joy = ramp(0.35, 0.6, L.smile), frown = ramp(0.4, 0.65, L.frown), open = ramp(0.05, 0.16, P.mouth);
+      return { laugh: ramp(0.5, 0.75, L.squint), joy, talk: open * (1 - joy), cold: frown * (1 - open) * (1 - joy), mouth: (1 - frown) * (1 - open) * (1 - joy) }[name] ?? 1;
     }
 
     /** A skirt or coat hem is pushed out by whichever thigh reaches furthest forward and furthest back. A knee lifted
@@ -805,7 +879,8 @@
         this.deform(m, W, P);
         if (give) for (let k = 0; k < m.pos.length; k += 2) [m.pos[k], m.pos[k + 1]] = give(m.pos[k], m.pos[k + 1]);
         const show = m.part.show;
-        m.hidden = show === 'eyes' ? P.eyes < 0.62 : show === 'fist' ? !(P.fist > 0.5) : show === 'open' ? P.fist > 0.5 : false;
+        m.alpha = show === 'face' ? this.shown(P, m.part.face) : 1;
+        m.hidden = m.alpha < 0.01 || (show === 'eyes' ? P.eyes < 0.62 || (P.look ? P.look.squint : 0) > 0.5 : show === 'fist' ? !(P.fist > 0.5) : show === 'open' ? P.fist > 0.5 : false);
         if (explode) {
           const [x, y, w, h] = m.part.rect, dx = (x + w / 2 - this.width / 2) * explode, dy = (y + h / 2 - this.height / 2) * explode * 0.7;
           for (let k = 0; k < m.pos.length; k += 2) { m.pos[k] += dx; m.pos[k + 1] += dy; }
@@ -832,10 +907,10 @@
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
       const pr = this.prog = gl.createProgram();
       gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p,t;uniform vec4 v;varying vec2 q;void main(){q=t;gl_Position=vec4(p*v.xy+v.zw,0.,1.);}'));
-      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 q;uniform sampler2D s;uniform float d;void main(){vec4 c=texture2D(s,q);gl_FragColor=vec4(c.rgb*d,c.a);}'));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 q;uniform sampler2D s;uniform float d,o;void main(){vec4 c=texture2D(s,q)*o;gl_FragColor=vec4(c.rgb*d,c.a);}'));
       gl.linkProgram(pr);
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('셰이더 오류: ' + gl.getProgramInfoLog(pr));
-      this.loc = { p: gl.getAttribLocation(pr, 'p'), t: gl.getAttribLocation(pr, 't'), v: gl.getUniformLocation(pr, 'v'), d: gl.getUniformLocation(pr, 'd') };
+      this.loc = { p: gl.getAttribLocation(pr, 'p'), t: gl.getAttribLocation(pr, 't'), v: gl.getUniformLocation(pr, 'v'), d: gl.getUniformLocation(pr, 'd'), o: gl.getUniformLocation(pr, 'o') };
       this.textures = new Map();
       this.buf = { p: gl.createBuffer(), t: gl.createBuffer(), i: gl.createBuffer() };
     }
@@ -871,7 +946,7 @@
       for (const m of meshes) {
         if (m.hidden || !m.tris.length) continue;
         this.bind(m.image);
-        gl.uniform1f(this.loc.d, m.part.shade ?? 1);
+        gl.uniform1f(this.loc.d, m.part.shade ?? 1); gl.uniform1f(this.loc.o, m.alpha ?? 1);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buf.p); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.DYNAMIC_DRAW);
         gl.enableVertexAttribArray(this.loc.p); gl.vertexAttribPointer(this.loc.p, 2, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buf.t); gl.bufferData(gl.ARRAY_BUFFER, m.uvs, gl.DYNAMIC_DRAW);
@@ -883,5 +958,5 @@
     }
   }
 
-  window.RigEngine = { Rig, Painter, GAITS, MOODS, MOTIONS };
+  window.RigEngine = { Rig, Painter, GAITS, MOODS, LOOKS, MOTIONS };
 })();

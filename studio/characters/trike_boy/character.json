@@ -17,6 +17,7 @@
    "The spiked purple and cream dinosaur tail starts behind the hips and sticks out to the left, fully visible, not touching the arm or the legs."
   ]
  },
+ "expressions": {"joy": "a wide cheeky open grin with raised corners and the upper teeth visible", "cold": "closed and stubborn, a firm line with both corners turned down"},
  "sheets": {
   "parts": {
    "image": "parts.png",

@@ -367,6 +367,14 @@
         <label for="selMood">🎭 기분 (걸음걸이·자세)</label>
         <select id="selMood"></select>
       </div>
+      <div class="row">
+        <label for="selLook">🙂 표정</label>
+        <select id="selLook"></select>
+      </div>
+      <div class="seg">
+        <button id="btnTalk" aria-pressed="false" data-tip="말하는 입 모양 (소리와 맞추지는 않음)">💬 말하기</button>
+        <button id="btnAim" class="active" aria-pressed="true" data-tip="눈과 고개가 마우스를 따라감">👀 마우스 보기</button>
+      </div>
     </div>
 
     <div class="card">
@@ -397,13 +405,13 @@
 </script>
 <script>
 (() => {
-  const { Rig, Painter, MOODS, MOTIONS } = window.RigEngine;
+  const { Rig, Painter, MOODS, LOOKS, MOTIONS } = window.RigEngine;
   const el = (id) => document.getElementById(id);
   const stageCanvas = el('stageCanvas'), stageCtx = stageCanvas.getContext('2d');
   const pipCanvas = el('pipCanvas'), pipCtx = pipCanvas.getContext('2d');
   const BASE_BPM = 82; // BPM at the default stress slider value: idle plays at its own speed there
 
-  const state = { mode: 'rig', compareOriginal: false, flipX: false, selOut: false, showMesh: false, showBones: false, editJoints: false, targetRes: 0, stepFps: 60, explode: 0, stress: 18, spring: 1, bounce: 1 };
+  const state = { mode: 'rig', compareOriginal: false, flipX: false, selOut: false, showMesh: false, showBones: false, editJoints: false, targetRes: 0, stepFps: 60, explode: 0, stress: 18, spring: 1, bounce: 1, talk: false, aim: true };
   const view = { w: 760, h: 600, dpr: 1 }; // stage size in CSS pixels
 
   function loadImage(src) {
@@ -485,6 +493,7 @@
   const rigs = {
     cur: null, name: '', source: null, motion: 'idle', t: 0, playing: true, speed: 1,
     fadeFrom: null, fade: 1, hidden: new Set(), palette: {}, near: {}, drag: null, screen: null,
+    face: null, mouse: null, aim: { on: 0, eyes: [0, 0], head: [0, 0] }, // the face and gaze of this moment, on their way to the chosen ones
     look: { hat: null, hatFit: { ...Wardrobe.FIT }, top: null, bottom: null }
   };
 
@@ -502,6 +511,9 @@
     Object.assign(rigs, { cur: rig, original: bundle.rig, name: bundle.rig.name, source, fadeFrom: null, fade: 1, palette: {}, near: {}, drag: null, t: 0 });
     rigs.hidden.clear();
     el('selMood').value = rig.mood;
+    rig.look = el('selLook').value;
+    rigs.face = null;
+    for (const id of ['selLook', 'btnTalk', 'btnAim']) { el(id).disabled = !rig.data.expr; el(id).title = rig.data.expr ? el(id).dataset.tip || '' : '이 캐릭터에는 표정 그림(faces.png)이 없습니다.'; }
     rigs.look = { hat: rigs.look.hat, hatFit: { ...Wardrobe.FIT, ...bundle.rig.hat }, top: null, bottom: null }; // a hat stays on, clothes are per character
     listClothes();
     dress();
@@ -512,7 +524,7 @@
   }
 
   function listParts() {
-    const ids = [...new Set(rigs.cur.meshes.map(m => m.id))];
+    const ids = [...new Set(rigs.cur.meshes.filter(m => !m.part.face).map(m => m.id))];
     el('partCount').textContent = `파츠 ${ids.length} · 뼈 ${rigs.cur.bones.length}`;
     el('partList').innerHTML = '';
     for (const id of ids) {
@@ -639,8 +651,21 @@
 
   function rigParams() {
     const step = state.stepFps < 60 ? Math.floor(rigs.t * state.stepFps + 1e-6) / state.stepFps : rigs.t;
-    const P = rigs.cur.params(rigs.motion, step, { spring: state.spring, bounce: state.bounce });
+    const P = rigs.cur.params(rigs.motion, step, { spring: state.spring, bounce: state.bounce, look: rigs.face, talk: state.talk, aim: rigs.cur.data.expr && rigs.aim.on > 0.001 ? rigs.aim : null });
     return rigs.fadeFrom && rigs.fade < 1 ? Rig.blend(rigs.fadeFrom, P, rigs.fade * rigs.fade * (3 - 2 * rigs.fade)) : P;
+  }
+
+  /** The face turns into the chosen one and the eyes go to the mouse little by little, the head after the eyes. */
+  function easeFace(rig, dt) {
+    const go = (a, b, k) => a + (b - a) * (1 - Math.exp(-dt * k)), X = rig.data.expr, want = rig.lookNow(), now = rigs.face || want, A = rigs.aim, m = rigs.mouse;
+    rigs.face = Object.fromEntries(Object.keys(LOOKS.normal).filter(k => k !== 'label').map(k => [k, go(now[k], want[k], 10)]));
+    if (!X || !rigs.screen) return;
+    const on = state.aim && m && !state.editJoints;
+    if (on) {
+      const at = rig.pointAt('head', (X.eyes[0].c[0] + X.eyes[1].c[0]) / 2, X.eyes[0].c[1]), [px, py] = stagePoint(m), to = [px - at[0], py - at[1]].map(d => Math.tanh(d / (0.3 * rig.height)));
+      A.eyes = A.eyes.map((v, i) => go(v, to[i], 16)); A.head = A.head.map((v, i) => go(v, 0.9 * to[i], 4));
+    }
+    A.on = go(A.on, on ? 1 : 0, 6);
   }
 
   /** The box every motion stays inside, in rig pixels. */
@@ -652,7 +677,17 @@
   /** How far a hat rises above the drawing (0 or less). */
   function hatTop(rig) { return Math.min(0, ...rig.meshes.filter(m => m.id === 'hat').map(m => m.part.rect[1])); }
 
-  function visible(meshes) { return meshes.filter(m => !rigs.hidden.has(m.id)); }
+  function visible(meshes) { return meshes.filter(m => !rigs.hidden.has(m.part.face ? 'head' : m.id)); } // eyes, brows and mouth go with the head
+
+  /** The inside of an open mouth: colors the first frame, which sets the palette, may not show. */
+  function mouthColors(rig) {
+    const p = rig.data.parts.find(q => q.face === 'joy');
+    if (!p) return [];
+    const A = Rig.pixels(rig.atlas), [x, y] = p.uv, [, , w, h] = p.rect, cut = new Uint8ClampedArray(w * h * 4);
+    for (let j = 0; j < h; j++) cut.set(A.data.subarray(((y + j) * A.width + x) * 4, ((y + j) * A.width + x + w) * 4), j * w * 4);
+    for (let i = 3; i < cut.length; i += 4) cut[i] = cut[i] > 240 ? 255 : 0;
+    return makePalette(cut, 3);
+  }
 
   /** Draw the posed rig as pixel art: `res` pixels tall, hard edges, a fixed palette per character. */
   function pixelate(rig, meshes, box, res) {
@@ -663,7 +698,7 @@
     workCtx.imageSmoothingQuality = 'high';
     workCtx.drawImage(big, 0, 0, w, h);
     const img = workCtx.getImageData(0, 0, w, h), D = img.data;
-    const pal = rigs.palette[res] || (rigs.palette[res] = makePalette(D, 32));
+    const pal = rigs.palette[res] || (rigs.palette[res] = [...makePalette(D, 32), ...mouthColors(rig)]);
     // Each pixel takes the color that covers most of it. An average turns eyes and thin lines to mud.
     bigCanvas.width = w * over; bigCanvas.height = h * over;
     bigCtx.drawImage(big, 0, 0, w * over, h * over);
@@ -748,6 +783,7 @@
     const box = rigView(rig), pixel = state.targetRes > 0, top = hatTop(rig), tall = rig.height - top;
     let k = Math.min(area * 0.98 / (rig.width * 1.25), (sh - 96) / tall); // stage pixels per rig pixel
     if (pixel) k = Math.max(1, Math.floor(k * rig.height / state.targetRes)) * state.targetRes / rig.height;
+    if (rig.world) easeFace(rig, dt);
     const P = state.editJoints ? rig.params('stand', 0) : rigParams();
     const meshes = visible(rig.pose(P, state.editJoints ? 0 : state.explode / 100));
     const w = box[2] * k, h = box[3] * k, x = cx - w / 2, y = (sh - tall * k) / 2 + 12 + (box[1] - top) * k;
@@ -825,12 +861,15 @@
     rigs.drag = ends.filter(p => Math.hypot(p[0] - near[1][0], p[1] - near[1][1]) < 1.5);
     stageCanvas.setPointerCapture(e.pointerId);
   });
+  stageCanvas.addEventListener('pointerleave', () => { rigs.mouse = null; });
   stageCanvas.addEventListener('pointermove', (e) => {
+    rigs.mouse = { clientX: e.clientX, clientY: e.clientY };
     if (!rigs.drag) return;
     const [px, py] = stagePoint(e);
     for (const p of rigs.drag) { p[0] = Math.round(px); p[1] = Math.round(py); }
     const next = new Rig(rigs.cur.data, rigs.cur.atlas);
     next.setMood(rigs.cur.mood);
+    next.look = rigs.cur.look;
     Wardrobe.dress(next);
     rigs.cur = next;
     painter.use(next);
@@ -849,7 +888,7 @@
       anims[name] = [];
       for (let i = 0; i < n; i++) { anims[name].push(cols.length); cols.push([name, i / n * rig.loop(name)]); }
     }
-    const pose = ([m, t]) => visible(rig.pose(rig.params(m, t, { spring: state.spring, bounce: state.bounce })));
+    const pose = ([m, t]) => visible(rig.pose(rig.params(m, t, { spring: state.spring, bounce: state.bounce, talk: state.talk })));
     if (!box) { // measure first, then draw
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (const c of cols) for (const m of pose(c)) for (const i of m.tris) {
@@ -1224,6 +1263,9 @@
     rigs.cur.setMood(e.target.value);
     rigs.t = at * rigs.cur.loop(rigs.motion); // the same foot stays in front
   };
+  for (const [id, l] of Object.entries(LOOKS)) el('selLook').add(new Option(l.label, id));
+  el('selLook').onchange = (e) => { if (rigs.cur) rigs.cur.look = e.target.value; };
+  for (const [id, key] of [['btnTalk', 'talk'], ['btnAim', 'aim']]) el(id).onclick = () => { state[key] = !state[key]; el(id).classList.toggle('active', state[key]); el(id).setAttribute('aria-pressed', state[key]); };
   el('btnRigPlay').onclick = () => { rigs.playing = !rigs.playing; el('btnRigPlay').textContent = rigs.playing ? '⏸ 일시정지' : '▶ 재생'; };
   for (const [id, m] of Object.entries(MOTIONS)) {
     const b = document.createElement('button');

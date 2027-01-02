@@ -124,6 +124,20 @@ Open hands look like flailing at a run. Once the rig is built, have the hands dr
 
 Skip it for characters that hug or hold something. Without the files the open hand is used.
 
+### Faces: gaze, expressions, a talking mouth
+
+One more image per character. Without it the character still blinks, but the eyes cannot look around and the mouth stays as drawn.
+
+1. `PY TOOL faces <scratch>/<name>_faces.png <folder>` writes a sheet with the same close-up four times, and the request next to it (`.prompt.txt`).
+   What is special about a mouth (a fang, a sulky lip) goes into `character.json` first: `"expressions": {"talk": "...", "joy": "...", "cold": "..."}`.
+2. Attach it in Gemini as in step 2. Accept it only if the four heads are where they were and differ in eyes, brows and mouth alone: top left empty eye
+   whites, no brows, no mouth; top right an open mouth; bottom left laughing with shut eyes; bottom right a displeased mouth.
+3. `PY TOOL face <folder> <drawn.png>` saves it as `faces.png`; build the folder again. The build stops when the sheet belongs to another character.
+   In the report, `off` above 1 means a face was drawn off its place.
+4. In the studio look at every 표정, at 말하기 and at 마우스 보기 with the eyes at all four sides: no second mouth or brow under the moved one, no skin in the eyes.
+
+Download one image per tab and check which character it is: several downloads from one page may be blocked by Chrome without a message.
+
 ## 6. In the studio
 
 Open `studio/pixel_rig_studio_v6.html`, pick the character, and look at every motion with 뼈대 on:
