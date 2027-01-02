@@ -5,6 +5,8 @@
   rig_character.py grid  <image> <out.png>                     the image with a coordinate grid, for reading joints off
   rig_character.py prompts <folder>                            write the two image requests from character.json
   rig_character.py parts <folder>                              number the drawings on the parts sheet(s)
+  rig_character.py hands <out.png> <folder> [<folder> ...]     lay the built hands out on one sheet, to be redrawn as fists
+  rig_character.py fists <out.json> <drawn.png>                cut the redrawn sheet into fist_near.png / fist_far.png; then build again
   rig_character.py build <folder>                              fit the parts, check them, write rig.json + the studio bundle
 
 Needs numpy, scipy and pillow. The folder holds character.json (see .claude/skills/rig-character/SKILL.md) and its images.
@@ -474,6 +476,97 @@ def skeleton(spec):
     return bones, legs, arms, chains, wings
 
 
+# ---------------------------------------------------------------- hands
+
+HAND_CELL, HAND_ZOOM = (134, 186), 3  # on a figure 1024 high
+
+HAND_PROMPT = """Edit the attached image. It shows {n} separate lower arms on a flat green background, in 2 rows of {cols}. Redraw exactly the same image with one change only: every open hand becomes a loosely closed running fist. Each fist is relaxed and compact, about half as long as the open hand was, comes out of its own cuff in the same place and continues in the direction of the forearm. In the top row we see the back of the hand with the curled knuckles and the thumb resting on the side of the index finger, thumb on the right side. In the bottom row we see the thumb resting across the curled fingers, thumb on the left side. Keep each hand in its own art style, outline, skin color and shading. Keep every sleeve and cuff exactly the same: same position, same size, same colors. Keep the flat pure green #00FF00 background, the empty strip at the bottom, the same layout and the same aspect ratio. No text, no borders, no extra objects, no shadows on the background."""
+
+
+def hands(out, folders):
+    """The lower arms of built characters on one green sheet, near hands above far hands: one image request serves them all."""
+    cells, tiles = [], []
+    for c, folder in enumerate(folders):
+        rig = json.loads((folder / "rig.json").read_text(encoding="utf-8"))
+        text = (ASSETS / f"{rig['name']}.js").read_text(encoding="utf-8").split("] = ", 1)[1].rstrip(";\n")
+        atlas = Image.open(io.BytesIO(base64.b64decode(json.loads(text)["atlas"].split(",")[1]))).convert("RGBA")
+        q = rig["size"][1] / 1024
+        w, h = round(HAND_CELL[0] * q), round(HAND_CELL[1] * q)
+        for r, side in enumerate(("near", "far")):
+            p = next((p for p in rig["parts"] if p["bones"][-1] == f"farm_{side}" and p.get("show") != "fist"), None)
+            if not p:
+                continue
+            (x, y, pw, ph), (u, v), wrist = p["rect"], p["uv"], next(b["b"] for b in rig["bones"] if b["id"] == f"farm_{side}")
+            arm = atlas.crop((u, v, u + pw, v + ph))
+            cols = np.nonzero((np.array(arm)[max(0, int(wrist[1] - y - 20 * q)):, :, 3] > 100).any(0))[0]
+            x0, y0 = int(x + (cols.min() + cols.max()) / 2 - w / 2), min(int(wrist[1] - 75 * q), int(y + ph - h + 22 * q))
+            full = Image.new("RGBA", (w, h), (0, 255, 0, 255))
+            full.alpha_composite(arm, (max(0, x - x0), max(0, y - y0)), (max(0, x0 - x), max(0, y0 - y)))
+            cw, ch = HAND_CELL[0] * HAND_ZOOM, HAND_CELL[1] * HAND_ZOOM
+            tiles.append((full.resize((cw, ch), Image.LANCZOS).convert("RGB"), (c * cw, r * ch)))
+            cells.append({"folder": str(folder.resolve()), "side": side, "at": [c * cw, r * ch], "size": [cw, ch], "x0": x0, "y0": y0, "w": w, "h": h})
+    if not cells:
+        die("no arms with hands in these characters")
+    high = 2 * HAND_CELL[1] * HAND_ZOOM + 130  # the image model signs the bottom right corner: keep it empty
+    size = (max(len(folders) * HAND_CELL[0] * HAND_ZOOM, round(high * 0.75)), high)  # and it cannot draw a very narrow sheet
+    sheet = Image.new("RGB", size, (0, 255, 0))
+    for im, at in tiles:
+        sheet.paste(im, at)
+    sheet.save(out)
+    out.with_suffix(".json").write_text(json.dumps({"size": size, "cells": cells}, indent=1), encoding="utf-8")
+    out.with_suffix(".prompt.txt").write_text(HAND_PROMPT.format(n=len(cells), cols=len(folders)) + "\n", encoding="utf-8")
+    print(f"attach {out} with {out.with_suffix('.prompt.txt')}; then: rig_character.py fists {out.with_suffix('.json')} <drawn.png>")
+
+
+def fists(layout, drawn):
+    """Put every redrawn hand back where it was: one full-size picture per arm, next to character.json."""
+    L, im = json.loads(layout.read_text(encoding="utf-8")), rgba(drawn)
+    kx, ky = im.shape[1] / L["size"][0], im.shape[0] / L["size"][1]
+    if abs(kx / ky - 1) > 0.02:
+        die(f"the drawing is {im.shape[1]}x{im.shape[0]}, another shape than the sheet {L['size'][0]}x{L['size'][1]}: ask again for the same aspect ratio")
+    cut = Image.fromarray(bleed(cut_background(im, hexrgb("#00FF00"))))
+    for c in L["cells"]:
+        (x, y), (w, h), folder = c["at"], c["size"], Path(c["folder"])
+        inset = 2 / kx  # the neighbour cell must not leak in
+        tile = cut.resize((c["w"], c["h"]), Image.LANCZOS, box=((x + inset) * kx, (y + inset) * ky, (x + w - inset) * kx, (y + h - inset) * ky))
+        W, H = json.loads((folder / "rig.json").read_text(encoding="utf-8"))["size"]
+        full = Image.new("RGBA", (W, H))
+        full.paste(tile, (c["x0"], c["y0"]))
+        full.save(folder / f"fist_{c['side']}.png")
+        print("wrote", folder / f"fist_{c['side']}.png")
+
+
+def fist_layer(arm, fist, elbow, wrist):
+    """The arm with its hand exchanged: the sleeve stays, the drawings change over inside the cuff."""
+    H, W = arm.shape[:2]
+    q = H / 1024
+    yy, xx = np.mgrid[:H, :W]
+    dx, dy = np.subtract(wrist, elbow) / np.hypot(*np.subtract(wrist, elbow))
+    d = (xx - wrist[0]) * dx + (yy - wrist[1]) * dy
+    A, F = arm / 255.0, fist / 255.0
+    cuff = (np.abs(d + 34 * q) < 24 * q) & (A[..., 3] > 0.9) & (F[..., 3] > 0.9)  # the sheet shows only part of a wide sleeve
+    if not cuff.any():
+        return arm, (1.0, 0, 0)
+    y, x = np.nonzero(cuff)
+    best, seen, most = (9.0, 0, 0), A[y, x], range(-9, 10)
+    for sy in most:
+        for sx in most:
+            there = F[np.clip(y - sy, 0, H - 1), np.clip(x - sx, 0, W - 1)]
+            best = min(best, (float(np.abs(there - seen).mean()) + 1.5e-3 * np.hypot(sx, sy), sx, sy))
+    F = np.roll(F, best[:0:-1], (0, 1))
+    t = np.clip((d + 14 * q) / (9 * q), 0, 1)[..., None]
+    t = t * t * (3 - 2 * t)
+    # Skin and its outline have about as much green as red and blue together have on average: any more is background, seen between thumb
+    # and fingers. Take that share out of the color and the opacity alike, or a dark green dot stays there.
+    green = np.clip((F[..., 1] - F[..., [0, 2]].mean(-1) - 0.03) / 0.97, 0, 1)
+    left = np.maximum(1 - green, 0.05)
+    g = np.minimum((F[..., 1] - green) / left, np.maximum(F[..., 0], F[..., 2]) / left)
+    F = np.clip(np.dstack([F[..., 0] / left, g, F[..., 2] / left, F[..., 3] * np.clip(1 - 1.5 * green, 0, 1)]), 0, 1)
+    a = A[..., 3:] * (1 - t) + F[..., 3:] * t
+    rgb = (A[..., :3] * A[..., 3:] * (1 - t) + F[..., :3] * F[..., 3:] * t) / np.maximum(a, 1e-6)
+    return (np.dstack([rgb, a]) * 255).round().astype(np.uint8), best
+
+
 # ---------------------------------------------------------------- build
 
 def cut_part(p, base):
@@ -665,11 +758,22 @@ def build(folder):
             soft = ndi.gaussian_filter(polygon([[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], W, H), max(1.5, H / 400))
             im[..., 3] = (im[..., 3] * soft).round().astype(np.uint8)
     layers = keep_original(spec["parts"], layers, base)
+    for p in list(spec["parts"]):  # a second drawing of the hand, shown while the character runs
+        side = p["bones"][-1].removeprefix("farm_")
+        if p["bones"][-1].startswith("farm_") and (folder / f"fist_{side}.png").exists():
+            i, b = spec["parts"].index(p), by_id[p["bones"][-1]]
+            im, (err, sx, sy) = fist_layer(layers[i], rgba(folder / f"fist_{side}.png"), b["a"], b["b"])
+            if err > 0.09:
+                notes.append(f"fist_{side}.png: its cuff does not match the arm ({err:.2f}), check review.png")
+            p["show"] = "open"
+            spec["parts"].insert(i + 1, {"id": p["id"], "bones": p["bones"], "show": "fist"})
+            layers.insert(i + 1, im)
+            report.insert(i + 1, {"id": p["id"], "fist": {"cuff_error": round(err, 3), "moved": [sx, sy]}})
 
     # restack in the bind pose and compare with the base drawing
     stack = np.zeros((H, W, 4))
     for p, im in zip(spec["parts"], layers):
-        if p.get("show") != "eyes":
+        if p.get("show") not in ("eyes", "fist"):
             stack = over(stack, im / 255.0)
     B = base / 255.0
     fa, sa = B[..., 3], stack[..., 3]
@@ -744,7 +848,7 @@ def review(folder, spec, base, stack, diff, layers, bones):
         d.ellipse([b["a"][0] - 7, b["a"][1] - 7, b["a"][0] + 7, b["a"][1] + 7], fill=(255, 255, 255), outline=(0, 0, 0))
     heat = np.dstack([np.clip(diff * 2.5, 0, 1) * 255, np.zeros_like(diff), 60 * (base[..., 3] > 128), np.full_like(diff, 255)]).astype(np.uint8)
     cells = [cell(Image.fromarray(base), "base"), cell(st, "restacked"), cell(Image.fromarray(heat), "difference"), cell(sk, "skeleton")]
-    cells += [cell(Image.fromarray(im), p["id"]) for p, im in zip(spec["parts"], layers)]
+    cells += [cell(Image.fromarray(im), p["id"] + (" (fist)" if p.get("show") == "fist" else "")) for p, im in zip(spec["parts"], layers)]
     cols = min(len(cells), max(4, 2200 // (size[0] + 6)))
     rows = -(-len(cells) // cols)
     out = Image.new("RGB", (cols * (size[0] + 6), rows * 566), (20, 22, 30))
@@ -819,6 +923,8 @@ def main():
     p = sub.add_parser("grid"); p.add_argument("image", type=Path); p.add_argument("out", type=Path)
     p = sub.add_parser("prompts"); p.add_argument("folder", type=Path)
     p = sub.add_parser("parts"); p.add_argument("folder", type=Path)
+    p = sub.add_parser("hands"); p.add_argument("out", type=Path); p.add_argument("folders", type=Path, nargs="+")
+    p = sub.add_parser("fists"); p.add_argument("layout", type=Path); p.add_argument("drawn", type=Path)
     p = sub.add_parser("build"); p.add_argument("folder", type=Path)
     a = ap.parse_args()
     if a.cmd == "key":
@@ -830,6 +936,10 @@ def main():
         prompts(a.folder)
     elif a.cmd == "parts":
         number_parts(a.folder)
+    elif a.cmd == "hands":
+        hands(a.out, a.folders)
+    elif a.cmd == "fists":
+        fists(a.layout, a.drawn)
     else:
         build(a.folder)
 

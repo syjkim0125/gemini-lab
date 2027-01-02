@@ -9,7 +9,7 @@
   const { Rig } = window.RigEngine;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t;
   const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-  const TOP = /^(hips|chest|uarm|farm)/, BOTTOM = /^(thigh|shin|foot)/;
+  const TOP = /^(hips|chest|uarm|farm|hand)/, BOTTOM = /^(thigh|shin|foot|ball)/;
   const FIT = { size: 1, x: 0, y: 0, tilt: 0 };
 
   // Sample hats, drawn here as SVG and facing right. open = [center x, y, width] of the opening the head goes into; press: does hair go inside?
@@ -189,8 +189,8 @@
       const wide = clamp((girth(mine) || 1) / (girth(list) || 1), 0.5, 2);
       const move = (id) => { // from the donor's bone to the same bone here
         const s = donor.bone[id], t = rig.bone[id];
-        if (/^foot/.test(id)) { // shoes keep their direction and stand on the same ground
-          const L = legOf(rig, id), M = (donor.plain ? donor.plain.legs[donor.legs.indexOf(legOf(donor, id))] : legOf(donor, id));
+        if (/^(foot|ball)/.test(id)) { // shoes keep their direction and stand on the same ground
+          const foot = id.replace('ball', 'foot'), L = legOf(rig, foot), D = legOf(donor, foot), M = donor.plain ? donor.plain.legs[donor.legs.indexOf(D)] : D, s = donor.bone[foot], t = rig.bone[foot];
           const kx = Math.abs(L.toe[0] - L.heel[0]) / (Math.abs(M.toe[0] - M.heel[0]) || 1), ky = (L.heel[1] - t.a[1]) / ((M.heel[1] - s.a[1]) || 1);
           return (x, y) => [t.a[0] + (x - s.a[0]) * kx, t.a[1] + (y - s.a[1]) * ky];
         }

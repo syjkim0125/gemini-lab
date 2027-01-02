@@ -305,7 +305,8 @@
    "draw": "the right arm in the picture, whole, straight, from the rounded shoulder to the fingertips: green coat sleeve, turned-up cream cuff and hand",
    "from": {
     "n": 10
-   }
+   },
+   "own": "sheet"
   },
   {
    "id": "leg_far",

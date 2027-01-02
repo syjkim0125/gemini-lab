@@ -23,6 +23,7 @@ Open these files **only** when working on the corresponding subsystem:
 - Empirical citations, uncertainty matrix, or pacing FSM → `docs/research/01_game_design_deep_research_raw.md`
 - Why the art-to-rig workflow is built this way → `docs/03_ART_TO_RIG_WORKFLOW.md` (how to run it: the `rig-character` skill)
 - Walk/run/mood numbers, pose and visual-emphasis evidence → `docs/04_MOTION_AND_ART_RESEARCH.md`
+- Changing how any body part moves (hands, feet, head, blink, breath, hair, tail, cloth), gait curves, or motion checks → `docs/05_BODY_PART_GUIDE.md`
 - Proportion canons, Oklab quantization, or Sel-Out → `docs/02_PIXEL_ART_RIGGING_PIPELINE.md`
 - BBW/Green Coordinates math, LBS volume preservation, or amodal specs → `docs/research/02_pixel_rigging_deep_research_raw.md`
 

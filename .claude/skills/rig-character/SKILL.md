@@ -111,14 +111,31 @@ writes `studio/assets/rigs/<name>.js`. Under 4% `changed` in `restack` is a good
 A part cut from the base: `cut` = polygons of what is visible, `fill` = polygons continuing under its neighbours, `minus` = polygons taken out.
 `bone hips lies outside part ..` is normal for such a cut piece, and `bone chest ..` for a hugged doll.
 
+### Fists for running
+
+Open hands look like flailing at a run. Once the rig is built, have the hands drawn a second time:
+
+1. `PY TOOL hands <scratch>/hands.png <folder> [<folder> ...]` lays the lower arms of all these characters on one sheet and writes the request
+   next to it (`hands.prompt.txt`). One image serves five characters; do them together, image limits are small.
+2. Attach `hands.png` in Gemini as in step 2. Accept it only if every cuff is where it was and every hand is a fist. The bottom strip stays empty:
+   that is where Gemini puts its mark.
+3. `PY TOOL fists <scratch>/hands.json <drawn.png>` writes `fist_near.png` and `fist_far.png` into each folder; build each folder again.
+   `cuff_error` in the report above 0.09 means the sleeve was redrawn too: look at `review.png`, ask again if it shows.
+
+Skip it for characters that hug or hold something. Without the files the open hand is used.
+
 ## 6. In the studio
 
 Open `studio/pixel_rig_studio_v6.html`, pick the character, and look at every motion with 뼈대 on:
 - 기본 자세 equals the base; no gap opens at shoulders, hips or neck in 뛰기; the near arm passes in front of the body, the far arm behind;
+- 대기, for at least 20 seconds: the feet do not move, the weight shifts, the eyes lead the head, blinks do not pull the fringe down;
+- 뛰기: the hands are fists and the shoes bend at the ball; wrists and shoe bends are found from the drawing, there is no joint to place;
 - the tail and hair bend, they do not swing like a board; the face close-up has no seam.
 - pixel mode: at 96px the face of a tall character (head under a fifth of the height) turns to mush; use 128px or more.
 
 A joint in the wrong place can be dragged with 관절 편집; 관절 위치 JSON saves the moved ones as `joints.json`. Put it in the character folder and build again.
 Show the user the motions and `review.png`. Report restack numbers and any part that was hand-placed.
+
+How each body part should move, and what to measure after changing the engine: `docs/05_BODY_PART_GUIDE.md`.
 
 Limits: one view (three-quarter, mirrored for left), so there is no turning around; motion is procedural, so acting beyond the six motions needs new code in `studio/rig/engine.js`.

@@ -798,15 +798,16 @@
     }
     if (!state.showBones && !state.editJoints) return;
     ctx.lineCap = 'round';
-    for (const { id, a, b } of rig.lines()) {
+    const lines = rig.lines().filter(b => !b.virtual || !state.editJoints); // wrist and ball of the foot follow from the drawing: nothing to drag
+    for (const { id, a, b } of lines) {
       ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 6;
       ctx.beginPath(); ctx.moveTo(x + a[0] * k, y + a[1] * k); ctx.lineTo(x + b[0] * k, y + b[1] * k); ctx.stroke();
-      ctx.strokeStyle = /^(thigh|shin|foot)/.test(id) ? '#fbbf24' : /^(uarm|farm)/.test(id) ? '#38bdf8' : /^(hips|chest|head)$/.test(id) ? '#34d399' : '#f472b6'; ctx.lineWidth = 3;
+      ctx.strokeStyle = /^(thigh|shin|foot|ball)/.test(id) ? '#fbbf24' : /^(uarm|farm|hand)/.test(id) ? '#38bdf8' : /^(hips|chest|head)$/.test(id) ? '#34d399' : '#f472b6'; ctx.lineWidth = 3;
       ctx.stroke();
     }
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.5;
     if (state.editJoints) for (const { heel } of rig.legs) { ctx.beginPath(); ctx.arc(x + heel[0] * k, y + heel[1] * k, 6, 0, 7); ctx.fill(); ctx.stroke(); }
-    for (const { a, b } of rig.lines()) for (const p of [a, b]) { ctx.beginPath(); ctx.arc(x + p[0] * k, y + p[1] * k, state.editJoints ? 6 : 3.5, 0, 7); ctx.fill(); ctx.stroke(); }
+    for (const { a, b } of lines) for (const p of [a, b]) { ctx.beginPath(); ctx.arc(x + p[0] * k, y + p[1] * k, state.editJoints ? 6 : 3.5, 0, 7); ctx.fill(); ctx.stroke(); }
   }
 
   // ---- joint editing: every bone end that shares a point moves together
