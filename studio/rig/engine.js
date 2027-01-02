@@ -13,6 +13,9 @@
   const wrap = (a) => { a = (a + Math.PI) % TAU; return (a < 0 ? a + TAU : a) - Math.PI; };
   const mean = (keys) => keys.reduce((s, k) => s + k[1], 0) / keys.length;
   /** Shorten a vector along one direction: a limb that points toward the viewer looks shorter, not thinner. */
+  /** Turn the chest without tipping the shoulders. A body seen from the front quarter that leans the way it goes keeps its shoulders level; turning the
+   * drawing would drop the far one. level 1 pushes each height sideways instead, 0 turns. */
+  const tip = (x, y, a, level) => { const r = rot(x, y, a); return level ? [mix(r[0], x - y * Math.sin(a), level), mix(r[1], y * Math.cos(a), level)] : r; };
   const shorten = (x, y, along, k) => { if (k === 1) return [x, y]; const c = Math.cos(along), s = Math.sin(along), d = (x * c + y * s) * (k - 1); return [x + d * c, y + d * s]; };
   const rot = (x, y, a) => { const c = Math.cos(a), s = Math.sin(a); return [c * x - s * y, s * x + c * y]; };
 
@@ -50,18 +53,18 @@
   // Schwartz 2008; running: Fukuchi's 638 trials), made about a fifth larger: a drawing needs more than life. See docs/04.
   // meet: how far a foot in the air already moves with the ground as it leaves and lands (a runner's foot strikes, a walker's settles).
   // stride is a factor on the step those angles give; bob (hip rise and fall, a range the rig picks from) is in body heights:
-  // short legs with a human bounce per leg length would look stiff. twist (shoulder travel, body heights) and sway (degrees) turn the trunk.
+  // short legs with a human bounce per leg length would look stiff. twist (half shoulder widths; body heights on four legs) and sway (degrees) turn the trunk.
   // pelvis: how far a hip joint travels with its own leg (leg lengths). flex: how far a shoe bends over the ball of the foot (degrees).
   // bob: body heights. A runner rises and falls by about 5% of the height on legs of half the height; these legs are a quarter of it.
   const GAITS = {
     walk: {
-      cycle: 1.0, duty: 0.60, stride: 1, lift: 1, meet: [0.8, 0.45], bob: [0.01, 0.016], bobPhase: [0.04, 0.09], lean: 4, twist: 0.02, sway: 1.5, pelvis: 0.03, flex: 30,
+      cycle: 1.0, duty: 0.60, stride: 1, lift: 1, meet: [0.8, 0.45], bob: [0.01, 0.016], bobPhase: [0.04, 0.09], lean: 4, twist: 0.16, sway: 1.5, pelvis: 0.01, flex: 30,
       thigh: [[0, 28], [0.1, 25], [0.2, 12], [0.3, -2], [0.4, -15], [0.5, -22], [0.6, -16], [0.7, 8], [0.8, 25], [0.9, 30]],
       knee: [[0, 4], [0.05, 9], [0.12, 16], [0.2, 14], [0.3, 6], [0.4, 4], [0.5, 11], [0.6, 37], [0.66, 55], [0.72, 65], [0.8, 52], [0.9, 16], [0.97, 3]],
       pitch: [[0, -20], [0.08, 0], [0.34, 0], [0.46, 12], [0.6, 48], [0.67, 56], [0.77, 32], [0.87, -2], [0.95, -22]]
     },
     run: {
-      cycle: 0.66, duty: 0.35, stride: 0.88, lift: 1, meet: [0.6, 0.35], bob: [0.013, 0.021], bobPhase: [0.15, 0.18], lean: 14, twist: 0.028, sway: 1, pelvis: 0.03, flex: 34,
+      cycle: 0.66, duty: 0.35, stride: 0.88, lift: 1, meet: [0.6, 0.35], bob: [0.013, 0.021], bobPhase: [0.15, 0.18], lean: 14, twist: 0.24, sway: 1, pelvis: 0.01, flex: 34,
       thigh: [[0, 33], [0.08, 29], [0.16, 15], [0.26, -8], [0.35, -24], [0.41, -26], [0.5, -14], [0.6, 14], [0.7, 41], [0.79, 54], [0.9, 44]],
       knee: [[0, 18], [0.07, 33], [0.15, 45], [0.22, 39], [0.3, 27], [0.36, 24], [0.43, 40], [0.5, 64], [0.6, 98], [0.68, 110], [0.76, 97], [0.86, 52], [0.94, 21]],
       pitch: [[0, -9], [0.06, 0], [0.17, 0], [0.26, 20], [0.35, 48], [0.45, 75], [0.55, 86], [0.65, 62], [0.75, 24], [0.85, -9], [0.94, -18]]
@@ -85,10 +88,14 @@
       far: columns([[0, 23, 0.98, 104, 0.5], [0.1, 5, 0.87, 70, 0.55], [0.2, -20, 0.7, 36, 0.83], [0.3, -38, 0.61, 25, 0.98], [0.4, -54, 0.59, 27, 0.98], [0.5, -50, 0.62, 33, 0.96], [0.6, -23, 0.72, 46, 0.9], [0.7, 2, 0.92, 64, 0.73], [0.8, 12, 0.98, 84, 0.58], [0.9, 21, 0.99, 100, 0.5]])
     }
   };
+  // A turning chest shows in what slides across it (collar, badge), hardly in its width: a drawing that gets wider and narrower looks like
+  // rubber. SPREAD = how far the shoulders travel for that slide, SLIDE = how far the middle does.
+  const HIPS = 0.16; // distance between the hip joints on screen, in leg lengths: the two motion-captured figures seen from our angle have 0.13-0.18
+  const SPREAD = 0.24, SLIDE = 0.42;
   // Four legs: a plain foot path (stride and lift in leg lengths, bob in body heights). Human joint angles do not apply.
   const GAITS4 = {
-    walk: { ...GAITS.walk, stride: 0.76, lift: 0.12, bob: [0.011, 0.04], bobPhase: [0.01, 0.07], lean: 2.5, thigh: null, pitch: [[0, -15], [0.09, 0], [0.4, 0], [0.6, 34], [0.74, 20], [0.9, -12]] },
-    run: { ...GAITS.run, cycle: 0.62, duty: 0.36, stride: 0.9, lift: 0.42, bob: [0.035, 0.035], bobPhase: [0.18, 0.18], lean: 11, thigh: null, pitch: [[0, -6], [0.08, 0], [0.2, 0], [0.36, 40], [0.55, 62], [0.82, 4]] }
+    walk: { ...GAITS.walk, stride: 0.76, lift: 0.12, bob: [0.011, 0.04], bobPhase: [0.01, 0.07], lean: 2.5, twist: 0.02, thigh: null, pitch: [[0, -15], [0.09, 0], [0.4, 0], [0.6, 34], [0.74, 20], [0.9, -12]] },
+    run: { ...GAITS.run, cycle: 0.62, duty: 0.36, stride: 0.9, lift: 0.42, bob: [0.035, 0.035], bobPhase: [0.18, 0.18], lean: 11, twist: 0.028, thigh: null, pitch: [[0, -6], [0.08, 0], [0.2, 0], [0.36, 40], [0.55, 62], [0.82, 4]] }
   };
 
   // How a mood changes the gait and the way a character stands. Happy: long strides, a bounce, more arm. Angry: the same but faster. Sad:
@@ -133,7 +140,7 @@
   };
   const MOOD_LOOK = { happy: 'smile', sad: 'sad', angry: 'angry' };
 
-  const SQUASH = 1.9; // how much the body gives, per body height of hip bounce: a run about 5%, a calm walk about 2%
+  const SQUASH = 1; // how much the body gives, per body height of hip bounce: a run about 2.5%, a calm walk about 1%. More looks like rubber
 
   const MOTIONS = {
     stand: { label: '🧍 기본 자세', hint: '뼈대 기준 자세', loop: 1 },
@@ -161,6 +168,7 @@
       this.arms = data.arms || [];
       this.chains = data.chains || [];
       this.wings = data.wings || [];
+      this.seatHips();
       this.addJoints();
       this.legLen = this.legs.length ? Math.min(...this.legs.map(l => this.bone[l.bones[0]].len + this.bone[l.bones[1]].len)) : this.height * 0.3;
       this.pairs = this.legs.map(l => { // legs that share a parent are pulled together while walking (a 3/4 view draws them apart)
@@ -172,6 +180,17 @@
       this.look = 'auto';
       this.setMood(data.mood);
       this.meshes = data.parts.map(p => this.buildMesh(p, atlas, p.bones[0] === 'head' ? Math.min(12, this.height / 85) : 0)); // a face needs a fine mesh to turn and blink
+    }
+
+    /** The hip joint sits well above the crotch, so a thigh is a little longer than a shin. On a drawing with shorts or a skirt it tends to get
+     * placed at the hem, where the leg comes into sight: then the thigh turns below the clothes and the seat never moves. */
+    seatHips() {
+      if (this.data.plan !== 'biped') return;
+      for (const l of this.legs) {
+        const t = this.bone[l.bones[0]], s = this.bone[l.bones[1]], dx = t.b[0] - t.a[0], want = Math.sqrt(Math.max(0, (1.15 * s.len) ** 2 - dx * dx));
+        const y = Math.min(t.a[1], Math.max(t.b[1] - want, this.bone.hips.a[1] + 0.02 * this.height));
+        t.a = [t.a[0], y]; t.len = Math.hypot(dx, t.b[1] - y); t.ang = Math.atan2(t.b[1] - y, dx);
+      }
     }
 
     /** Joints nobody has to place: the wrist (from the end of the sleeve to the fingertips) and the ball of the foot. */
@@ -295,7 +314,7 @@
     phase(leg, name) { return typeof leg.phase === 'object' ? leg.phase[name] : leg.phase; }
 
     /** How far a hip joint moves sideways toward its partner in a gait. */
-    tuck(leg) { return (this.pairs[this.legs.indexOf(leg)] - this.bone[leg.bones[0]].a[0]) * 0.85; }
+    tuck(leg) { const gap = this.pairs[this.legs.indexOf(leg)] - this.bone[leg.bones[0]].a[0]; return this.data.plan === 'quadruped' ? gap * 0.85 : gap * Math.max(0, 1 - HIPS * this.legLen / Math.max(1e-6, 2 * Math.abs(gap))); }
 
     /** Where a hip joint is in a gait before the hips rise and fall: pulled to its partner, evened out, and turned with the leaning body. */
     hipAt(leg, g) {
@@ -385,7 +404,7 @@
 
     /** Pose parameters for one motion. Everything is a plain number so two poses can be cross-faded. */
     params(motion, t, o = {}) {
-      const H = this.height, P = { root: [0, 0], hips: 0, chest: 0, head: 0, chestY: 0, headY: 0, squash: 0, yaw: 0, turn: 0, tilt: 0, gaze: 0, gazeY: 0, mouth: 0, wide: 1, talking: 0, eyes: 0, breath: 0, fist: 0, step: 0, hair: [0, 0], hem: [0, 0], arms: {}, legs: {}, chains: {}, wings: {}, wind: 0 };
+      const H = this.height, P = { root: [0, 0], hips: 0, chest: 0, head: 0, chestY: 0, headY: 0, squash: 0, yaw: 0, level: 0, turn: 0, tilt: 0, gaze: 0, gazeY: 0, mouth: 0, wide: 1, talking: 0, eyes: 0, breath: 0, fist: 0, step: 0, hair: [0, 0], hem: [0, 0], arms: {}, legs: {}, chains: {}, wings: {}, wind: 0 };
       const spring = o.spring ?? 1, g = this.gaits[motion];
       const loop = this.loop(motion), w = TAU * t / loop, ph = t / loop;
       const armTo = (arm, fromVertical, elbow) => {
@@ -403,10 +422,11 @@
         P.chest = g.lean * DEG + 1.2 * DEG * Math.cos(2 * w - 1);
         P.hips = P.chest * 0.35;
         P.head = -P.chest * 0.75 + 1.5 * DEG * Math.cos(2 * w - 1.9);
-        P.headY = -0.35 * this.bob(hips, ph - 0.05);
+        P.headY = -0.2 * this.bob(hips, ph - 0.05); // the neck takes up this much: more and it looks like a telescope
         for (const leg of this.legs) P.legs[leg.id] = this.foot(leg, g, ph + this.phase(leg, motion));
         if (g.thigh) { // the trunk turns with the arms: 1 = near shoulder forward, half a cycle after the near foot lands
-          P.yaw = -Math.cos(w - 0.3) * g.twist * H * g.arm;
+          P.yaw = -Math.cos(w - 0.3) * g.twist * this.torso().half * Math.min(g.arm, 1.2);
+          P.level = 1;
           P.chest += (g.sway || 0) * DEG * Math.cos(w - 0.9);
           P.head -= (g.sway || 0) * 0.7 * DEG * Math.cos(w - 1.1);
         }
@@ -416,9 +436,10 @@
           const swing = (p) => [[up, 0], [fore, g.bend]].map(([k, extra]) => { const mid = mean(k); return 90 * DEG - (mid + (curve(k, p) - mid) * more + extra) * DEG; });
           const at = ph + A.ahead, [us, fs] = swing(at), drag = wrap(swing(at - 0.07)[1] - fs); // the hand is where the forearm was a moment ago
           const u = wrap(us - this.bone[a.bones[0]].ang), f = wrap(fs - this.bone[a.bones[1]].ang);
-          P.arms[a.id] = [u, f, g.thigh ? P.yaw * side(a) : g.twist * H * Math.cos(TAU * at), (motion === 'run' ? 0 : a.loose || 0) + 20 * DEG * Math.tanh(drag / (20 * DEG)), curve(upLen, at), curve(foreLen, at)];
+          P.arms[a.id] = [u, f, g.thigh ? P.yaw * this.turned(...this.bone[a.bones[0]].a) : g.twist * H * Math.cos(TAU * at), (motion === 'run' ? 0 : a.loose || 0) + 20 * DEG * Math.tanh(drag / (20 * DEG)), curve(upLen, at), curve(foreLen, at)];
         }
-        P.squash = (this.data.plan === 'quadruped' ? 1.6 : SQUASH) * (o.bounce ?? 1) * this.bob(hips, ph - 0.02) / H; // pressed down as the hips sink, just after them; stretched in the air
+        const give = this.bob(hips, ph - 0.02) / H;
+        P.squash = (o.bounce ?? 1) * (this.data.plan === 'quadruped' ? 1.6 * give : 0.018 * Math.tanh(SQUASH * give / 0.018)); // pressed down as the hips sink, just after them; stretched in the air
         P.wind = motion === 'run' ? 1 : 0.35;
         P.fist = motion === 'run' ? 1 : 0;
         P.step = 1; // shoes drawn the way the character walks
@@ -598,7 +619,7 @@
 
     /** World transform of every bone: turn (added rotation) and at (where the bone's own start has moved to). */
     solve(P) {
-      const W = {}, at = (b, x, y) => { const w = W[b], h = this.bone[b].a, r = rot(...shorten(x - h[0], y - h[1], this.bone[b].ang, w.len ?? 1), w.turn); return [w.at[0] + r[0], w.at[1] + r[1]]; };
+      const W = {}, at = (b, x, y) => { const w = W[b], h = this.bone[b].a, r = tip(...shorten(x - h[0], y - h[1], this.bone[b].ang, w.len ?? 1), w.turn, w.level); return [w.at[0] + r[0], w.at[1] + r[1]]; };
       this.pointAt = at;
       const local = {}, offset = {}, length = {};
       const set = (id, a) => { if (this.bone[id]) local[id] = (local[id] || 0) + a; };
@@ -622,7 +643,7 @@
         const p = b.parent && W[b.parent], o = offset[b.id] || [0, 0];
         const pos = p ? at(b.parent, b.a[0], b.a[1]) : b.a;
         const turn = absolute[b.id] !== undefined ? absolute[b.id] : (p ? p.turn : 0) + (local[b.id] || 0);
-        W[b.id] = { turn: b.hang ? mix(turn, local[b.id] || 0, b.hang) : turn, at: [pos[0] + o[0], pos[1] + o[1]], len: length[b.id] ?? 1 };
+        W[b.id] = { turn: b.hang ? mix(turn, local[b.id] || 0, b.hang) : turn, at: [pos[0] + o[0], pos[1] + o[1]], len: length[b.id] ?? 1, level: b.id === 'chest' ? P.level || 0 : 0 };
       }
       for (const leg of this.legs) this.solveLeg(leg, P.legs[leg.id], W, at);
       return W;
@@ -664,14 +685,16 @@
       const bones = part.bones.map(id => { if (!this.bone[id]) throw new Error(`part ${part.id}: no bone "${id}"`); return this.bone[id]; });
       const last = bones[bones.length - 1].id, more = this.arms.find(a => a.hand && a.bones[1] === last)?.hand || this.legs.find(l => l.ball && l.bones[2] === last)?.ball;
       if (more) bones.push(this.bone[more]);
-      step = step || Math.max(10, Math.min([...this.arms, ...this.legs].some(l => l.bones[1] === bones[1]?.id) ? 10 : 28, Math.max(w, h) / 14)); // a coarse mesh gives an elbow corners
+      step = step || Math.max(10, Math.min([...this.arms, ...this.legs].some(l => l.bones[1] === bones[1]?.id) ? 10 : this.data.plan === 'biped' && bones.some(b => b.id === 'chest') ? 12 : 28, Math.max(w, h) / 14)); // a coarse mesh gives an elbow corners
       const nx = Math.max(1, Math.round(w / step)), ny = Math.max(1, Math.round(h / step));
-      const verts = [], uvs = [], tris = [], skin = [];
+      const verts = [], uvs = [], tris = [], skin = [], cling = [];
+      const limb = [...this.arms, ...this.legs].find(l => l.bones[0] === bones[0].id && !l.hold), leg = limb && this.legs.includes(limb);
       for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
         const px = x + w * i / nx, py = y + h * j / ny;
         verts.push(px, py);
         uvs.push((u + w * i / nx) / image.width, (v + h * j / ny) / image.height);
         skin.push(this.weigh(bones, px, py));
+        cling.push(limb && this.data.plan !== 'quadruped' ? this.cling(bones[0], leg, px, py) : 0);
       }
       const alpha = this.alphaOf(part, image);
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
@@ -680,7 +703,7 @@
         tris.push(a, b, c, b, d, c);
       }
       const n = part.id;
-      return { id: n, part, image, bones, verts: new Float32Array(verts), uvs: new Float32Array(uvs), tris: new Uint16Array(tris), skin, pos: new Float32Array(verts.length), nx, ny };
+      return { id: n, part, image, bones, verts: new Float32Array(verts), uvs: new Float32Array(uvs), tris: new Uint16Array(tris), skin, cling, pos: new Float32Array(verts.length), nx, ny };
     }
 
     static pixels(image) {
@@ -700,6 +723,40 @@
             if (D.data[(y * D.width + x) * 4 + 3] > 4) return true;
         return false;
       };
+    }
+
+    /** The neck is drawn twice: under the chin of the head and as a stump on the trunk. Where it lies: chin and base (y), left and right edge. */
+    neck() {
+      if (this.nape !== undefined) return this.nape;
+      const { bone: { head, chest }, data: { plan, parts, expr } } = this, trunk = parts.find(p => p.bones.includes('chest') && p.bones.includes('hips'));
+      if (plan !== 'biped' || !head || head.parent !== 'chest' || !chest || !trunk) return this.nape = null;
+      const H = this.height, chin = expr ? expr.mouth[1] + 0.75 * (expr.mouth[1] - (expr.eyes[0].c[1] + expr.eyes[1].c[1]) / 2) : head.a[1] - 0.01 * H;
+      const D = Rig.pixels(this.atlas), [x, y, w] = trunk.rect, [u, v] = trunk.uv, j = Math.round(clamp(Math.min(chin, head.a[1]) - y, 0.008 * H, 0.03 * H));
+      let left = Infinity, right = -Infinity;
+      for (let i = 0; i < w; i++) if (D.data[((v + j) * D.width + u + i) * 4 + 3] > 128 && Math.abs(x + i - head.a[0]) < 0.06 * H) { left = Math.min(left, x + i); right = Math.max(right, x + i); }
+      if (left > right) [left, right] = [head.a[0] - 0.03 * H, head.a[0] + 0.03 * H];
+      return this.nape = { chin, base: Math.max(head.a[1], chin) + 0.015 * H, left, right };
+    }
+
+    /** Both drawings of the neck bend the same way, from the chest at its base to the head under the chin, so they never come apart.
+     * Returns where a point of the head or the trunk goes, or null outside the neck. */
+    bendNeck(P, onHead) {
+      const n = this.neck();
+      if (!n) return null;
+      const edge = 0.012 * this.height;
+      return (x, y, X, Y) => {
+        const inside = smooth(1 - Math.max(n.left - x, x - n.right, 0) / edge), up = smooth((n.base - y) / (n.base - n.chin)), s = onHead ? 1 - inside * (1 - up) : inside * up; // share of the head
+        if (onHead ? s === 1 : s === 0) return [X, Y];
+        const [a, b] = onHead ? this.pointAt('chest', x + (P.yaw ? this.turned(x, y) * P.yaw : 0), y) : [X, Y], [c, d] = onHead ? [X, Y] : this.pointAt('head', x, y);
+        return [mix(a, c, s), mix(b, d, s)];
+      };
+    }
+
+    /** How much the top of a sleeve or a trouser leg stays with the body (1) instead of turning with the limb (0). Clothes are sewn to the trunk:
+     * the seam keeps its place and the cloth below it bends. Without this the whole shoulder turns like a disc. */
+    cling(b, leg, px, py) {
+      const s = ((px - b.a[0]) * Math.cos(b.ang) + (py - b.a[1]) * Math.sin(b.ang)) / b.len, [from, to] = leg ? [-0.4, 0.2] : [-0.35, 0.5];
+      return 1 - smooth((s - from) / (to - from));
     }
 
     /** Which joint bends this point, and how far through the bend it is. Distance runs along the bones, so curled tails work. */
@@ -726,7 +783,7 @@
       if (near === bones.length) return [bones.length - 1, 1];
       const J = bones[near].a, a = bones[near - 1], b = bones[near];
       if (this.legs.some(l => l.bones[2] === b.id)) return [near, smooth(this.ankle(a, b, px, py))];
-      const r = 0.42 * Math.min(a.len, b.len) || 1, signed = (s < 0.5 ? s * b.len : (s - 1) * a.len);
+      const r = (this.arms.some(l => l.bones[1] === b.id) ? 0.6 : 0.42) * Math.min(a.len, b.len) || 1, signed = (s < 0.5 ? s * b.len : (s - 1) * a.len);
       let along = signed;
       if (along === 0) { // points beside the joint: use the bisector so the bend is not a hard fold
         const ux = Math.cos(a.ang) + Math.cos(b.ang), uy = Math.sin(a.ang) + Math.sin(b.ang), n = Math.hypot(ux, uy) || 1;
@@ -745,7 +802,7 @@
     /** Bend by interpolating the angle around the joint: keeps the limb's thickness where matrix blending would pinch it. */
     deform(mesh, W, P) {
       const { verts, pos, skin, bones, part } = mesh, n = skin.length;
-      const pull = part.mode === 'skirt' ? this.skirtPull(mesh, W) : null, trunk = bones.every(b => b.id === 'hips' || b.id === 'chest'), yaw = trunk ? P.yaw || 0 : 0;
+      const trunk = bones.every(b => b.id === 'hips' || b.id === 'chest'), pull = part.mode === 'skirt' ? this.skirtPull(mesh, W) : null, body = bones[0].parent && W[bones[0].parent], onHead = part.id === 'head', neck = onHead || trunk && bones.length > 1 ? this.bendNeck(P, onHead) : null, yaw = trunk ? P.yaw || 0 : 0;
       const face = bones.length === 1 && bones[0].id === 'head' ? this.face(P, part) : null, feature = part.face && P.look ? this.feature(P, part.face) : null, [hx, hy] = trunk && P.hem ? P.hem : [0, 0], loose = part.mode === 'skirt' ? 1 : 0.4, foot = part.rect[1] + part.rect[3], breath = trunk ? P.breath || 0 : 0;
       for (let i = 0; i < n; i++) {
         const [j, w] = skin[i];
@@ -757,18 +814,19 @@
           if (yaw) x += this.turned(x0, y0) * yaw;
           if (breath) x += (x0 - mid) * 0.022 * breath * Math.exp(-(((v - 0.7) / 0.32) ** 2)); // the ribs widen
           const u = clamp((y0 - low + 0.3 * (low - top)) / Math.max(1, foot - low + 0.3 * (low - top)), 0, 1) ** 2 * loose; // the hem comes after the body and opens as it falls
-          x += (hx + clamp((x0 - mid) / half, -1.3, 1.3) * Math.max(0, -hy) * 0.5) * u; y += hy * u;
+          x += (hx + clamp((x0 - mid) / half, -1.3, 1.3) * Math.max(0, -hy) * 0.5) * u; y += hy * u * (loose < 1 ? 0.5 : 1); // a jacket that goes up and down looks like a body that stretches
         }
         let X, Y;
         if (j === 0) {
-          const b = bones[0], q = W[b.id], r = rot(...shorten(x - b.a[0], y - b.a[1], b.ang, q.len ?? 1), q.turn);
+          const b = bones[0], q = W[b.id], c = mesh.cling[i], r = c ? tip(...shorten(x - b.a[0], y - b.a[1], b.ang, mix(q.len ?? 1, 1, c)), q.turn + wrap(body.turn - q.turn) * c, mix(q.level || 0, body.level || 0, c)) : tip(...shorten(x - b.a[0], y - b.a[1], b.ang, q.len ?? 1), q.turn, q.level);
           X = q.at[0] + r[0]; Y = q.at[1] + r[1];
         } else {
           const a = bones[j - 1], b = bones[j], A = W[a.id], B = W[b.id];
-          const e = rot(...shorten(b.a[0] - a.a[0], b.a[1] - a.a[1], a.ang, A.len ?? 1), A.turn), jx = mix(A.at[0] + e[0], B.at[0], w), jy = mix(A.at[1] + e[1], B.at[1], w);
-          const r = rot(...shorten(x - b.a[0], y - b.a[1], a.ang + wrap(b.ang - a.ang) * w, mix(A.len ?? 1, B.len ?? 1, w)), A.turn + wrap(B.turn - A.turn) * w);
+          const e = tip(...shorten(b.a[0] - a.a[0], b.a[1] - a.a[1], a.ang, A.len ?? 1), A.turn, A.level), jx = mix(A.at[0] + e[0], B.at[0], w), jy = mix(A.at[1] + e[1], B.at[1], w);
+          const r = tip(...shorten(x - b.a[0], y - b.a[1], a.ang + wrap(b.ang - a.ang) * w, mix(A.len ?? 1, B.len ?? 1, w)), A.turn + wrap(B.turn - A.turn) * w, mix(A.level || 0, B.level || 0, w));
           X = jx + r[0]; Y = jy + r[1];
         }
+        if (neck) [X, Y] = neck(verts[i * 2], verts[i * 2 + 1], X, Y);
         if (pull) {
           const [rx, ry, rw, rh] = part.rect, u = clamp((y - ry - rh * (part.from ?? 0)) / (rh * (1 - (part.from ?? 0))), 0, 1), s = smooth((x - rx) / rw);
           const [back, front] = pull, t = mix(Math.pow(u, back.curve), Math.pow(u, front.curve), s);
@@ -783,7 +841,7 @@
      * in the middle slides across, like a cylinder turning. The hips turn the other way, less. */
     turned(x, y) {
       const { mid, half, top, low } = this.torso(), u = clamp((x - mid) / half, -1.25, 1.25), v = smooth((low - y) / (low - top));
-      return mix(-0.4, 1, v) * (-u + 0.9 * Math.max(0, 1 - u * u)) * (y < top ? clamp(1 - (top - y) / (0.12 * this.height), 0, 1) : 1); // the neck stays under the head
+      return mix(-0.4, 1, v) * (-SPREAD * u + SLIDE * (1 - u * u / 2.4)) * (y < top ? clamp(1 - (top - y) / (0.12 * this.height), 0, 1) : 1); // the neck stays under the head
     }
 
     /** Where the trunk is on the drawing: its middle line, half its width at the shoulders, shoulder height and hip height. */

@@ -20,7 +20,11 @@
    "The coat hangs open and ends above the knees."
   ]
  },
- "expressions": {"talk": "small and lazy, with one small fang at the upper left, a dark warm red inside and a simple tongue shape, about as wide as the present mouth", "joy": "a wide lazy open smile with raised corners and one small fang at the upper left", "cold": "closed and sulky, a small wavy line with both corners turned down and no fang"},
+ "expressions": {
+  "talk": "small and lazy, with one small fang at the upper left, a dark warm red inside and a simple tongue shape, about as wide as the present mouth",
+  "joy": "a wide lazy open smile with raised corners and one small fang at the upper left",
+  "cold": "closed and sulky, a small wavy line with both corners turned down and no fang"
+ },
  "sheets": {
   "parts": {
    "image": "parts.png",
@@ -319,7 +323,83 @@
    "draw": "the right leg in the picture, whole, straight, from the hip down: bare thigh and knee, striped knee sock and brown boot",
    "from": {
     "n": 4
-   }
+   },
+   "cut": [
+    [
+     [
+      522,
+      641
+     ],
+     [
+      560,
+      640
+     ],
+     [
+      609.5,
+      629
+     ],
+     [
+      607.5,
+      659
+     ],
+     [
+      600,
+      662
+     ],
+     [
+      560,
+      666.5
+     ],
+     [
+      530,
+      667
+     ],
+     [
+      524,
+      657
+     ]
+    ]
+   ],
+   "fill": [
+    [
+     [
+      524,
+      590
+     ],
+     [
+      540,
+      572
+     ],
+     [
+      590,
+      572
+     ],
+     [
+      602,
+      585
+     ],
+     [
+      606,
+      640
+     ],
+     [
+      606,
+      659
+     ],
+     [
+      560,
+      665
+     ],
+     [
+      531,
+      665
+     ],
+     [
+      524,
+      657
+     ]
+    ]
+   ]
   },
   {
    "id": "leg_near",
@@ -331,47 +411,28 @@
    "draw": "the left leg in the picture, whole, straight, from the hip down: bare thigh and knee, striped knee sock and brown boot",
    "from": {
     "n": 3
-   }
-  },
-  {
-   "id": "shorts",
-   "bones": [
-    "hips"
-   ],
-   "mode": "skirt",
+   },
    "cut": [
     [
      [
-      424,
-      634
-     ],
-     [
-      560,
+      478,
       638
      ],
      [
-      610,
-      628
+      516.5,
+      638
      ],
      [
-      607,
-      668
-     ],
-     [
-      526,
-      668
-     ],
-     [
-      517,
+      515.5,
       655
      ],
      [
-      511,
-      671
+      508,
+      665.5
      ],
      [
-      424,
-      669
+      478,
+      666.5
      ]
     ]
    ],
@@ -379,31 +440,39 @@
     [
      [
       432,
-      560
+      580
      ],
      [
-      602,
-      560
+      450,
+      572
      ],
      [
-      604,
-      664
+      500,
+      572
      ],
      [
-      528,
-      664
+      516,
+      590
      ],
      [
-      518,
-      650
+      516,
+      655
      ],
      [
-      508,
-      667
+      507,
+      664.5
+     ],
+     [
+      470,
+      665
+     ],
+     [
+      440,
+      661
      ],
      [
       430,
-      665
+      657
      ]
     ]
    ]

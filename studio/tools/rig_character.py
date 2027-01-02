@@ -408,6 +408,46 @@ def follow_outline(parts, layers, base):
     return layers
 
 
+def join_neck(parts, layers, base, bones):
+    """The head comes with a piece of neck that ends in a straight cut: a line across the throat, which looks like a head
+    set on top. The trunk gets the base's own pixels around that cut, and the head fades out above it."""
+    head = next((i for i, p in enumerate(parts) if p["bones"] == ["head"] and "from" in p and not p.get("show")), None)
+    trunk = next((i for i, p in enumerate(parts) if {"hips", "chest"} <= set(p["bones"])), None)
+    if head is None or trunk is None or trunk > head or parts[head].get("minus"):  # with minus the neck was already taken off by hand
+        return
+    H, W = base.shape[:2]
+    top, body, k = layers[head], layers[trunk], H / 1024
+    solid, x0, y0 = top[..., 3] > 128, int(bones["head"]["a"][0]), int(bones["head"]["a"][1])
+    low = {}
+    for step in (1, -1):  # along the cut, as far as the neck goes
+        x, last = x0, None
+        while abs(x - x0) < 0.05 * H:
+            ys = np.nonzero(solid[y0 - round(30 * k):y0 + round(30 * k), x])[0]
+            if not len(ys):
+                break
+            y = y0 - round(30 * k) + int(ys.max())
+            if last is not None and abs(y - last) > 3 * k or body[min(H - 1, y + round(4 * k)), x, 3] < 250 or body[y - round(8 * k), x, 3] < 250:
+                break
+            low[x], last, x = y, y, x + step
+    fade = float(parts[head].get("neck_fade", 11)) * k
+    if not low:
+        return
+    seen = np.zeros((H, W), bool)  # the inside of the collar beside the neck, which a sheet often draws in another color
+    seen[round(min(low.values()) - 30 * k):round(max(low.values()) + 5 * k), round(x0 - 0.06 * H):round(x0 + 0.06 * H)] = True
+    seen &= (ndi.distance_transform_edt(top[..., 3] < 20) > 4 * k) & (base[..., 3] > 250) & (body[..., 3] > 250)  # not the outline of hair in front
+    seen = ndi.binary_opening(seen, np.ones((3, 3)), iterations=max(1, round(2 * k)))
+    soft = (ndi.gaussian_filter(seen.astype(float), 2.5 * k) * seen)[..., None]
+    body[..., :3] = (body[..., :3] * (1 - soft) + base[..., :3] * soft).round()
+    for x, y in low.items():
+        a, b = round(y - fade - 4 * k), round(y + 16 * k)
+        rows = np.arange(a, b)
+        ok = (base[rows, x, 3] > 250) & (body[rows, x, 3] > 250)
+        w = (np.clip((y + 16 * k - rows) / (14 * k), 0, 1) * ok)[:, None]  # the two drawings may differ in shade: no hard border
+        body[rows, x, :3] = (body[rows, x, :3] * (1 - w) + base[rows, x, :3] * w).round()
+        t = np.clip((y - 3 * k - np.arange(a, H)) / fade, 0, 1)
+        top[a:, x, 3] = (top[a:, x, 3] * np.where(np.arange(a, H) < b, t * t * (3 - 2 * t), 1)).round()
+
+
 # ---------------------------------------------------------------- skeleton
 
 # A leg lands when cycle + phase is whole. Walk: hind foot, then the front foot on the same side a quarter cycle later.
@@ -1147,6 +1187,11 @@ def build(folder):
             unpale(im, *p["pale"])
         if p.get("trim"):  # leftovers of a neighbour, outlined by hand
             im[..., 3] = (im[..., 3] * (1 - polygon(p["trim"], W, H))).round().astype(np.uint8)
+        if "from" in p and not set(p["bones"]) & {"hips", "chest", "head"}:  # specks that hang in the air beside a limb, hair or a tail once it moves
+            lab, n = ndi.label(im[..., 3] > 6, np.ones((3, 3)))
+            size = np.bincount(lab.ravel(), minlength=n + 1)
+            size[0] = 0
+            im[..., 3] = np.where((size < 0.005 * size.max())[lab], 0, im[..., 3])
         if "from" in p:  # a yellowish green rim is background that shone into the edge; teal and dark green cloth is not
             c, edge = im[..., :3].astype(float), ndi.distance_transform_edt(im[..., 3] > 250) < 4 * H / 1024
             tint = edge & (c[..., 1] > 1.04 * c[..., 0]) & (c[..., 2] < 0.85 * c[..., 1])
@@ -1203,6 +1248,8 @@ def build(folder):
         for n in ("iris1", "iris0", "white"):
             spec["parts"].insert(h, {"id": n, "bones": ["head"], "show": "face", "face": n})
             layers.insert(h, cut[n])
+
+    join_neck(spec["parts"], layers, base, by_id)
 
     # restack in the bind pose and compare with the base drawing
     stack = np.zeros((H, W, 4))
